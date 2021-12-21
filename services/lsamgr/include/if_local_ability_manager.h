@@ -25,34 +25,14 @@
 namespace OHOS {
 class ILocalAbilityManager : public IRemoteBroker {
 public:
-    virtual bool Debug(int32_t saId) = 0;
-    virtual bool Test(int32_t saId) = 0;
-    virtual bool SADump(int32_t saId) = 0;
-    virtual bool HandoffAbilityAfter(const std::u16string& begin, const std::u16string& after) = 0;
-    virtual bool HandoffAbilityBegin(int32_t saId) = 0;
     virtual bool StartAbility(int32_t saId) = 0;
-    virtual bool StopAbility(int32_t saId) = 0;
-    virtual bool OnAddSystemAbility(int32_t saId, const std::string& deviceId = "") = 0;
-    virtual bool OnRemoveSystemAbility(int32_t saId, const std::string& deviceId = "") = 0;
-    virtual void StartAbilityAsyn(int32_t saId) = 0;
-    virtual bool RecycleOndemandSystemAbility(int32_t saId) = 0;
-public:
 
-    enum {
-        DEBUG_TRANSACTION = 1,
-        TEST_TRANSACTION = 2,
-        DUMP_TRANSACTION = 3,
-        HAND_OFF_ABILITY_AFTER_TRANSACTION = 4,
-        HAND_OFF_ABILITY_BEGIN_TRANSACTION = 5,
-        START_ABILITY_TRANSACTION = 6,
-        STOP_ABILITY_TRANSACTION = 7,
-        ON_ADD_SYSTEM_ABILITY_TRANSACTION = 8,
-        ON_REMOVE_SYSTEM_ABILITY_TRANSACTION = 9,
-        START_ABILITY_ASYN_TRANSACTION = 10,
-        RECYCLE_SYSTEM_ABILITY_TRANSACTION = 11,
-    };
-public:
     DECLARE_INTERFACE_DESCRIPTOR(u"OHOS.ILocalAbilityManager");
+protected:
+    enum {
+        START_ABILITY_TRANSACTION = 1,
+    };
+    static inline const std::u16string LOCAL_ABILITY_MANAGER_INTERFACE_TOKEN = u"ohos.localabilitymanager.accessToken";
 };
 }
 #endif // !defined(IF_LOCAL_ABILITY_MANAGER_H_)
