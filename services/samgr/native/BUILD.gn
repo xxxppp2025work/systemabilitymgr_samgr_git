@@ -19,7 +19,6 @@ config("distributed_store_config") {
   include_dirs = [
     "//foundation/distributedschedule/samgr/services/samgr/native/include",
     "//third_party/json/include",
-    "//foundation/distributedschedule/dmsfwk/services/dtbdecidefwk/include",
   ]
 }
 
@@ -78,7 +77,7 @@ ohos_executable("samgr") {
   if (is_standard_system) {
     external_deps = [
       "eventhandler:libeventhandler",
-      "hiviewdfx_hilog_native:libhilog",
+      "hiviewdfx_hilog_native:libhilog_base",
       "ipc:ipc_core",
       "ipc:libdbinder",
     ]

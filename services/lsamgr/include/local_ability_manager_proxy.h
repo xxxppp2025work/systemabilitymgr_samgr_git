@@ -18,7 +18,6 @@
 
 #include <string>
 #include "if_local_ability_manager.h"
-#include "hilog/log.h"
 
 namespace OHOS {
 class LocalAbilityManagerProxy : public IRemoteProxy<ILocalAbilityManager> {
@@ -30,7 +29,6 @@ public:
     bool StartAbility(int32_t saId);
 private:
     static inline BrokerDelegator<LocalAbilityManagerProxy> delegator_;
-    OHOS::HiviewDFX::HiLogLabel label_ = { LOG_CORE, 0xD001800, "SA" };
 };
 }
 #endif // !defined(LOCAL_ABILITY_MANAGER_PROXY_H_)
