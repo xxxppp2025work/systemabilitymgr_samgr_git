@@ -21,14 +21,20 @@
 #include "ipc_skeleton.h"
 #include "ipc_types.h"
 #include "parcel.h"
-#include "parcel_helper.h"
-
 #include "sam_log.h"
 #include "string_ex.h"
 #include "system_ability_manager_proxy.h"
 
+#define PARCEL_WRITE_HELPER_RET(parcel, type, value, failRet) \
+    do { \
+        bool ret = parcel.Write##type((value)); \
+        if (!ret) { \
+            HILOGE("%{public}s write value failed!", __func__); \
+            return failRet; \
+        } \
+    } while (0)
+
 namespace OHOS {
-using namespace OHOS::HiviewDFX;
 
 namespace {
     constexpr int32_t MASK = 0x100;
@@ -113,8 +119,6 @@ public:
 
         return err;
     }
-private:
-    static constexpr HiLogLabel LABEL = { LOG_CORE, 0xD001800, "ServiceRegistry" };
 };
 
 std::mutex ServiceRegistry::serviceRegistryLock_;

@@ -16,14 +16,9 @@
 #ifndef SERVICES_SAMGR_NATIVE_INCLUDE_SAM_LOG_H_
 #define SERVICES_SAMGR_NATIVE_INCLUDE_SAM_LOG_H_
 
-#include "hilog/log.h"
+#include "hilog_base/log_base.h"
 
 namespace OHOS {
-static constexpr OHOS::HiviewDFX::HiLogLabel SYSTEM_ABLILITY_MGR_LABEL = {
-    LOG_CORE,
-    0xD001800,
-    "SAMGR"
-};
 
 #ifdef HILOGF
 #undef HILOGF
@@ -45,11 +40,13 @@ static constexpr OHOS::HiviewDFX::HiLogLabel SYSTEM_ABLILITY_MGR_LABEL = {
 #undef HILOGD
 #endif
 
-#define HILOGF(...) (void)OHOS::HiviewDFX::HiLog::Fatal(SYSTEM_ABLILITY_MGR_LABEL, __VA_ARGS__)
-#define HILOGE(...) (void)OHOS::HiviewDFX::HiLog::Error(SYSTEM_ABLILITY_MGR_LABEL, __VA_ARGS__)
-#define HILOGW(...) (void)OHOS::HiviewDFX::HiLog::Warn(SYSTEM_ABLILITY_MGR_LABEL, __VA_ARGS__)
-#define HILOGI(...) (void)OHOS::HiviewDFX::HiLog::Info(SYSTEM_ABLILITY_MGR_LABEL, __VA_ARGS__)
-#define HILOGD(...) (void)OHOS::HiviewDFX::HiLog::Debug(SYSTEM_ABLILITY_MGR_LABEL, __VA_ARGS__)
+#define SAMGR_LOG(level, ...) HiLogBasePrint(LOG_CORE, level, 0xD001800, "SAMGR", ##__VA_ARGS__)
+
+#define HILOGF(...) SAMGR_LOG(LOG_FATAL, ##__VA_ARGS__)
+#define HILOGE(...) SAMGR_LOG(LOG_ERROR, ##__VA_ARGS__)
+#define HILOGW(...) SAMGR_LOG(LOG_WARN,  ##__VA_ARGS__)
+#define HILOGI(...) SAMGR_LOG(LOG_INFO,  ##__VA_ARGS__)
+#define HILOGD(...) SAMGR_LOG(LOG_DEBUG, ##__VA_ARGS__)
 } // namespace OHOS
 
 #endif // #ifndef SERVICES_SAMGR_NATIVE_INCLUDE_SAM_LOG_H_

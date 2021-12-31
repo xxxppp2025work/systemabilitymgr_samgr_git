@@ -30,7 +30,7 @@ ohos_shared_library("lsamgr") {
   configs = [ ":config_samgr" ]
   if (is_standard_system) {
     external_deps = [
-      "hiviewdfx_hilog_native:libhilog",
+      "hiviewdfx_hilog_native:libhilog_base",
       "ipc:ipc_core",
     ]
     part_name = "samgr_standard"

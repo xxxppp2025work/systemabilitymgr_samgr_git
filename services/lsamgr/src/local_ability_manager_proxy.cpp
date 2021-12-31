@@ -16,32 +16,35 @@
 #include "local_ability_manager_proxy.h"
 #include "ipc_types.h"
 #include "parcel.h"
+#include "hilog_base/log_base.h"
 
 using namespace std;
-using namespace OHOS::HiviewDFX;
+
+#define HiLogBase(level, fmt, args...) \
+    (void)HiLogBasePrint(LOG_CORE, level, 0xD001800, "SA", fmt, ##args)
 
 namespace OHOS {
 bool LocalAbilityManagerProxy::StartAbility(int32_t systemAbilityId)
 {
     if (systemAbilityId <= 0) {
-        HiLog::Warn(label_, "StartAbility systemAbilityId invalid.");
+        HiLogBase(LOG_WARN, "StartAbility systemAbilityId invalid.");
         return false;
     }
 
     sptr<IRemoteObject> iro = Remote();
     if (iro == nullptr) {
-        HiLog::Error(label_, "StartAbility Remote return null");
+        HiLogBase(LOG_ERROR, "StartAbility Remote return null");
         return false;
     }
 
     MessageParcel data;
     if (!data.WriteInterfaceToken(LOCAL_ABILITY_MANAGER_INTERFACE_TOKEN)) {
-        HiLog::Warn(label_, "StartAbility interface token check failed");
+        HiLogBase(LOG_WARN, "StartAbility interface token check failed");
         return false;
     }
     bool ret = data.WriteInt32(systemAbilityId);
     if (!ret) {
-        HiLog::Warn(label_, "StartAbility write systemAbilityId failed!");
+        HiLogBase(LOG_WARN, "StartAbility write systemAbilityId failed!");
         return false;
     }
 
@@ -49,7 +52,7 @@ bool LocalAbilityManagerProxy::StartAbility(int32_t systemAbilityId)
     MessageOption option(MessageOption::TF_ASYNC);
     int32_t status = iro->SendRequest(START_ABILITY_TRANSACTION, data, reply, option);
     if (status != NO_ERROR) {
-        HiLog::Error(label_, "StartAbility SendRequest failed, return value : %{public}d", status);
+        HiLogBase(LOG_ERROR, "StartAbility SendRequest failed, return value : %{public}d", status);
         return false;
     }
     return true;
