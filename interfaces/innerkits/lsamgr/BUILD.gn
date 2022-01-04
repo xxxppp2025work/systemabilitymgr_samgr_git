@@ -16,10 +16,8 @@ import("//build/ohos.gni")
 config("config_samgr") {
   visibility = [ ":*" ]
   include_dirs = [
-    "//developtools/liblog",
     "//foundation/distributedschedule/samgr/services/lsamgr/include",
-    "//utils/native/base/include",
-    "//utils/system/safwk/native/include",
+    "//foundation/distributedschedule/samgr/interfaces/innerkits/samgr_proxy/include",
   ]
 }
 
@@ -32,11 +30,11 @@ ohos_shared_library("lsamgr") {
     external_deps = [
       "hiviewdfx_hilog_native:libhilog",
       "ipc:ipc_core",
+      "utils_base:utils",
     ]
     part_name = "samgr_standard"
   }
 
-  deps = [ "//utils/native/base:utils" ]
   subsystem_name = "distributedschedule"
 }
 ################################################################################
