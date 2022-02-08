@@ -20,7 +20,7 @@ samgr组件是OpenHarmony的核心组件，提供OpenHarmony系统服务启动�
 │   ├── include   # 头文件存放目录
 │   ├── samgr.rc  # samgr启动配置文件
 │   ├── source    # 源代码存放目录
-│   ├── test      # 测试代码存放目录
+│   ├── test      # 测试代码存放目录1
 ```
 
 ## 说明<a name="section1312121216216"></a>
