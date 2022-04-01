@@ -236,6 +236,18 @@ enum {
     DISTRIBUTED_DEVICE_PROFILE_SA_ID                 = 6001,
     SUBSYS_ACE_SYS_ABILITY_ID_BEGIN                  = 7001,
     CA_DAEMON_ID                                     = 8001,
+    SUBSYS_IOT_SA_ID_BEGIN                           = 9001,
+    SUBSYS_IOT_CONFIGURATION_CMSCORE_SA_ID           = 9002,
+    SUBSYS_IOT_DEVICE_SA_ID                          = 9003,
+    SUBSYS_IOT_LAN_HOST_SA_ID                        = 9004,
+    SUBSYS_IOT_DNS_PROXY_SA_ID                       = 9005,
+    SUBSYS_IOT_TUNNEL_SA_ID                          = 9006,
+    SUBSYS_IOT_SMART_CONNECT_SA_ID                   = 9007,
+    SUBSYS_IOT_HEAT_MAP_SA_ID                        = 9008,
+    SUBSYS_IOT_SERVICE_ACCEL_SA_ID                   = 9009,
+    SUBSYS_IOT_HI_GAME_SA_ID                         = 9010,
+    SUBSYS_IOT_NFC_MANAGER_SA_ID                     = 9011,
+    SUBSYS_IOT_SA_ID_END                             = 11000,
     LAST_SYS_ABILITY_ID                              = 0x00ffffff,  // 16777215
 };
 
