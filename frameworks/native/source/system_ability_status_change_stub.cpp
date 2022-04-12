@@ -49,11 +49,13 @@ int32_t SystemAbilityStatusChangeStub::OnRemoteRequest(uint32_t code,
 
 int32_t SystemAbilityStatusChangeStub::OnAddSystemAbilityInner(MessageParcel& data, MessageParcel& reply)
 {
+    HILOGI("SystemAbilityStatusChangeStub::OnAddSystemAbilityInner enter");
     int32_t systemAbilityId = data.ReadInt32();
     if (!CheckInputSysAbilityId(systemAbilityId)) {
         HILOGW("read systemAbilityId failed!");
         return ERR_NULL_OBJECT;
     }
+    HILOGI("SystemAbilityStatusChangeStub::OnAddSystemAbilityInner OnAddSystemAbility sa : %{public}d", systemAbilityId);
     std::string deviceId = data.ReadString();
     OnAddSystemAbility(systemAbilityId, deviceId);
     return ERR_NONE;
