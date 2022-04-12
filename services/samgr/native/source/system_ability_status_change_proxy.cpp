@@ -39,6 +39,7 @@ void SystemAbilityStatusChangeProxy::OnRemoveSystemAbility(int32_t systemAbility
 bool SystemAbilityStatusChangeProxy::SendRequestInner(uint32_t code, int32_t systemAbilityId,
     const std::string& deviceId)
 {
+    HILOGE("SystemAbilityStatusChangeProxy::SendRequestInner enter, code : %{public}u, SA : %{public}d", code, systemAbilityId);
     if (systemAbilityId <= 0) {
         HILOGE("SendRequestInner saId:%{public}d is invalid!", systemAbilityId);
         return false;
