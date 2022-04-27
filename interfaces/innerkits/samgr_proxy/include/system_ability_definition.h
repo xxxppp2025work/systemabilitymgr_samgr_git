@@ -245,7 +245,6 @@ enum {
     SUBSYS_ACE_SYS_ABILITY_ID_BEGIN                  = 7001,
     SUBSYS_SPEAKER_SYS_ABILITY_ID_BEGIN              = 7200,
     SUBSYS_SPEAKER_SYS_ABILITY_ID_END                = 7700,
-    SUBSYS_ACE_SYS_ABILITY_ID_BEGIN                  = 7001,
     CA_DAEMON_ID                                     = 8001,
     LAST_SYS_ABILITY_ID                              = 0x00ffffff,  // 16777215
 };
