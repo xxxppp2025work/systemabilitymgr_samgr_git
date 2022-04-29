@@ -243,8 +243,6 @@ enum {
     FILEMANAGEMENT_BACKUP_SERVICE_SA_ID              = 5203,
     DISTRIBUTED_DEVICE_PROFILE_SA_ID                 = 6001,
     SUBSYS_ACE_SYS_ABILITY_ID_BEGIN                  = 7001,
-    SUBSYS_SPEAKER_SYS_ABILITY_ID_BEGIN              = 7200,
-    SUBSYS_SPEAKER_SYS_ABILITY_ID_END                = 7700,
     CA_DAEMON_ID                                     = 8001,
     LAST_SYS_ABILITY_ID                              = 0x00ffffff,  // 16777215
 };
