@@ -345,25 +345,23 @@ struct NumbersContext : public ContextBase {
 
 napi_value JsQuery::InNumber(napi_env env, napi_callback_info info)
 {
-    ZLOGD("Query::InNumber()");
     auto ctxt = std::make_shared<NumbersContext>();
     ctxt->GetNumberSync(env, info);
     NAPI_ASSERT(env, ctxt->status == napi_ok, "invalid arguments!");
 
     auto& query = reinterpret_cast<JsQuery*>(ctxt->native)->query_;
     if (ctxt->innerType == NumberType::NUMBER_INT) {
-        query.In(ctxt->field, ctxt->intList);
+        query.InInt(ctxt->field, ctxt->intList);
     } else if (ctxt->innerType == NumberType::NUMBER_LONG) {
-        query.In(ctxt->field, ctxt->longList);
+        query.InLong(ctxt->field, ctxt->longList);
     } else if (ctxt->innerType == NumberType::NUMBER_DOUBLE) {
-        query.In(ctxt->field, ctxt->doubleList);
+        query.InDouble(ctxt->field, ctxt->doubleList);
     }
     return ctxt->self;
 }
 
 napi_value JsQuery::InString(napi_env env, napi_callback_info info)
 {
-    ZLOGD("Query::InString()");
     struct StringsContext : public ContextBase {
         std::string field;
         std::vector<std::string> valueList;
@@ -381,24 +379,23 @@ napi_value JsQuery::InString(napi_env env, napi_callback_info info)
     NAPI_ASSERT(env, ctxt->status == napi_ok, "invalid arguments!");
 
     auto& query = reinterpret_cast<JsQuery*>(ctxt->native)->query_;
-    query.In(ctxt->field, ctxt->valueList);
+    query.InString(ctxt->field, ctxt->valueList);
     return ctxt->self;
 }
 
 napi_value JsQuery::NotInNumber(napi_env env, napi_callback_info info)
 {
-    ZLOGD("Query::NotInNumber()");
     auto ctxt = std::make_shared<NumbersContext>();
     ctxt->GetNumberSync(env, info);
     NAPI_ASSERT(env, ctxt->status == napi_ok, "invalid arguments!");
 
     auto& query = reinterpret_cast<JsQuery*>(ctxt->native)->query_;
     if (ctxt->innerType == NumberType::NUMBER_INT) {
-        query.NotIn(ctxt->field, ctxt->intList);
+        query.NotInInt(ctxt->field, ctxt->intList);
     } else if (ctxt->innerType == NumberType::NUMBER_LONG) {
-        query.NotIn(ctxt->field, ctxt->longList);
+        query.NotInLong(ctxt->field, ctxt->longList);
     } else if (ctxt->innerType == NumberType::NUMBER_DOUBLE) {
-        query.NotIn(ctxt->field, ctxt->doubleList);
+        query.NotInDouble(ctxt->field, ctxt->doubleList);
     }
     return ctxt->self;
 }
@@ -423,7 +420,7 @@ napi_value JsQuery::NotInString(napi_env env, napi_callback_info info)
     NAPI_ASSERT(env, ctxt->status == napi_ok, "invalid arguments!");
 
     auto& query = reinterpret_cast<JsQuery*>(ctxt->native)->query_;
-    query.NotIn(ctxt->field, ctxt->valueList);
+    query.NotInString(ctxt->field, ctxt->valueList);
     return ctxt->self;
 }
 
