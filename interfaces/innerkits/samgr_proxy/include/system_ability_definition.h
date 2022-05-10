@@ -244,6 +244,8 @@ enum {
     DISTRIBUTED_DEVICE_PROFILE_SA_ID                 = 6001,
     SUBSYS_ACE_SYS_ABILITY_ID_BEGIN                  = 7001,
     CA_DAEMON_ID                                     = 8001,
+    SUBSYS_IOT_SYS_ABILITY_ID_BEGIN                  = 9001,
+    SUBSYS_IOT_SYS_ABILITY_ID_END                    = 11000,	
     LAST_SYS_ABILITY_ID                              = 0x00ffffff,  // 16777215
 };
 
