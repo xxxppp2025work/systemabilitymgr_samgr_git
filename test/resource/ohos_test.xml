@@ -25,6 +25,8 @@
             <option name="push" value="profile/multi_sa_profile.xml -> /data/test/resource/samgr/profile/" src="res"/>
             <option name="push" value="profile/test_trust_not_all_allow.xml -> /data/test/resource/samgr/profile/" src="res"/>
             <option name="push" value="profile/test_trust_all_allow.xml -> /data/test/resource/samgr/profile/" src="res"/>
+            <option name="push" value="distributedschedule/samgr_standard/ondemand -> /data/test/" src="out"/>
+            <option name="push" value="distributedschedule/samgr_standard/TestTool -> /data/test/" src="out"/>
         </preparer>
     </target>
 </configuration>
