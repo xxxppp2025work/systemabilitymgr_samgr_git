@@ -278,6 +278,7 @@ static const std::map<int, std::string> saNameMap_ = {
     { RESSCHEDD_SA_ID, "ResourceSchedDamon" },
     { BACKGROUND_TASK_MANAGER_SERVICE_ID, "BackgroundTaskManager" },
     { WORK_SCHEDULE_SERVICE_ID, "WorkSchedule" },
+    { DEVICE_USAGE_STATISTICS_SYS_ABILITY_ID, "DeviceUsageStatistics" },
     { SUSPEND_MANAGER_SYSTEM_ABILITY_ID, "SuspendManager" },
     { LOCATION_GEO_CONVERT_SA_ID, "LocationGeoConvert" },
     { LOCATION_LOCATOR_SA_ID, "LocationLocator" },
