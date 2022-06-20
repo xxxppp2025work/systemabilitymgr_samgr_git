@@ -25,6 +25,7 @@
 #include "if_local_ability_manager.h"
 #include "ipc_skeleton.h"
 #include "local_ability_manager_proxy.h"
+#include "parameter.h"
 #include "parse_util.h"
 #include "sam_log.h"
 #include "service_control.h"
@@ -111,6 +112,8 @@ void SystemAbilityManager::InitSaProfile()
             saProfileMap_[saInfo.saId] = saInfo;
         }
         HILOGI("[PerformanceTest] InitSaProfile spend %{public}" PRId64 " ms", GetTickCount() - begin);
+        bool result = SetParameter("bootevent.samgr.ready", "true");
+        HILOGI("set samgr ready ret : %{public}s", result ? "succeed" : "failed");
     };
     bool ret = workHandler_->PostTask(callback);
     if (!ret) {
