@@ -337,4 +337,5 @@ static const std::map<int, std::string> saNameMap_ = {
     { SUBSYS_USERIAM_SYS_ABILITY_FINGERPRINTAUTH, "SystemAbilityFingerprintAuth" },
 };
 } // namespace OHOS
+
 #endif
