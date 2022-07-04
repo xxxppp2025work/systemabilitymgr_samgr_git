@@ -327,7 +327,14 @@ static const std::map<int, std::string> saNameMap_ = {
     { MEMORY_MANAGER_SA_ID, "MemoryManagerService" },
     { AVSESSION_SERVICE_ID, "AVSessionService" },
     { LIVE_UPDATER_DISTRIBUTED_SERVICE_ID, "LiveUpdaterService" },
-    { ARKUI_UI_APPEARANCE_SERVICE_ID, "UiAppearanceService"},
+    { ARKUI_UI_APPEARANCE_SERVICE_ID, "UiAppearanceService" },
+    { SUBSYS_USERIAM_SYS_ABILITY_ID_BEGIN, "SystemAbilityBegin" },
+    { SUBSYS_USERIAM_SYS_ABILITY_USERIDM, "SystemAbilityUserIdm" },
+    { SUBSYS_USERIAM_SYS_ABILITY_USERAUTH, "SystemAbilityUserAuth" },
+    { SUBSYS_USERIAM_SYS_ABILITY_AUTHEXECUTORMGR, "SystemAbilityAuthExecutormer" },
+    { SUBSYS_USERIAM_SYS_ABILITY_PINAUTH, "SystemAbilityPinAuth" },
+    { SUBSYS_USERIAM_SYS_ABILITY_FACEAUTH, "SystemAbilityFaceAuth" },
+    { SUBSYS_USERIAM_SYS_ABILITY_FINGERPRINTAUTH, "SystemAbilityFingerprintAuth" },
 };
 } // namespace OHOS
 
