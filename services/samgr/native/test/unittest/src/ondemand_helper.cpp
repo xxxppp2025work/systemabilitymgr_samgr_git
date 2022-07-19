@@ -17,6 +17,7 @@
 
 #include <iostream>
 #include <memory>
+#include <thread>
 
 #include "datetime_ex.h"
 #include "errors.h"
@@ -26,6 +27,8 @@
 #include "iservice_registry.h"
 #include "isystem_ability_load_callback.h"
 #include "system_ability_definition.h"
+#include "nativetoken_kit.h"
+#include "token_setproc.h"
 
 using namespace OHOS;
 using namespace std;
@@ -34,6 +37,10 @@ namespace OHOS {
 OnDemandHelper::OnDemandHelper()
 {
     loadCallback_ = new OnDemandLoadCallback();
+    loadCallback2_ = new OnDemandLoadCallback();
+    loadCallback3_ = new OnDemandLoadCallback();
+    loadCallback4_ = new OnDemandLoadCallback();
+
 }
 
 OnDemandHelper& OnDemandHelper::GetInstance()
@@ -55,6 +62,106 @@ int32_t OnDemandHelper::OnDemandAbility(int32_t systemAbilityId)
         return result;
     }
     return ERR_OK;
+}
+
+int32_t OnDemandHelper::LoadRemoteAbility(int32_t systemAbilityId, const std::string& deviceId,
+    const sptr<ISystemAbilityLoadCallback>& callback)
+{
+    cout << "LoadRemoteAbility start"<< endl;
+    sptr<ISystemAbilityManager> sm = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    if (sm == nullptr) {
+        cout << "GetSystemAbilityManager samgr object null!" << endl;
+        return ERR_NULL_OBJECT;
+    }
+    int32_t result = -1;
+    if (callback == nullptr) {
+        result = sm->LoadSystemAbility(systemAbilityId, deviceId, loadCallback_);
+    } else {
+        result = sm->LoadSystemAbility(systemAbilityId, deviceId, callback);
+    }
+
+    if (result != ERR_OK) {
+        cout << "systemAbilityId:" << systemAbilityId << " load failed, result code:" << result << endl;
+    }
+    return result;
+}
+
+void OnDemandHelper::LoadRemoteAbilityMuti(int32_t systemAbilityId, const std::string& deviceId)
+{
+    std::thread thread1([systemAbilityId, deviceId, this]() {
+        cout << "LoadRemoteAbilityMuti thread1" << endl;
+        LoadRemoteAbility(systemAbilityId, deviceId, loadCallback_);
+    });
+    std::thread thread2([systemAbilityId, deviceId, this]() {
+        cout << "LoadRemoteAbilityMuti thread2" << endl;
+        LoadRemoteAbility(systemAbilityId, deviceId, loadCallback_);
+    });
+    std::thread thread3([systemAbilityId, deviceId, this]() {
+        cout << "LoadRemoteAbilityMuti thread3" << endl;
+        LoadRemoteAbility(systemAbilityId, deviceId, loadCallback_);
+    });
+    thread1.detach();
+    thread2.detach();
+    thread3.detach();
+}
+
+void OnDemandHelper::LoadRemoteAbilityMutiCb(int32_t systemAbilityId, const std::string& deviceId)
+{
+
+    std::thread thread1([systemAbilityId, deviceId, this]() {
+        cout << "LoadRemoteAbilityMuti thread1" << endl;
+        LoadRemoteAbility(systemAbilityId, deviceId, loadCallback_);
+    });
+    std::thread thread2([systemAbilityId, deviceId, this]() {
+        cout << "LoadRemoteAbilityMuti thread2" << endl;
+        LoadRemoteAbility(systemAbilityId, deviceId, loadCallback2_);
+    });
+    std::thread thread3([systemAbilityId, deviceId, this]() {
+        cout << "LoadRemoteAbilityMuti thread3" << endl;
+        LoadRemoteAbility(systemAbilityId, deviceId, loadCallback3_);
+    });
+    thread1.detach();
+    thread2.detach();
+    thread3.detach();
+}
+
+void OnDemandHelper::LoadRemoteAbilityMutiSA(int32_t systemAbilityId, const std::string& deviceId)
+{
+    std::thread thread1([systemAbilityId, deviceId, this]() {
+        cout << "LoadRemoteAbilityMuti thread1" << endl;
+        LoadRemoteAbility(systemAbilityId, deviceId, loadCallback_);
+    });
+    std::thread thread2([deviceId, this]() {
+        cout << "LoadRemoteAbilityMuti thread2" << endl;
+        LoadRemoteAbility(1401, deviceId, loadCallback_);
+    });
+    std::thread thread3([deviceId, this]() {
+        cout << "LoadRemoteAbilityMuti thread3" << endl;
+        LoadRemoteAbility(1499, deviceId, loadCallback_);
+    });
+    thread1.detach();
+    thread2.detach();
+    thread3.detach();
+}
+
+void OnDemandHelper::LoadRemoteAbilityMutiSACb(int32_t systemAbilityId, const std::string& deviceId)
+{
+
+    std::thread thread1([systemAbilityId, deviceId, this]() {
+        cout << "LoadRemoteAbilityMuti thread1" << endl;
+        LoadRemoteAbility(systemAbilityId, deviceId, loadCallback_);
+    });
+    std::thread thread2([deviceId, this]() {
+        cout << "LoadRemoteAbilityMuti thread2" << endl;
+        LoadRemoteAbility(1401, deviceId, loadCallback2_);
+    });
+    std::thread thread3([deviceId, this]() {
+        cout << "LoadRemoteAbilityMuti thread3" << endl;
+        LoadRemoteAbility(1499, deviceId, loadCallback3_);
+    });
+    thread1.detach();
+    thread2.detach();
+    thread3.detach();
 }
 
 sptr<IRemoteObject> OnDemandHelper::GetSystemAbility(int32_t systemAbilityId)
@@ -88,19 +195,45 @@ void OnDemandHelper::OnDemandLoadCallback::OnLoadSystemAbilityFail(int32_t syste
 {
     cout << "OnLoadSystemAbilityFail systemAbilityId:" << systemAbilityId << endl;
 }
+
+void OnDemandHelper::OnDemandLoadCallback::OnLoadSACompleteForRemote(const std::string& deviceId,
+        int32_t systemAbilityId, const sptr<IRemoteObject>& remoteObject) 
+{
+    cout << "OnLoadSACompleteForRemote systemAbilityId:" << systemAbilityId << " IRemoteObject result:" <<
+        ((remoteObject != nullptr) ? "succeed" : "failed") << endl;
+}
 }
 
 int main(int argc, char* argv[])
 {
+    static const char *PERMS[] = {
+        "ohos.permission.DISTRIBUTED_DATASYNC"
+    };
+    uint64_t tokenId;
+    NativeTokenInfoParams infoInstance = {
+        .dcapsNum = 0,
+        .permsNum = 1,
+        .aclsNum = 0,
+        .dcaps = nullptr,
+        .perms = PERMS,
+        .acls = nullptr,
+        .processName = "distributedsched",
+        .aplStr = "system_core",
+    };
+    tokenId = GetAccessTokenId(&infoInstance);
+    SetSelfTokenID(tokenId);
+
     OHOS::OnDemandHelper& ondemandHelper = OnDemandHelper::GetInstance();
     string cmd = "load";
     do {
-        if (cmd != "load" && cmd != "get") {
-            cmd = "load";
-        }
+        cout << "please input operation " << endl;
+        cin >> cmd;
         int32_t systemAbilityId = 0;
+        std::string deviceId;
         cout << "please input systemAbilityId for " << cmd << " operation" << endl;
         cin >> systemAbilityId;
+        cout << "please input deviceId for " << cmd << " operation" << endl;
+        cin >> deviceId;
         if (systemAbilityId < FIRST_SYS_ABILITY_ID || systemAbilityId > LAST_SYS_ABILITY_ID) {
             cout << "input systemAbilityId:" << systemAbilityId << " invalid!" << endl;
             break;
@@ -110,15 +243,53 @@ int main(int argc, char* argv[])
             auto remoteObject = ondemandHelper.GetSystemAbility(systemAbilityId);
             cout << "GetSystemAbility result:" << ((remoteObject != nullptr) ? "succeed" : "failed") << " spend:"
                 << (GetTickCount() - begin) << " ms" << " systemAbilityId:" << systemAbilityId << endl;
-        } else {
+        } else if (cmd == "load") {
             int32_t ret = ondemandHelper.OnDemandAbility(systemAbilityId);
             cout << "LoadSystemAbility result:" << ret << " spend:" << (GetTickCount() - begin) << " ms"
                 << " systemAbilityId:" << systemAbilityId << endl;
+        } else if (cmd == "loadrmt1") {
+            
+            int32_t ret = ondemandHelper.LoadRemoteAbility(systemAbilityId, deviceId, nullptr);
+            cout << "LoadRemoteAbility result:" << ret << " spend:" << (GetTickCount() - begin) << " ms"
+                << " systemAbilityId:" << systemAbilityId << endl;
+        } else if (cmd == "loadrmt2") {
+            ondemandHelper.LoadRemoteAbilityMuti(systemAbilityId, deviceId);
+            cout << "LoadRemoteAbilityMuti result:" << 1 << " spend:" << (GetTickCount() - begin) << " ms"
+                << " systemAbilityId:" << systemAbilityId << endl;
+        } else if (cmd == "loadrmt3") {
+            ondemandHelper.LoadRemoteAbilityMutiCb(systemAbilityId, deviceId);
+            cout << "LoadRemoteAbilityMutiCb result:" << 1 << " spend:" << (GetTickCount() - begin) << " ms"
+                << " systemAbilityId:" << systemAbilityId << endl;
+        } else if (cmd == "loadrmt4") {
+            ondemandHelper.LoadRemoteAbilityMutiSA(systemAbilityId, deviceId);
+            cout << "LoadRemoteAbilityMutiSA result:" << 1 << " spend:" << (GetTickCount() - begin) << " ms"
+                << " systemAbilityId:" << systemAbilityId << endl;
+        } else if (cmd == "loadrmt5") {
+            ondemandHelper.LoadRemoteAbilityMutiSACb(systemAbilityId, deviceId);
+            cout << "LoadRemoteAbilityMutiCb result:" << 1 << " spend:" << (GetTickCount() - begin) << " ms"
+                << " systemAbilityId:" << systemAbilityId << endl;
+        } else if (cmd == "loadrmt6") {
+            int32_t otherSystemAbilityId = 0;
+            cout << "please input another systemabilityId for " << cmd << " operation" << endl;
+            cin >> otherSystemAbilityId;
+            cout << "please input another deviceId for " << cmd << " operation" << endl;
+            std::string otherDevice;
+            cin >> otherDevice;
+            int32_t ret = ondemandHelper.LoadRemoteAbility(systemAbilityId, deviceId, nullptr);
+            cout << "LoadRemoteAbility result:" << ret << " spend:" << (GetTickCount() - begin) << " ms"
+                << " systemAbilityId:" << systemAbilityId << endl;
+            ret = ondemandHelper.LoadRemoteAbility(otherSystemAbilityId, otherDevice, nullptr);
+            cout << "LoadRemoteAbility result:" << ret << " spend:" << (GetTickCount() - begin) << " ms"
+                << " systemAbilityId:" << otherSystemAbilityId << endl;
+        } else if (cmd == "loadmuti") {
+            for (int i = 0 ; i < 1000; ++i) {
+                ondemandHelper.LoadRemoteAbilityMuti(systemAbilityId, deviceId);
+            }
         }
 
         cout << "-----Input q or Q to quit, [load] for LoadSystemAbility, [get] for GetSystemAbility-----" << endl;
         cmd.clear();
-        cin >> cmd;
+        //cin >> cmd;
         cin.clear();
         cin.ignore(numeric_limits<std::streamsize>::max(), '\n');
     } while (cmd[0] != 'q' && cmd[0] != 'Q');

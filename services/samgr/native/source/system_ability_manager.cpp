@@ -58,6 +58,7 @@ SystemAbilityManager::SystemAbilityManager()
 
 SystemAbilityManager::~SystemAbilityManager()
 {
+    loadPool_.Stop();
 }
 
 void SystemAbilityManager::Init()
@@ -66,12 +67,16 @@ void SystemAbilityManager::Init()
     systemProcessDeath_ = sptr<IRemoteObject::DeathRecipient>(new SystemProcessDeathRecipient());
     abilityStatusDeath_ = sptr<IRemoteObject::DeathRecipient>(new AbilityStatusDeathRecipient());
     abilityCallbackDeath_ = sptr<IRemoteObject::DeathRecipient>(new AbilityCallbackDeathRecipient());
+    remoteCallbackDeath_ = sptr<IRemoteObject::DeathRecipient>(new RemoteCallbackDeathRecipient());
+    
     rpcCallbackImp_ = make_shared<RpcCallbackImp>();
     if (workHandler_ == nullptr) {
         auto runner = AppExecFwk::EventRunner::Create("workHandler");
         workHandler_ = make_shared<AppExecFwk::EventHandler>(runner);
     }
     InitSaProfile();
+    loadPool_.Start(std::thread::hardware_concurrency());
+    loadPool_.SetMaxTaskNum(std::thread::hardware_concurrency());
 }
 
 const sptr<DBinderService> SystemAbilityManager::GetDBinder() const
@@ -198,15 +203,16 @@ sptr<IRemoteObject> SystemAbilityManager::CheckSystemAbility(int32_t systemAbili
     sptr<DBinderServiceStub> remoteBinder = nullptr;
     if (dBinderService_ != nullptr) {
         string strName = to_string(systemAbilityId);
-        HILOGI("CheckSystemAbility, MakeRemoteBinder begin, systemAbilityId is %{public}d, deviceId is %s",
-            systemAbilityId, deviceId.c_str());
-        remoteBinder = dBinderService_->MakeRemoteBinder(Str8ToStr16(strName), deviceId, systemAbilityId, 0);
+        HILOGI("CheckSystemAbility, MakeRemoteBinder begin, systemAbilityId is %{public}d, deviceId is %{public}s",
+            systemAbilityId, AnonymizeDeviceId(deviceId).c_str());
+        remoteBinder = dBinderService_->MakeRemoteBinder(Str8ToStr16(strName), deviceId, systemAbilityId, 
+            IPCSkeleton::GetCallingPid(), IPCSkeleton::GetCallingUid());
         if (remoteBinder == nullptr) {
-            HILOGE("MakeRemoteBinder error, remoteBinder is null, systemAbilityId is %{public}d, deviceId is %s",
-                systemAbilityId, deviceId.c_str());
+            HILOGE("MakeRemoteBinder error, systemAbilityId is %{public}d, deviceId is %{public}s",
+                systemAbilityId, AnonymizeDeviceId(deviceId).c_str());
         } else {
-            HILOGI("CheckSystemAbility, MakeRemoteBinder end, systemAbilityId is %{public}d, deviceId is %s",
-                systemAbilityId, deviceId.c_str());
+            HILOGI("CheckSystemAbility, MakeRemoteBinder end, remoteBinder : %{public}p, systemAbilityId is %{public}d, deviceId is %{public}s",
+                remoteBinder.GetRefPtr(), systemAbilityId, AnonymizeDeviceId(deviceId).c_str());
         }
     }
     return remoteBinder;
@@ -267,7 +273,7 @@ bool SystemAbilityManager::IsNameInValid(const std::u16string& name)
     return ret;
 }
 
-void SystemAbilityManager::StartOnDemandAbility(const std::u16string& procName, int32_t systemAbilityId)
+void SystemAbilityManager::StartOnDemandAbility(const std::u16string& procName, int32_t systemAbilityId)  // 720 ok
 {
     lock_guard<recursive_mutex> autoLock(onDemandLock_);
     auto iter = startingAbilityMap_.find(systemAbilityId);
@@ -279,7 +285,7 @@ void SystemAbilityManager::StartOnDemandAbility(const std::u16string& procName, 
 }
 
 void SystemAbilityManager::StartOnDemandAbilityInner(const std::u16string& procName, int32_t systemAbilityId,
-    AbilityItem& abilityItem)
+    AbilityItem& abilityItem) // 720 ok
 {
     if (abilityItem.state != AbilityState::INIT) {
         return;
@@ -295,7 +301,7 @@ void SystemAbilityManager::StartOnDemandAbilityInner(const std::u16string& procN
 }
 
 int32_t SystemAbilityManager::AddOnDemandSystemAbilityInfo(int32_t systemAbilityId,
-    const std::u16string& procName)
+    const std::u16string& procName) // 720 ok
 {
     HILOGD("%{public}s called", __func__);
     if (!CheckInputSysAbilityId(systemAbilityId) || IsNameInValid(procName)) {
@@ -332,7 +338,7 @@ int32_t SystemAbilityManager::AddOnDemandSystemAbilityInfo(int32_t systemAbility
     return ERR_OK;
 }
 
-int32_t SystemAbilityManager::StartOnDemandAbility(int32_t systemAbilityId)
+int32_t SystemAbilityManager::StartOnDemandAbility(int32_t systemAbilityId)  //720 ok
 {
     lock_guard<recursive_mutex> onDemandAbilityLock(onDemandLock_);
     auto iter = onDemandAbilityMap_.find(systemAbilityId);
@@ -719,14 +725,14 @@ void SystemAbilityManager::SendSystemAbilityRemovedMsg(int32_t systemAbilityId)
 }
 
 void SystemAbilityManager::SendCheckLoadedMsg(int32_t systemAbilityId, const std::u16string& name,
-    const sptr<ISystemAbilityLoadCallback>& callback)
+    const std::string& srcDeviceId, const sptr<ISystemAbilityLoadCallback>& callback)
 {
     if (workHandler_ == nullptr) {
         HILOGE("SendCheckLoadedMsg work handler not initialized!");
         return;
     }
 
-    auto delayTask = [systemAbilityId, name, callback, this]() {
+    auto delayTask = [systemAbilityId, name, srcDeviceId, callback, this]() {
         HILOGI("SendCheckLoadedMsg handle for SA : %{public}d.", systemAbilityId);
         if (CheckSystemAbility(systemAbilityId) != nullptr) {
             HILOGI("SendCheckLoadedMsg SA : %{public}d loaded.", systemAbilityId);
@@ -734,28 +740,40 @@ void SystemAbilityManager::SendCheckLoadedMsg(int32_t systemAbilityId, const std
         }
         {
             lock_guard<recursive_mutex> autoLock(onDemandLock_);
+            auto iterStarting = startingProcessMap_.find(name);
+            if (iterStarting != startingProcessMap_.end()) {
+                HILOGI("SendCheckLoadedMsg clean process:%{public}s", Str16ToStr8(name).c_str());
+                startingProcessMap_.erase(iterStarting);
+            }
             auto iter = startingAbilityMap_.find(systemAbilityId);
             if (iter == startingAbilityMap_.end()) {
                 HILOGI("SendCheckLoadedMsg SA : %{public}d not in startingAbilityMap.", systemAbilityId);
                 return;
             }
+            // 新增对deviceId的find 720 ok
             auto& abilityItem = iter->second;
-            for (auto& callbackItem : abilityItem.callbackList) {
+            for (auto& callbackItem : abilityItem.callbackMap[srcDeviceId]) {
                 if (callback->AsObject() == callbackItem.first->AsObject()) {
-                    NotifySystemAbilityLoadFail(systemAbilityId, callbackItem.first);
-                    RemoveStartingAbilityCallbackLocked(callbackItem);
-                    abilityItem.callbackList.remove(callbackItem);
+                    NotifySystemAbilityLoadFail(systemAbilityId, callbackItem.first); // ok
+                    RemoveStartingAbilityCallbackLocked(callbackItem); // ok
+                    abilityItem.callbackMap[srcDeviceId].remove(callbackItem); // todo
                     break;
                 }
             }
+            if (abilityItem.callbackMap[srcDeviceId].empty()) {
+                HILOGI("SendCheckLoadedMsg startingAbilityMap remove SA : %{public}d. with deviceId", systemAbilityId);
+                abilityItem.callbackMap.erase(srcDeviceId);
+            }
+            /*
             if (abilityItem.callbackList.empty()) {
                 HILOGI("SendCheckLoadedMsg startingAbilityMap remove SA : %{public}d.", systemAbilityId);
-                startingAbilityMap_.erase(iter);
+                startingAbilityMap_.erase(iter); // 需要修改，应该删除对应的deviceid的iter
             }
-            auto iterStarting = startingProcessMap_.find(name);
-            if (iterStarting != startingProcessMap_.end()) {
-                HILOGI("SendCheckLoadedMsg clean process:%{public}s", Str16ToStr8(name).c_str());
-                startingProcessMap_.erase(iterStarting);
+            */
+            // 新增 said下 value（map size为0）为0时，删掉
+            if (abilityItem.callbackMap.empty()) {
+                HILOGI("SendCheckLoadedMsg startingAbilityMap remove SA : %{public}d.", systemAbilityId);
+                startingAbilityMap_.erase(iter);
             }
         }
         (void)GetSystemProcess(name);
@@ -774,8 +792,24 @@ void SystemAbilityManager::RemoveCheckLoadedMsg(int32_t systemAbilityId)
     workHandler_->RemoveTask(ToString(systemAbilityId));
 }
 
+void SystemAbilityManager::SendLoadedSystemAblityMsg(int32_t systemAbilityId, const sptr<IRemoteObject>& remoteObject,
+    const sptr<ISystemAbilityLoadCallback>& callback) // 720 ok
+{
+    if (workHandler_ == nullptr) {
+        HILOGE("SendLoadedSystemAblityMsg work handler not initialized!");
+        return;
+    }
+    auto notifyLoadedTask = [systemAbilityId, remoteObject, callback, this]() {
+        NotifySystemAbilityLoaded(systemAbilityId, remoteObject, callback);
+    };
+    bool ret = workHandler_->PostTask(notifyLoadedTask);
+    if (!ret) {
+        HILOGW("SendLoadedSystemAblityMsg PostTask failed!");
+    }
+}
+
 void SystemAbilityManager::NotifySystemAbilityLoaded(int32_t systemAbilityId, const sptr<IRemoteObject>& remoteObject,
-    const sptr<ISystemAbilityLoadCallback>& callback)
+    const sptr<ISystemAbilityLoadCallback>& callback) // 720 ok
 {
     if (callback == nullptr) {
         HILOGE("NotifySystemAbilityLoaded callback null!");
@@ -785,17 +819,20 @@ void SystemAbilityManager::NotifySystemAbilityLoaded(int32_t systemAbilityId, co
     callback->OnLoadSystemAbilitySuccess(systemAbilityId, remoteObject);
 }
 
-void SystemAbilityManager::NotifySystemAbilityLoaded(int32_t systemAbilityId, const sptr<IRemoteObject>& remoteObject)
+void SystemAbilityManager::NotifySystemAbilityLoaded(int32_t systemAbilityId, const sptr<IRemoteObject>& remoteObject) // 720 ok
 {
     lock_guard<recursive_mutex> autoLock(onDemandLock_);
     auto iter = startingAbilityMap_.find(systemAbilityId);
     if (iter == startingAbilityMap_.end()) {
         return;
     }
+    // 新增对所有deviceid的遍历 720 ok
     auto& abilityItem = iter->second;
-    for (auto& callbackItem : abilityItem.callbackList) {
-        NotifySystemAbilityLoaded(systemAbilityId, remoteObject, callbackItem.first);
-        RemoveStartingAbilityCallbackLocked(callbackItem);
+    for (auto& [deviceId, callbackList] : abilityItem.callbackMap) {
+        for (auto& callbackItem : callbackList) {
+            NotifySystemAbilityLoaded(systemAbilityId, remoteObject, callbackItem.first);
+            RemoveStartingAbilityCallbackLocked(callbackItem);
+        }
     }
     startingAbilityMap_.erase(iter);
 }
@@ -820,7 +857,7 @@ int32_t SystemAbilityManager::StartDynamicSystemProcess(const std::u16string& na
     return (result == 0) ? ERR_OK : ERR_INVALID_VALUE;
 }
 
-int32_t SystemAbilityManager::StartingSystemProcess(const std::u16string& procName, int32_t systemAbilityId)
+int32_t SystemAbilityManager::StartingSystemProcess(const std::u16string& procName, int32_t systemAbilityId)  // ok
 {
     lock_guard<recursive_mutex> autoLock(onDemandLock_);
     if (startingProcessMap_.count(procName) != 0) {
@@ -839,6 +876,67 @@ int32_t SystemAbilityManager::StartingSystemProcess(const std::u16string& procNa
         startingProcessMap_.emplace(procName, begin);
     }
     return result;
+}
+
+bool SystemAbilityManager::LoadSystemAbilityFromRemote(const std::string& srcDeviceId, int32_t systemAbilityId,
+        const sptr<ISystemAbilityLoadCallback>& callback)
+{
+
+    if (!CheckInputSysAbilityId(systemAbilityId) || callback == nullptr) {
+        HILOGW("LoadSystemAbility systemAbilityId or callback invalid!");
+        return false;
+    }
+    SaProfile saProfile;
+    bool ret = GetSaProfile(systemAbilityId, saProfile);
+    if (!ret) {
+        HILOGE("LoadSystemAbilityFromRemote systemAbilityId:%{public}d not supported!", systemAbilityId);
+        return false;
+    }
+    /*
+    if (!saProfile.distributed) {
+        HILOGE("LoadSystemAbilityFromRemote systemAbilityId:%{public}d not distributed!", systemAbilityId);
+        return false;
+    }
+    */
+    // 需要校验是不是分布式服务
+    sptr<IRemoteObject> targetObject = CheckSystemAbility(systemAbilityId);
+    if (targetObject != nullptr) {
+        SendLoadedSystemAblityMsg(systemAbilityId, targetObject, callback); // 这里验证一下会不会出现析构 720ok
+        // NotifySystemAbilityLoaded(systemAbilityId, targetObject, callback);
+        return true;
+    }
+    {
+        lock_guard<recursive_mutex> autoLock(onDemandLock_);
+        auto& abilityItem = startingAbilityMap_[systemAbilityId];
+        // auto& abilityItem = startingAbilityFromRemoteMap_[systemAbilityId][srcDeviceId]; // 验证key不存在的情况
+        for (const auto& itemCallback : abilityItem.callbackMap[srcDeviceId]) {
+            if (callback->AsObject() == itemCallback.first->AsObject()) {
+                HILOGI("LoadSystemAbilityFromRemote already existed callback object systemAbilityId:%{public}d",
+                    systemAbilityId);
+                return true;
+            }
+        }
+
+        abilityItem.callbackMap[srcDeviceId].emplace_back(callback, 0);
+        // abilityItem.callbackList.emplace_back(callback, 0);
+        if (abilityCallbackDeath_ != nullptr) {
+            ret = callback->AsObject()->AddDeathRecipient(abilityCallbackDeath_);
+            HILOGI("LoadSystemAbilityFromRemote systemAbilityId:%{public}d AddDeathRecipient %{public}s",
+                systemAbilityId, ret ? "succeed" : "failed");
+        }
+        // bool result = StartingSystemProcess(saProfile.process, systemAbilityId);
+        StartingSystemProcess(saProfile.process, systemAbilityId);
+    }
+    SendCheckLoadedMsg(systemAbilityId, saProfile.process, srcDeviceId, callback);
+    return true;
+}
+
+void SystemAbilityManager::Test(const std::string& deviceId, int32_t said)
+{
+    if (rpcCallbackImp_ != nullptr) {
+        HILOGE("LoadSystemAbility Test:%{public}d!", said);
+        rpcCallbackImp_->LoadSystemAbilityFromRemote(deviceId, said);
+    }
 }
 
 int32_t SystemAbilityManager::LoadSystemAbility(int32_t systemAbilityId,
@@ -865,7 +963,8 @@ int32_t SystemAbilityManager::LoadSystemAbility(int32_t systemAbilityId,
     {
         lock_guard<recursive_mutex> autoLock(onDemandLock_);
         auto& abilityItem = startingAbilityMap_[systemAbilityId];
-        for (const auto& itemCallback : abilityItem.callbackList) {
+        // for (const auto& itemCallback : abilityItem.callbackList) {
+        for (const auto& itemCallback : abilityItem.callbackMap["local"]) {
             if (callback->AsObject() == itemCallback.first->AsObject()) {
                 HILOGI("LoadSystemAbility already existed callback object systemAbilityId:%{public}d", systemAbilityId);
                 return ERR_OK;
@@ -877,21 +976,121 @@ int32_t SystemAbilityManager::LoadSystemAbility(int32_t systemAbilityId,
             return ERR_PERMISSION_DENIED;
         }
         ++count;
-        abilityItem.callbackList.emplace_back(callback, callingPid);
+        abilityItem.callbackMap["local"].emplace_back(callback, callingPid);
         if (abilityCallbackDeath_ != nullptr) {
             ret = callback->AsObject()->AddDeathRecipient(abilityCallbackDeath_);
             HILOGI("LoadSystemAbility systemAbilityId:%{public}d AddDeathRecipient %{public}s",
                 systemAbilityId, ret ? "succeed" : "failed");
         }
         result = StartingSystemProcess(saProfile.process, systemAbilityId);
-        HILOGI("LoadSystemAbility systemAbilityId:%{public}d size : %{public}zu",
-            systemAbilityId, abilityItem.callbackList.size());
+        // HILOGI("LoadSystemAbility systemAbilityId:%{public}d size : %{public}zu",  // todo
+        //     systemAbilityId, abilityItem.callbackList.size());
     }
-    SendCheckLoadedMsg(systemAbilityId, saProfile.process, callback);
+    SendCheckLoadedMsg(systemAbilityId, saProfile.process, "local", callback);
     return result;
 }
 
-void SystemAbilityManager::RemoveStartingAbilityCallbackLocked(
+int32_t SystemAbilityManager::LoadSystemAbility(int32_t systemAbilityId, const std::string& deviceId,
+    const sptr<ISystemAbilityLoadCallback>& callback)
+{
+    if (!CheckInputSysAbilityId(systemAbilityId) || deviceId.empty() ||callback == nullptr) {
+        HILOGW("LoadSystemAbility systemAbilityId, deviceId or callback invalid!");
+        return ERR_INVALID_VALUE;
+    }
+    std::string key = ToString(systemAbilityId) + "_" +deviceId;
+    {
+        lock_guard<mutex> autoLock(loadRemoteLock_);
+        auto& callbacks = remoteCallbacks_[key];
+        for (const auto& itemCallback : callbacks) {
+            if (callback->AsObject() == itemCallback->AsObject()) {
+                HILOGI("LoadSystemAbility already existed callback object systemAbilityId:%{public}d", systemAbilityId);
+                return ERR_OK;
+            }
+        }
+        if (remoteCallbackDeath_ != nullptr) {
+            bool ret = callback->AsObject()->AddDeathRecipient(remoteCallbackDeath_);
+            HILOGI("LoadSystemAbility systemAbilityId:%{public}d AddDeathRecipient %{public}s",
+                systemAbilityId, ret ? "succeed" : "failed");
+        }
+        if (!callbacks.empty()) {
+            HILOGI("LoadSystemAbility already load systemAbilityId:%{public}d, deviceId : %{public}s",
+                systemAbilityId, AnonymizeDeviceId(deviceId).c_str());
+            callbacks.emplace_back(callback);
+            return ERR_OK;
+        }
+        callbacks.emplace_back(callback);
+    }
+    auto callingPid = IPCSkeleton::GetCallingPid();
+    auto callingUid = IPCSkeleton::GetCallingUid();
+    auto task = std::bind(&SystemAbilityManager::DoLoadRemoteSystemAbility, this,
+        systemAbilityId, callingPid, callingUid, deviceId);
+    loadPool_.AddTask(task);
+    return 0;
+}
+
+void SystemAbilityManager::DoLoadRemoteSystemAbility(int32_t systemAbilityId, int32_t callingPid,
+    int32_t callingUid, const std::string& deviceId)
+{
+    HILOGW("DoLoadRemoteSystemAbility systemAbilityId : %{public}d, deviceId : %{public}s",
+        systemAbilityId, AnonymizeDeviceId(deviceId).c_str());
+    sptr<DBinderServiceStub> remoteBinder = nullptr;
+    if (dBinderService_ != nullptr) {
+        string strName = to_string(systemAbilityId);
+        HILOGI("DoLoadRemoteSystemAbility, MakeRemoteBinder begin, systemAbilityId is %{public}d, deviceId is %{public}s",
+            systemAbilityId, AnonymizeDeviceId(deviceId).c_str());
+        remoteBinder = dBinderService_->MakeRemoteBinder(Str8ToStr16(strName), deviceId, systemAbilityId, callingPid, callingUid);
+        if (remoteBinder == nullptr) {
+            HILOGE("MakeRemoteBinder error, systemAbilityId is %{public}d, deviceId is %{public}s",
+                systemAbilityId, AnonymizeDeviceId(deviceId).c_str());
+        } else {
+            HILOGI("DoLoadRemoteSystemAbility, MakeRemoteBinder end, remoteBinder : %{public}p, systemAbilityId is %{public}d, deviceId is %{public}s",
+                remoteBinder.GetRefPtr(), systemAbilityId, AnonymizeDeviceId(deviceId).c_str());
+        }
+    }
+
+    std::string key = ToString(systemAbilityId) + "_" + deviceId;
+    {
+        lock_guard<mutex> autoLock(loadRemoteLock_);
+        auto& callbacks = remoteCallbacks_[key];
+        for (const auto& callback : callbacks) {
+            if (callback != nullptr) {
+                callback->OnLoadSACompleteForRemote(deviceId, systemAbilityId, remoteBinder);
+                if (remoteCallbackDeath_ != nullptr) {
+                    callback->AsObject()->RemoveDeathRecipient(remoteCallbackDeath_);
+                }
+            }
+        }
+        remoteCallbacks_.erase(key);
+    }
+}
+
+sptr<DBinderServiceStub> SystemAbilityManager::DoMakeRemoteBinder(int32_t systemAbilityId, int32_t callingPid, int32_t callingUid,
+        const std::string& deviceId)
+{
+    HILOGI("MakeRemoteBinder begin, systemAbilityId is %{public}d, deviceId is %{public}s",
+        systemAbilityId, AnonymizeDeviceId(deviceId).c_str());
+    sptr<DBinderServiceStub> remoteBinder = nullptr;
+    if (dBinderService_ != nullptr) {
+        string strName = to_string(systemAbilityId);
+        remoteBinder = dBinderService_->MakeRemoteBinder(Str8ToStr16(strName), deviceId, systemAbilityId, callingPid, callingUid);
+    }
+    HILOGI("MakeRemoteBinder end, result %{public}s, systemAbilityId is %{public}d, deviceId is %{public}s",
+        remoteBinder == nullptr ? " failed" : "succeed", systemAbilityId, AnonymizeDeviceId(deviceId).c_str());
+    return remoteBinder;
+}
+
+void SystemAbilityManager::NotifyRpcLoadCompleted(const std::string& srcDeviceId, int32_t systemAbilityId,
+    const sptr<IRemoteObject>& remoteObject)
+{
+    if (dBinderService_ != nullptr) {
+        dBinderService_->LoadSystemAbilityComplete(srcDeviceId, systemAbilityId, remoteObject);
+        return;
+    }
+    HILOGW("NotifyRpcLoadCompleted failed, said: %{public}d, deviceId : %{public}s",
+        systemAbilityId, AnonymizeDeviceId(srcDeviceId).c_str());
+}
+
+void SystemAbilityManager::RemoveStartingAbilityCallbackLocked( // ok 720
     std::pair<sptr<ISystemAbilityLoadCallback>, int32_t>& itemPair)
 {
     if (abilityCallbackDeath_ != nullptr) {
@@ -906,16 +1105,31 @@ void SystemAbilityManager::RemoveStartingAbilityCallbackLocked(
     }
 }
 
-void SystemAbilityManager::RemoveStartingAbilityCallback(AbilityItem& abilityItem,
+void SystemAbilityManager::RemoveStartingAbilityCallbackForDevice(AbilityItem& abilityItem, // 需添加TDD
     const sptr<IRemoteObject>& remoteObject)
 {
-    auto& callbacks = abilityItem.callbackList;
-    auto iterCallback = callbacks.begin();
-    while (iterCallback != callbacks.end()) {
+    auto& callbacks= abilityItem.callbackMap;
+    auto iter = callbacks.begin();
+    while (iter != callbacks.end()) {
+        CallbackList& callbackList = iter->second;
+        RemoveStartingAbilityCallback(callbackList, remoteObject);
+        if (callbackList.empty()) {
+            iter = callbacks.erase(iter);
+        } else {
+            ++iter;
+        }
+    }
+}
+
+void SystemAbilityManager::RemoveStartingAbilityCallback(CallbackList& callbackList, // 720 ok
+    const sptr<IRemoteObject>& remoteObject)
+{
+    auto iterCallback = callbackList.begin();
+    while (iterCallback != callbackList.end()) {
         auto& callbackPair = *iterCallback;
         if (callbackPair.first->AsObject() == remoteObject) {
             RemoveStartingAbilityCallbackLocked(callbackPair);
-            iterCallback = callbacks.erase(iterCallback);
+            iterCallback = callbackList.erase(iterCallback);
             break;
         } else {
             ++iterCallback;
@@ -923,18 +1137,48 @@ void SystemAbilityManager::RemoveStartingAbilityCallback(AbilityItem& abilityIte
     }
 }
 
-void SystemAbilityManager::OnAbilityCallbackDied(const sptr<IRemoteObject>& remoteObject)
+void SystemAbilityManager::OnAbilityCallbackDied(const sptr<IRemoteObject>& remoteObject) // 720 ok
 {
     HILOGI("OnAbilityCallbackDied received remoteObject died message!");
     lock_guard<recursive_mutex> autoLock(onDemandLock_);
     auto iter = startingAbilityMap_.begin();
     while (iter != startingAbilityMap_.end()) {
         AbilityItem& abilityItem = iter->second;
-        RemoveStartingAbilityCallback(abilityItem, remoteObject);
-        if (abilityItem.callbackList.empty()) {
+        RemoveStartingAbilityCallbackForDevice(abilityItem, remoteObject);
+        if (abilityItem.callbackMap.empty()) {
             iter = startingAbilityMap_.erase(iter);
         } else {
             ++iter;
+        }
+    }
+}
+
+void SystemAbilityManager::OnRemoteCallbackDied(const sptr<IRemoteObject>& remoteObject)
+{
+    HILOGI("OnRemoteCallbackDied received remoteObject died message!");
+    lock_guard<mutex> autoLock(loadRemoteLock_);
+    auto iter = remoteCallbacks_.begin();
+    while (iter != remoteCallbacks_.end()) {
+        auto& callbacks = iter->second;
+        RemoveRemoteCallbackLocked(callbacks, remoteObject);
+        if (callbacks.empty()) {
+            remoteCallbacks_.erase(iter++);
+        } else {
+            ++iter;
+        }
+    }
+}
+
+void SystemAbilityManager::RemoveRemoteCallbackLocked(std::list<sptr<ISystemAbilityLoadCallback>>& callbacks,
+    const sptr<IRemoteObject>& remoteObject)
+{
+    for (const auto& callback : callbacks) {
+        if (callback->AsObject() == remoteObject) {
+            if (remoteCallbackDeath_ != nullptr) {
+                callback->AsObject()->RemoveDeathRecipient(remoteCallbackDeath_);
+            }
+            callbacks.remove(callback);
+            break;
         }
     }
 }
