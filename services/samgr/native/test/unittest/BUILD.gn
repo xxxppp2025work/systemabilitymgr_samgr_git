@@ -121,6 +121,8 @@ ohos_executable("TestTool") {
     "${samgr_dir}/services/samgr/native:sam_config",
   ]
   deps = [
+    "//base/security/access_token/interfaces/innerkits/nativetoken:libnativetoken",
+    "//base/security/access_token/interfaces/innerkits/token_setproc:libtoken_setproc",
     "${samgr_dir}/interfaces/innerkits/common:samgr_common",
     "${samgr_dir}/interfaces/innerkits/samgr_proxy:samgr_proxy",
   ]
@@ -136,6 +138,7 @@ ohos_executable("TestTool") {
   }
   external_deps += [
     "access_token:libaccesstoken_sdk",
+    "dsoftbus:softbus_client",
     "eventhandler:libeventhandler",
     "hisysevent_native:libhisysevent",
     "hitrace_native:hitrace_meter",

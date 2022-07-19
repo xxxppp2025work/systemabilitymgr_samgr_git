@@ -56,12 +56,14 @@ public:
         LIST_SYSTEM_ABILITY_TRANSACTION = 5,
         SUBSCRIBE_SYSTEM_ABILITY_TRANSACTION = 6,
         LOAD_SYSTEM_ABILITY_TRANSACTION = 7,
+        LOAD_REMOTE_SYSTEM_ABILITY_TRANSACTION = 8,
         CHECK_REMOTE_SYSTEM_ABILITY_TRANSACTION = 9,
         ADD_ONDEMAND_SYSTEM_ABILITY_TRANSACTION = 10,
         CHECK_SYSTEM_ABILITY_IMMEDIATELY_TRANSACTION = 12,
         CHECK_ONDEMAND_SYSTEM_ABILITY_TRANSACTION = 15,
         GET_SYSTEM_ABILITYINFOLIST_TRANSACTION = 17,
         UNSUBSCRIBE_SYSTEM_ABILITY_TRANSACTION = 18,
+        TEST_TRANSACTION = 1000,
         ADD_SYSTEM_PROCESS_TRANSACTION = 20
     };
 
@@ -113,6 +115,9 @@ public:
 
     virtual int32_t AddSystemProcess(const std::u16string& procName, const sptr<IRemoteObject>& procObject) = 0;
     virtual int32_t LoadSystemAbility(int32_t systemAbilityId, const sptr<ISystemAbilityLoadCallback>& callback) = 0;
+    virtual int32_t LoadSystemAbility(int32_t systemAbilityId, const std::string& deviceId,
+        const sptr<ISystemAbilityLoadCallback>& callback) = 0;
+    virtual void Test(const std::string& deviceId, int32_t said) = 0;
 public:
     DECLARE_INTERFACE_DESCRIPTOR(u"OHOS.ISystemAbilityManager");
 protected:

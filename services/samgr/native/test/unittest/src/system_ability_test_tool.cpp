@@ -15,17 +15,21 @@
 
 #include <cstdlib>
 #include <iostream>
+#include <thread>
 #include <unistd.h>
 
 #include "datetime_ex.h"
 #include "if_system_ability_manager.h"
 #include "iservice_registry.h"
 #include "itest_transaction_service.h"
+#include "nativetoken_kit.h"
 #include "string_ex.h"
 #include "system_ability_definition.h"
 #include "system_ability_load_callback_stub.h"
 #include "system_ability_status_change_stub.h"
 #include "sam_log.h"
+#include "softbus_bus_center.h"
+#include "token_setproc.h"
 
 #define private public
 #include "system_ability_manager.h"
@@ -39,7 +43,7 @@ namespace {
     constexpr int32_t ARGC_DEFAULT_LENTH = 2;
     constexpr int32_t ARGC_EXTEND_LENTH = 3;
     constexpr int32_t ARV_SAID_INDEX = 2;
-    constexpr int32_t ARV_DEVICEID_INDEX = 2;
+    constexpr int32_t ARV_DEVICEID_INDEX = 3;
 
     const string HELP_CONTENT = "usage: samgr test tool <command> <options>\n"
                             "These are common samgr test tool commands list:\n"
@@ -126,6 +130,26 @@ namespace {
     }
 
 
+    static void MockPermission()
+    {
+        static const char *PERMS[] = {
+            "ohos.permission.DISTRIBUTED_DATASYNC"
+        };
+        uint64_t tokenId;
+        NativeTokenInfoParams infoInstance = {
+            .dcapsNum = 0,
+            .permsNum = 1,
+            .aclsNum = 0,
+            .dcaps = nullptr,
+            .perms = PERMS,
+            .acls = nullptr,
+            .processName = "distributedsched",
+            .aplStr = "system_core",
+        };
+        tokenId = GetAccessTokenId(&infoInstance);
+        SetSelfTokenID(tokenId);
+    }
+
     static void DoGet(int32_t said)
     {
         cout << "get system ability " << said <<endl;
@@ -158,6 +182,114 @@ namespace {
         } else {
             cout << "----------------- not find remote sa : "<< said << "------------------------------------" << endl;
         }
+    }
+
+    static void DoTest(int32_t said, const string& deviceid)
+    {
+        cout << "DoTest system ability " << said <<endl;
+        /*
+        sptr<SystemAbilityManager> manager = SystemAbilityManager::GetInstance();
+        if (manager == nullptr) {
+            cout << "------------------manager is unavailable-----------------------------------------" << endl;
+            return;
+        }
+        manager->Init();
+        usleep(PARSE_WAIT_TIME);
+        manager->Test(deviceid, said);
+        */
+        sptr<ISystemAbilityManager> sm = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+        if (sm == nullptr)  {
+            cout << "------------------samgr is unavailable-----------------------------------------" << endl;
+            return;
+        }
+        sm->Test(deviceid, said);
+        cout << "DoTest sleep begin " <<endl;
+        usleep(30 * 1000 * 1000);
+        cout << "DoTest sleep end " <<endl;
+    }
+
+    static void DoTestMultiHead1(int32_t said, const string& deviceid)
+    {
+        cout << "DoTest system ability " << said <<endl;
+        /*
+        sptr<SystemAbilityManager> manager = SystemAbilityManager::GetInstance();
+        if (manager == nullptr) {
+            cout << "------------------manager is unavailable-----------------------------------------" << endl;
+            return;
+        }
+        manager->Init();
+        usleep(PARSE_WAIT_TIME);
+        manager->Test(deviceid, said);
+        */
+        sptr<ISystemAbilityManager> sm = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+        if (sm == nullptr)  {
+            cout << "------------------samgr is unavailable-----------------------------------------" << endl;
+            return;
+        }
+        std::thread thread1([sm, said, deviceid]() {
+            sm->Test(deviceid, said);
+            cout << "DoTest sleep begin " <<endl;
+            // usleep(30 * 1000 * 1000);
+            cout << "DoTest sleep end " <<endl;
+        });
+        std::thread thread2([sm, said, deviceid]() {
+            sm->Test(deviceid, said);
+            cout << "DoTest sleep begin " <<endl;
+            // usleep(30 * 1000 * 1000);
+            cout << "DoTest sleep end " <<endl;
+        });
+        std::thread thread3([sm, said, deviceid]() {
+            sm->Test(deviceid, said);
+            cout << "DoTest sleep begin " <<endl;
+            // usleep(30 * 1000 * 1000);
+            cout << "DoTest sleep end " <<endl;
+        });
+        thread1.detach();
+        thread2.detach();
+        thread3.detach();
+        usleep(100 * 1000 * 1000);
+    }
+
+    static void DoTestMultiHead2(int32_t said, const string& deviceid)
+    {
+        cout << "DoTest system ability " << said <<endl;
+        /*
+        sptr<SystemAbilityManager> manager = SystemAbilityManager::GetInstance();
+        if (manager == nullptr) {
+            cout << "------------------manager is unavailable-----------------------------------------" << endl;
+            return;
+        }
+        manager->Init();
+        usleep(PARSE_WAIT_TIME);
+        manager->Test(deviceid, said);
+        */
+        sptr<ISystemAbilityManager> sm = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+        if (sm == nullptr)  {
+            cout << "------------------samgr is unavailable-----------------------------------------" << endl;
+            return;
+        }
+        std::thread thread1([sm, said, deviceid]() {
+            sm->Test(deviceid, said);
+            cout << "DoTest sleep begin " <<endl;
+            // usleep(30 * 1000 * 1000);
+            cout << "DoTest sleep end " <<endl;
+        });
+        std::thread thread2([sm, said, deviceid]() {
+            sm->Test("deviceid", 1494);
+            cout << "DoTest sleep begin " <<endl;
+            // usleep(30 * 1000 * 1000);
+            cout << "DoTest sleep end " <<endl;
+        });
+        std::thread thread3([sm, said, deviceid]() {
+            sm->Test("deviceid", 1499);
+            cout << "DoTest sleep begin " <<endl;
+            // usleep(30 * 1000 * 1000);
+            cout << "DoTest sleep end " <<endl;
+        });
+        thread1.detach();
+        thread2.detach();
+        thread3.detach();
+        usleep(100 * 1000 * 1000);
     }
 
     static void DoAdd()
@@ -199,6 +331,23 @@ namespace {
         sptr<MockLoadCallback> callback = new MockLoadCallback();
         int32_t res = sm->LoadSystemAbility(said, callback);
         cout << "load system ability result : " << ((res == 0) ? "succeed" : "failed") << endl;
+    }
+
+    void DoGetDevice()
+    {
+        cout << "get remote deviceid" << endl;
+        MockPermission();
+        NodeBasicInfo *info = NULL;
+        int32_t infoNum = 0;
+        int32_t ret = GetAllNodeDeviceInfo("TestTool", &info, &infoNum);
+        if (ret != 0) {
+            cout << "get remote deviceid GetAllNodeDeviceInfo failed" << endl;
+            return;
+        }
+        for (int32_t i = 0; i < infoNum; i++) {
+            cout << "networkid : " << std::string(info->networkId) << " deviceName : "
+                << std::string(info->deviceName) << endl;
+        }
     }
 
     void DoSubscribe(int32_t said)
@@ -252,6 +401,10 @@ static void DoDefault(char* argv[])
         DoRemove();
         return;
     }
+    if (strcmp(argv[1], "device") == 0) {
+        DoGetDevice();
+        return;
+    }
     cout << "DoDefault failed, get help with arg 'h'"<< endl;
 }
 
@@ -295,6 +448,27 @@ static void DoRemote(char* argv[])
         DoGetRmt(said, deviceid);
         return;
     }
+    if (strcmp(argv[1], "test1") == 0) {
+        int32_t said = DEFAULT_SA_ID;
+        StrToInt(argv[ARV_SAID_INDEX], said);
+        string deviceid = argv[ARV_DEVICEID_INDEX];
+        DoTest(said, deviceid);
+        return;
+    } // DoTestMultiHead1
+    if (strcmp(argv[1], "test2") == 0) {
+        int32_t said = DEFAULT_SA_ID;
+        StrToInt(argv[ARV_SAID_INDEX], said);
+        string deviceid = argv[ARV_DEVICEID_INDEX];
+        DoTestMultiHead1(said, deviceid);
+        return;
+    } // DoTestMultiHead1
+    if (strcmp(argv[1], "test3") == 0) {
+        int32_t said = DEFAULT_SA_ID;
+        StrToInt(argv[ARV_SAID_INDEX], said);
+        string deviceid = argv[ARV_DEVICEID_INDEX];
+        DoTestMultiHead2(said, deviceid);
+        return;
+    } // DoTestMultiHead1
     cout << "DoRemote failed, get help with arg 'h'"<< endl;
 }
 

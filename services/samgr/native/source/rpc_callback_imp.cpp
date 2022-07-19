@@ -15,10 +15,37 @@
 
 #include "rpc_callback_imp.h"
 #include "system_ability_manager.h"
+#include "sam_log.h"
 
 namespace OHOS {
 sptr<IRemoteObject> RpcCallbackImp::GetSystemAbilityFromRemote(int32_t systemAbilityId)
 {
     return SystemAbilityManager::GetInstance()->GetSystemAbilityFromRemote(systemAbilityId);
 }
+
+bool RpcCallbackImp::LoadSystemAbilityFromRemote(const std::string& srcNetworkId, int32_t systemAbilityId)
+{
+    sptr<LoadCallbackImp> loadCallback = new LoadCallbackImp(srcNetworkId);
+    return SystemAbilityManager::GetInstance()->LoadSystemAbilityFromRemote(srcNetworkId, systemAbilityId, loadCallback);
+}
+
+void RpcCallbackImp::LoadCallbackImp::OnLoadSystemAbilitySuccess(int32_t systemAbilityId,
+    const sptr<IRemoteObject>& remoteObject)
+{
+    HILOGE("LoadCallbackImp OnLoadSystemAbilitySuccess! deviceId : %{public}s, said : %{public}d",
+        srcDeviceId_.c_str(), systemAbilityId);
+    SystemAbilityManager::GetInstance()->NotifyRpcLoadCompleted(srcDeviceId_, systemAbilityId, remoteObject);
+}
+
+void RpcCallbackImp::LoadCallbackImp::OnLoadSystemAbilityFail(int32_t systemAbilityId)
+{
+    HILOGE("LoadCallbackImp OnLoadSystemAbilityFail!");
+    SystemAbilityManager::GetInstance()->NotifyRpcLoadCompleted(srcDeviceId_, systemAbilityId, nullptr);
+}
+
+RpcCallbackImp::LoadCallbackImp::~LoadCallbackImp()
+{
+    HILOGE("LoadCallbackImp release!");
+}
+
 }
