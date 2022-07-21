@@ -932,7 +932,7 @@ void SystemAbilityManager::OnAbilityCallbackDied(const sptr<IRemoteObject>& remo
         AbilityItem& abilityItem = iter->second;
         RemoveStartingAbilityCallback(abilityItem, remoteObject);
         if (abilityItem.callbackList.empty()) {
-            startingAbilityMap_.erase(iter++);
+            iter = startingAbilityMap_.erase(iter);
         } else {
             ++iter;
         }
