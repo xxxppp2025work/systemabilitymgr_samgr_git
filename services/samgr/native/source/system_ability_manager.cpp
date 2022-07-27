@@ -198,15 +198,17 @@ sptr<IRemoteObject> SystemAbilityManager::CheckSystemAbility(int32_t systemAbili
     sptr<DBinderServiceStub> remoteBinder = nullptr;
     if (dBinderService_ != nullptr) {
         string strName = to_string(systemAbilityId);
-        HILOGI("CheckSystemAbility, MakeRemoteBinder begin, systemAbilityId is %{public}d, deviceId is %s",
+        HILOGI("[PerformanceTest] CheckSystemAbility, MakeRemoteBinder begin, systemAbilityId is %{public}d, deviceId is %s",
             systemAbilityId, deviceId.c_str());
+        int64_t begin = GetTickCount();
         remoteBinder = dBinderService_->MakeRemoteBinder(Str8ToStr16(strName), deviceId, systemAbilityId, 0);
         if (remoteBinder == nullptr) {
             HILOGE("MakeRemoteBinder error, remoteBinder is null, systemAbilityId is %{public}d, deviceId is %s",
                 systemAbilityId, deviceId.c_str());
         } else {
-            HILOGI("CheckSystemAbility, MakeRemoteBinder end, systemAbilityId is %{public}d, deviceId is %s",
-                systemAbilityId, deviceId.c_str());
+            HILOGI("[PerformanceTest] CheckSystemAbility, MakeRemoteBinder end, spend %{public}" PRId64
+                " ms, systemAbilityId is %{public}d, deviceId is %s",
+                GetTickCount() - begin, systemAbilityId, deviceId.c_str());
         }
     }
     return remoteBinder;
