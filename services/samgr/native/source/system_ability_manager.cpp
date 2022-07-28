@@ -205,8 +205,8 @@ sptr<IRemoteObject> SystemAbilityManager::CheckSystemAbility(int32_t systemAbili
             HILOGE("MakeRemoteBinder error, remoteBinder is null, systemAbilityId is %{public}d, deviceId is %s",
                 systemAbilityId, deviceId.c_str());
         } else {
-            HILOGI("CheckSystemAbility, MakeRemoteBinder end, systemAbilityId is %{public}d, deviceId is %s",
-                systemAbilityId, deviceId.c_str());
+            HILOGI("CheckSystemAbility, MakeRemoteBinder end, remoteBinder : %{public}p, ssystemAbilityId is %{public}d, deviceId is %s",
+                remoteBinder.GetRefPtr(), systemAbilityId, deviceId.c_str());
         }
     }
     return remoteBinder;
