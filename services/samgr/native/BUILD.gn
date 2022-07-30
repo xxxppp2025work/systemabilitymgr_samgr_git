@@ -49,7 +49,6 @@ ohos_executable("samgr") {
   deps = [
     "//foundation/systemabilitymgr/samgr/interfaces/innerkits/common:samgr_common",
     "//foundation/systemabilitymgr/samgr/interfaces/innerkits/lsamgr:lsamgr",
-    "//foundation/systemabilitymgr/samgr/interfaces/innerkits/samgr_proxy:samgr_proxy",
   ]
 
   configs = [
