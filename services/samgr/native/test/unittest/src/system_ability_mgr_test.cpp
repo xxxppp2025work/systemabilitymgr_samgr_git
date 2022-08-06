@@ -678,4 +678,644 @@ HWTEST_F(SystemAbilityMgrTest, ReportLoadSAOverflow001, TestSize.Level1)
         saMgr->LoadSystemAbility(TEST_OVERFLOW_SAID, callback);
     }
 }
+
+/**
+ * @tc.name: LoadRemoteSystemAbility001
+ * @tc.desc: load system ability with invalid systemAbilityId.
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, LoadRemoteSystemAbility001, TestSize.Level2)
+{
+    sptr<ISystemAbilityManager> sm = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    EXPECT_TRUE(sm != nullptr);
+    int32_t systemAbilityId = TEST_EXCEPTION_LOW_SA_ID;
+    std::string deviceId = "";
+    int32_t result = sm->LoadSystemAbility(systemAbilityId, deviceId, nullptr);
+    EXPECT_TRUE(result != ERR_OK);
+}
+
+/**
+ * @tc.name: LoadRemoteSystemAbility002
+ * @tc.desc: load system ability with invalid systemAbilityId.
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, LoadRemoteSystemAbility002, TestSize.Level2)
+{
+    sptr<ISystemAbilityManager> sm = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    EXPECT_TRUE(sm != nullptr);
+    int32_t systemAbilityId = TEST_EXCEPTION_LOW_SA_ID;
+    std::string deviceId = "123456789";
+    int32_t result = sm->LoadSystemAbility(systemAbilityId, deviceId, nullptr);
+    EXPECT_TRUE(result != ERR_OK);
+}
+
+/**
+ * @tc.name: LoadRemoteSystemAbility002
+ * @tc.desc: load system ability with invalid systemAbilityId.
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, LoadRemoteSystemAbility003, TestSize.Level2)
+{
+    sptr<ISystemAbilityManager> sm = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    EXPECT_TRUE(sm != nullptr);
+    int32_t systemAbilityId = -1;
+    std::string deviceId = "123456789";
+    int32_t result = sm->LoadSystemAbility(systemAbilityId, deviceId, nullptr);
+    EXPECT_TRUE(result != ERR_OK);
+}
+
+/**
+ * @tc.name: LoadRemoteSystemAbility004
+ * @tc.desc: load system ability with invalid systemAbilityId.
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, LoadRemoteSystemAbility004, TestSize.Level2)
+{
+    sptr<ISystemAbilityManager> sm = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    EXPECT_TRUE(sm != nullptr);
+    int32_t systemAbilityId = 0;
+    std::string deviceId = "123456789";
+    int32_t result = sm->LoadSystemAbility(systemAbilityId, deviceId, nullptr);
+    EXPECT_TRUE(result != ERR_OK);
+}
+
+/**
+ * @tc.name: LoadRemoteSystemAbility004
+ * @tc.desc: load system ability with invalid systemAbilityId.
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, LoadRemoteSystemAbility005, TestSize.Level2)
+{
+    sptr<ISystemAbilityManager> sm = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    EXPECT_TRUE(sm != nullptr);
+    int32_t systemAbilityId = 0;
+    std::string deviceId = "";
+    int32_t result = sm->LoadSystemAbility(systemAbilityId, deviceId, nullptr);
+    EXPECT_TRUE(result != ERR_OK);
+}
+
+/**
+ * @tc.name: LoadRemoteSystemAbility004
+ * @tc.desc: load system ability with invalid systemAbilityId.
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, LoadRemoteSystemAbility006, TestSize.Level2)
+{
+    sptr<ISystemAbilityManager> sm = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    EXPECT_TRUE(sm != nullptr);
+    int32_t systemAbilityId = -1;
+    std::string deviceId = "";
+    int32_t result = sm->LoadSystemAbility(systemAbilityId, deviceId, nullptr);
+    EXPECT_TRUE(result != ERR_OK);
+}
+ // LoadSystemAbilityFromRemote
+
+/**
+ * @tc.name: LoadSystemAbilityFromRemote001
+ * @tc.desc: load system ability with invalid systemAbilityId.
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, LoadSystemAbilityFromRemote001, TestSize.Level2)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    std::string deviceId = "";
+    int32_t systemAbilityId = -1;
+    sptr<SystemAbilityLoadCallbackMock> callback = new SystemAbilityLoadCallbackMock();
+    bool ret = saMgr->LoadSystemAbilityFromRemote(deviceId, systemAbilityId, callback);
+    EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.name: LoadSystemAbilityFromRemote002
+ * @tc.desc: load system ability with invalid systemAbilityId.
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, LoadSystemAbilityFromRemote002, TestSize.Level2)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    std::string deviceId = "";
+    int32_t systemAbilityId = 0;
+    sptr<SystemAbilityLoadCallbackMock> callback = new SystemAbilityLoadCallbackMock();
+    bool ret = saMgr->LoadSystemAbilityFromRemote(deviceId, systemAbilityId, callback);
+    EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.name: LoadSystemAbilityFromRemote003
+ * @tc.desc: load system ability with invalid systemAbilityId.
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, LoadSystemAbilityFromRemote003, TestSize.Level2)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    std::string deviceId = "";
+    int32_t systemAbilityId = 0;
+    bool ret = saMgr->LoadSystemAbilityFromRemote(deviceId, systemAbilityId, nullptr);
+    EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.name: LoadSystemAbilityFromRemote004
+ * @tc.desc: load system ability with invalid systemAbilityId.
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, LoadSystemAbilityFromRemote004, TestSize.Level2)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    std::string deviceId = "1111111";
+    int32_t systemAbilityId = 0;
+    bool ret = saMgr->LoadSystemAbilityFromRemote(deviceId, systemAbilityId, nullptr);
+    EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.name: DoMakeRemoteBinder001
+ * @tc.desc: load system ability with invalid systemAbilityId.
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, DoMakeRemoteBinder001, TestSize.Level2)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    std::string deviceId = "1111111";
+    int32_t systemAbilityId = 0;
+    auto remoteObject = saMgr->DoMakeRemoteBinder(systemAbilityId, 0, 0, deviceId);
+    EXPECT_TRUE(remoteObject == nullptr);
+}
+
+/**
+ * @tc.name: startingAbilityMap_ test
+ * @tc.desc: startingAbilityMap_ init
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, startingAbilityMapTest001, TestSize.Level1)
+{
+    DTEST_LOG << " startingAbilityMapTest001 start " << std::endl;
+    /**
+     * @tc.steps: step1. init startingAbilityMap_
+     * @tc.expected: step1. init startingAbilityMap_
+     */
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+
+    sptr<ISystemAbilityLoadCallback> mockLoadCallback1 = new SystemAbilityLoadCallbackMock();
+    sptr<ISystemAbilityLoadCallback> mockLoadCallback2 = new SystemAbilityLoadCallbackMock();
+    sptr<ISystemAbilityLoadCallback> mockLoadCallback3 = new SystemAbilityLoadCallbackMock();
+    sptr<ISystemAbilityLoadCallback> mockLoadCallback4 = new SystemAbilityLoadCallbackMock();
+    sptr<ISystemAbilityLoadCallback> mockLoadCallback5 = new SystemAbilityLoadCallbackMock();
+
+
+    std::map<std::string, SystemAbilityManager::CallbackList> mockCallbackMap1 = {
+        {"111111", {{mockLoadCallback1, 0}}},
+        {"222222", {{mockLoadCallback1, 0}, {mockLoadCallback2, 0}}},
+        {"333333", {{mockLoadCallback2, 0}, {mockLoadCallback3, 1}}}
+    };
+    std::map<std::string, SystemAbilityManager::CallbackList> mockCallbackMap2 = {
+        {"111111", {{mockLoadCallback1, 0}}},
+        {"222222", {{mockLoadCallback1, 0}, {mockLoadCallback2, 0}}},
+        {"333333", {{mockLoadCallback2, 0}, {mockLoadCallback3, 1}}}
+    };
+    std::map<std::string, SystemAbilityManager::CallbackList> mockCallbackMap3 = {
+        {"111111", {{mockLoadCallback2, 0}}},
+        {"222222", {{mockLoadCallback3, 0}, {mockLoadCallback2, 0}}},
+        {"333333", {{mockLoadCallback4, 0}, {mockLoadCallback5, 1}}}
+    };
+    SystemAbilityManager::AbilityItem mockAbilityItem1 = {
+        SystemAbilityManager::AbilityState::INIT, mockCallbackMap1
+    };
+    SystemAbilityManager::AbilityItem mockAbilityItem2 = {
+        SystemAbilityManager::AbilityState::INIT, mockCallbackMap2
+    };
+
+    saMgr->startingAbilityMap_.emplace(1492, mockAbilityItem1);
+    ASSERT_EQ(saMgr->startingAbilityMap_.size(), 1);
+    saMgr->startingAbilityMap_[1491] = mockAbilityItem1;
+    ASSERT_EQ(saMgr->startingAbilityMap_.size(), 2);
+    saMgr->startingAbilityMap_.clear();
+}
+
+/**
+ * @tc.name: startingAbilityMap_ test
+ * @tc.desc: test for callback dead, with one device, one callback
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, startingAbilityMapTest002, TestSize.Level1)
+{
+    DTEST_LOG << " startingAbilityMapTest002 start " << std::endl;
+    /**
+     * @tc.steps: step1. init startingAbilityMap_
+     * @tc.expected: step1. init startingAbilityMap_
+     */
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+
+    sptr<ISystemAbilityLoadCallback> mockLoadCallback1 = new SystemAbilityLoadCallbackMock();
+
+    std::map<std::string, SystemAbilityManager::CallbackList> mockCallbackMap1 = {
+        {"111111", {{mockLoadCallback1, 0}}}
+    };
+    SystemAbilityManager::AbilityItem mockAbilityItem1 = {
+        SystemAbilityManager::AbilityState::INIT, mockCallbackMap1
+    };
+
+    saMgr->startingAbilityMap_[1491] = mockAbilityItem1;
+
+    saMgr->OnAbilityCallbackDied(mockLoadCallback1->AsObject());
+    ASSERT_EQ(saMgr->startingAbilityMap_.size(), 0);
+    saMgr->startingAbilityMap_.clear();
+}
+
+/**
+ * @tc.name: startingAbilityMap_ test
+ * @tc.desc: test for callback dead, with one device, some callback
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, startingAbilityMapTest003, TestSize.Level1)
+{
+    DTEST_LOG << " startingAbilityMapTest003 start " << std::endl;
+    /**
+     * @tc.steps: step1. init startingAbilityMap_
+     * @tc.expected: step1. init startingAbilityMap_
+     */
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+
+    sptr<ISystemAbilityLoadCallback> mockLoadCallback1 = new SystemAbilityLoadCallbackMock();
+    sptr<ISystemAbilityLoadCallback> mockLoadCallback2 = new SystemAbilityLoadCallbackMock();
+
+    std::map<std::string, SystemAbilityManager::CallbackList> mockCallbackMap1 = {
+        {"111111", {{mockLoadCallback1, 0}, {mockLoadCallback2, 1}}}
+    };
+    SystemAbilityManager::AbilityItem mockAbilityItem1 = {
+        SystemAbilityManager::AbilityState::INIT, mockCallbackMap1
+    };
+
+    saMgr->startingAbilityMap_[1491] = mockAbilityItem1;
+    saMgr->OnAbilityCallbackDied(mockLoadCallback1->AsObject());
+    ASSERT_EQ(saMgr->startingAbilityMap_.size(), 1);
+    ASSERT_EQ(saMgr->startingAbilityMap_[1491].callbackMap["111111"].size(), 1);
+    saMgr->startingAbilityMap_.clear();
+}
+
+/**
+ * @tc.name: startingAbilityMap_ test
+ * @tc.desc: test for callback dead, with no registered callback
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, startingAbilityMapTest004, TestSize.Level1)
+{
+    DTEST_LOG << " startingAbilityMapTest004 start " << std::endl;
+    /**
+     * @tc.steps: step1. init startingAbilityMap_
+     * @tc.expected: step1. init startingAbilityMap_
+     */
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+
+    sptr<ISystemAbilityLoadCallback> mockLoadCallback1 = new SystemAbilityLoadCallbackMock();
+    sptr<ISystemAbilityLoadCallback> mockLoadCallback2 = new SystemAbilityLoadCallbackMock();
+
+    std::map<std::string, SystemAbilityManager::CallbackList> mockCallbackMap1 = {
+        {"111111", {{mockLoadCallback1, 1}}}
+    };
+    SystemAbilityManager::AbilityItem mockAbilityItem1 = {
+        SystemAbilityManager::AbilityState::INIT, mockCallbackMap1
+    };
+
+    saMgr->startingAbilityMap_[1491] = mockAbilityItem1;
+    saMgr->OnAbilityCallbackDied(mockLoadCallback2->AsObject());
+    ASSERT_EQ(saMgr->startingAbilityMap_.size(), 1);
+    ASSERT_EQ(saMgr->startingAbilityMap_[1491].callbackMap["111111"].size(), 1);
+    saMgr->startingAbilityMap_.clear();
+}
+
+/**
+ * @tc.name: startingAbilityMap_ test
+ * @tc.desc: test for callback dead, with some device, some callback
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, startingAbilityMapTest005, TestSize.Level1)
+{
+    DTEST_LOG << " startingAbilityMapTest004 start " << std::endl;
+    /**
+     * @tc.steps: step1. init startingAbilityMap_
+     * @tc.expected: step1. init startingAbilityMap_
+     */
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+
+    sptr<ISystemAbilityLoadCallback> mockLoadCallback1 = new SystemAbilityLoadCallbackMock();
+    sptr<ISystemAbilityLoadCallback> mockLoadCallback2 = new SystemAbilityLoadCallbackMock();
+    std::map<std::string, SystemAbilityManager::CallbackList> mockCallbackMap1 = {
+        {"111111", {{mockLoadCallback1, 1}}}, 
+        {"222222", {{mockLoadCallback2, 1}}}
+    };
+    SystemAbilityManager::AbilityItem mockAbilityItem1 = {
+        SystemAbilityManager::AbilityState::INIT, mockCallbackMap1
+    };
+
+    saMgr->startingAbilityMap_[1491] = mockAbilityItem1;
+    saMgr->OnAbilityCallbackDied(mockLoadCallback2->AsObject());
+    ASSERT_EQ(saMgr->startingAbilityMap_.size(), 1);
+    ASSERT_EQ(saMgr->startingAbilityMap_[1491].callbackMap.size(), 1);
+    ASSERT_EQ(saMgr->startingAbilityMap_[1491].callbackMap["111111"].size(), 1);
+    saMgr->startingAbilityMap_.clear();
+}
+
+/**
+ * @tc.name: startingAbilityMap_ test
+ * @tc.desc: test for callback dead, with some device, one callback
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, startingAbilityMapTest006, TestSize.Level1)
+{
+    DTEST_LOG << " startingAbilityMapTest006 start " << std::endl;
+    /**
+     * @tc.steps: step1. init startingAbilityMap_
+     * @tc.expected: step1. init startingAbilityMap_
+     */
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+
+    sptr<ISystemAbilityLoadCallback> mockLoadCallback1 = new SystemAbilityLoadCallbackMock();
+    sptr<ISystemAbilityLoadCallback> mockLoadCallback2 = new SystemAbilityLoadCallbackMock();
+
+    std::map<std::string, SystemAbilityManager::CallbackList> mockCallbackMap1 = {
+        {"111111", {{mockLoadCallback1, 1}}},
+        {"222222", {{mockLoadCallback1, 0}}}
+    };
+    SystemAbilityManager::AbilityItem mockAbilityItem1 = {
+        SystemAbilityManager::AbilityState::INIT, mockCallbackMap1
+    };
+
+    saMgr->startingAbilityMap_[1491] = mockAbilityItem1;
+    saMgr->OnAbilityCallbackDied(mockLoadCallback1->AsObject());
+    ASSERT_EQ(saMgr->startingAbilityMap_.size(), 0);
+    saMgr->startingAbilityMap_.clear();
+}
+
+/**
+ * @tc.name: startingAbilityMap_ test
+ * @tc.desc: test for callback dead, with one device, some callback, some sa
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, startingAbilityMapTest007, TestSize.Level1)
+{
+    DTEST_LOG << " startingAbilityMapTest007 start " << std::endl;
+    /**
+     * @tc.steps: step1. init startingAbilityMap_
+     * @tc.expected: step1. init startingAbilityMap_
+     */
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+
+    sptr<ISystemAbilityLoadCallback> mockLoadCallback1 = new SystemAbilityLoadCallbackMock();
+    sptr<ISystemAbilityLoadCallback> mockLoadCallback2 = new SystemAbilityLoadCallbackMock();
+
+    std::map<std::string, SystemAbilityManager::CallbackList> mockCallbackMap1 = {
+        {"111111", {{mockLoadCallback1, 1}, {mockLoadCallback2, 1}}}
+    };
+    SystemAbilityManager::AbilityItem mockAbilityItem1 = {
+        SystemAbilityManager::AbilityState::INIT, mockCallbackMap1
+    };
+
+    saMgr->startingAbilityMap_[1491] = mockAbilityItem1;
+    saMgr->OnAbilityCallbackDied(mockLoadCallback1->AsObject());
+    ASSERT_EQ(saMgr->startingAbilityMap_.size(), 1);
+    ASSERT_EQ(saMgr->startingAbilityMap_[1491].callbackMap.size(), 1);
+    saMgr->startingAbilityMap_.clear();
+}
+
+/**
+ * @tc.name: startingAbilityMap_ test
+ * @tc.desc: test for callback dead, with one device, some callback
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, startingAbilityMapTest008, TestSize.Level1)
+{
+    DTEST_LOG << " startingAbilityMapTest007 start " << std::endl;
+    /**
+     * @tc.steps: step1. init startingAbilityMap_
+     * @tc.expected: step1. init startingAbilityMap_
+     */
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+
+    sptr<ISystemAbilityLoadCallback> mockLoadCallback1 = new SystemAbilityLoadCallbackMock();
+    sptr<ISystemAbilityLoadCallback> mockLoadCallback2 = new SystemAbilityLoadCallbackMock();
+
+    std::map<std::string, SystemAbilityManager::CallbackList> mockCallbackMap1 = {
+        {"111111", {{mockLoadCallback1, 1}}}
+    };
+    SystemAbilityManager::AbilityItem mockAbilityItem1 = {
+        SystemAbilityManager::AbilityState::INIT, mockCallbackMap1
+    };
+
+    saMgr->startingAbilityMap_[1491] = mockAbilityItem1;
+    saMgr->startingAbilityMap_[1492] = mockAbilityItem1;
+    saMgr->OnAbilityCallbackDied(mockLoadCallback1->AsObject());
+    ASSERT_EQ(saMgr->startingAbilityMap_.size(), 0);
+    saMgr->OnAbilityCallbackDied(mockLoadCallback2->AsObject());
+    ASSERT_EQ(saMgr->startingAbilityMap_.size(), 0);
+    saMgr->startingAbilityMap_.clear();
+}
+
+/**
+ * @tc.name: startingAbilityMap_ test
+ * @tc.desc: test for callback dead, with one device, some callback, some sa
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, startingAbilityMapTest009, TestSize.Level1)
+{
+    DTEST_LOG << " startingAbilityMapTest009 start " << std::endl;
+    /**
+     * @tc.steps: step1. init startingAbilityMap_
+     * @tc.expected: step1. init startingAbilityMap_
+     */
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+
+    sptr<ISystemAbilityLoadCallback> mockLoadCallback1 = new SystemAbilityLoadCallbackMock();
+    sptr<ISystemAbilityLoadCallback> mockLoadCallback2 = new SystemAbilityLoadCallbackMock();
+
+    std::map<std::string, SystemAbilityManager::CallbackList> mockCallbackMap1 = {
+        {"111111", {{mockLoadCallback1, 1}, {mockLoadCallback2, 1}}}
+    };
+    SystemAbilityManager::AbilityItem mockAbilityItem1 = {
+        SystemAbilityManager::AbilityState::INIT, mockCallbackMap1
+    };
+
+    saMgr->startingAbilityMap_[1491] = mockAbilityItem1;
+    saMgr->startingAbilityMap_[1492] = mockAbilityItem1;
+    saMgr->OnAbilityCallbackDied(mockLoadCallback1->AsObject());
+    ASSERT_EQ(saMgr->startingAbilityMap_.size(), 2);
+    ASSERT_EQ(saMgr->startingAbilityMap_[1491].callbackMap.size(), 1);
+    saMgr->startingAbilityMap_.clear();
+}
+
+/**
+ * @tc.name: startingAbilityMap_ test
+ * @tc.desc: test for callback dead, with some device, some callback, some sa
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, startingAbilityMapTest010, TestSize.Level1)
+{
+    DTEST_LOG << " startingAbilityMapTest010 start " << std::endl;
+    /**
+     * @tc.steps: step1. init startingAbilityMap_
+     * @tc.expected: step1. init startingAbilityMap_
+     */
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+
+    sptr<ISystemAbilityLoadCallback> mockLoadCallback1 = new SystemAbilityLoadCallbackMock();
+    sptr<ISystemAbilityLoadCallback> mockLoadCallback2 = new SystemAbilityLoadCallbackMock();
+
+    std::map<std::string, SystemAbilityManager::CallbackList> mockCallbackMap1 = {
+        {"111111", {{mockLoadCallback1, 1}}}
+    };
+
+    std::map<std::string, SystemAbilityManager::CallbackList> mockCallbackMap2 = {
+        {"111111", {{mockLoadCallback1, 1}}}
+    };
+    SystemAbilityManager::AbilityItem mockAbilityItem1 = {
+        SystemAbilityManager::AbilityState::INIT, mockCallbackMap1
+    };
+    SystemAbilityManager::AbilityItem mockAbilityItem2 = {
+        SystemAbilityManager::AbilityState::INIT, mockCallbackMap2
+    };
+
+    saMgr->startingAbilityMap_[1491] = mockAbilityItem1;
+    saMgr->startingAbilityMap_[1492] = mockAbilityItem2;
+    saMgr->OnAbilityCallbackDied(mockLoadCallback1->AsObject());
+    ASSERT_EQ(saMgr->startingAbilityMap_.size(), 0);
+    saMgr->OnAbilityCallbackDied(mockLoadCallback2->AsObject());
+    ASSERT_EQ(saMgr->startingAbilityMap_.size(), 0);
+    saMgr->startingAbilityMap_.clear();
+}
+
+/**
+ * @tc.name: startingAbilityMap_ test
+ * @tc.desc: test for callback dead, with one device, some callback, some sa
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, startingAbilityMapTest011, TestSize.Level1)
+{
+    DTEST_LOG << " startingAbilityMapTest010 start " << std::endl;
+    /**
+     * @tc.steps: step1. init startingAbilityMap_
+     * @tc.expected: step1. init startingAbilityMap_
+     */
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+
+    sptr<ISystemAbilityLoadCallback> mockLoadCallback1 = new SystemAbilityLoadCallbackMock();
+    sptr<ISystemAbilityLoadCallback> mockLoadCallback2 = new SystemAbilityLoadCallbackMock();
+
+    std::map<std::string, SystemAbilityManager::CallbackList> mockCallbackMap1 = {
+        {"111111", {{mockLoadCallback1, 1}}}
+    };
+
+    std::map<std::string, SystemAbilityManager::CallbackList> mockCallbackMap2 = {
+        {"111111", {{mockLoadCallback2, 1}}}
+    };
+    SystemAbilityManager::AbilityItem mockAbilityItem1 = {
+        SystemAbilityManager::AbilityState::INIT, mockCallbackMap1
+    };
+
+    SystemAbilityManager::AbilityItem mockAbilityItem2 = {
+        SystemAbilityManager::AbilityState::INIT, mockCallbackMap2
+    };
+
+    saMgr->startingAbilityMap_[1491] = mockAbilityItem1;
+    saMgr->startingAbilityMap_[1492] = mockAbilityItem2;
+    saMgr->OnAbilityCallbackDied(mockLoadCallback1->AsObject());
+    ASSERT_EQ(saMgr->startingAbilityMap_.size(), 1);
+    saMgr->OnAbilityCallbackDied(mockLoadCallback2->AsObject());
+    ASSERT_EQ(saMgr->startingAbilityMap_.size(), 0);
+    saMgr->startingAbilityMap_.clear();
+}
+
+/**
+ * @tc.name: startingAbilityMap_ test
+ * @tc.desc: test for callback dead, with one device, some callback, some sa
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, startingAbilityMapTest012, TestSize.Level1)
+{
+    DTEST_LOG << " startingAbilityMapTest010 start " << std::endl;
+    /**
+     * @tc.steps: step1. init startingAbilityMap_
+     * @tc.expected: step1. init startingAbilityMap_
+     */
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+
+    sptr<ISystemAbilityLoadCallback> mockLoadCallback1 = new SystemAbilityLoadCallbackMock();
+    sptr<ISystemAbilityLoadCallback> mockLoadCallback2 = new SystemAbilityLoadCallbackMock();
+
+    std::map<std::string, SystemAbilityManager::CallbackList> mockCallbackMap1 = {
+        {"222222", {{mockLoadCallback1, 0}}},
+        {"111111", {{mockLoadCallback1, 1}}}
+    };
+
+    std::map<std::string, SystemAbilityManager::CallbackList> mockCallbackMap2 = {
+        {"22222", {{mockLoadCallback2, 1}}}
+    };
+    SystemAbilityManager::AbilityItem mockAbilityItem1 = {
+        SystemAbilityManager::AbilityState::INIT, mockCallbackMap1
+    };
+
+    SystemAbilityManager::AbilityItem mockAbilityItem2 = {
+        SystemAbilityManager::AbilityState::INIT, mockCallbackMap2
+    };
+
+    saMgr->startingAbilityMap_[1491] = mockAbilityItem1;
+    saMgr->startingAbilityMap_[1492] = mockAbilityItem2;
+    saMgr->OnAbilityCallbackDied(mockLoadCallback1->AsObject());
+    ASSERT_EQ(saMgr->startingAbilityMap_.size(), 1);
+    saMgr->OnAbilityCallbackDied(mockLoadCallback2->AsObject());
+    ASSERT_EQ(saMgr->startingAbilityMap_.size(), 0);
+    saMgr->startingAbilityMap_.clear();
+}
+
+/**
+ * @tc.name: startingAbilityMap_ test
+ * @tc.desc: test for callback dead, with one device, some callback, some sa
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, startingAbilityMapTest013, TestSize.Level1)
+{
+    DTEST_LOG << " startingAbilityMapTest010 start " << std::endl;
+    /**
+     * @tc.steps: step1. init startingAbilityMap_
+     * @tc.expected: step1. init startingAbilityMap_
+     */
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+
+    sptr<ISystemAbilityLoadCallback> mockLoadCallback1 = new SystemAbilityLoadCallbackMock();
+    sptr<ISystemAbilityLoadCallback> mockLoadCallback2 = new SystemAbilityLoadCallbackMock();
+    sptr<ISystemAbilityLoadCallback> mockLoadCallback3 = new SystemAbilityLoadCallbackMock();
+
+    std::map<std::string, SystemAbilityManager::CallbackList> mockCallbackMap1 = {
+        {"111111", {{mockLoadCallback1, 1}}}
+    };
+
+    std::map<std::string, SystemAbilityManager::CallbackList> mockCallbackMap2 = {
+        {"222222", {{mockLoadCallback2, 1}}}
+    };
+
+    std::map<std::string, SystemAbilityManager::CallbackList> mockCallbackMap3 = {
+        {"333333", {{mockLoadCallback3, 2}}}
+    };
+
+    SystemAbilityManager::AbilityItem mockAbilityItem1 = {
+        SystemAbilityManager::AbilityState::INIT, mockCallbackMap1
+    };
+
+    SystemAbilityManager::AbilityItem mockAbilityItem2 = {
+        SystemAbilityManager::AbilityState::INIT, mockCallbackMap2
+    };
+
+    SystemAbilityManager::AbilityItem mockAbilityItem3 = {
+        SystemAbilityManager::AbilityState::INIT, mockLoadCallback3
+    };
+
+    saMgr->startingAbilityMap_[1491] = mockAbilityItem1;
+    saMgr->startingAbilityMap_[1492] = mockAbilityItem2;
+    saMgr->startingAbilityMap_[1499] = mockAbilityItem3;
+    saMgr->OnAbilityCallbackDied(mockLoadCallback1->AsObject());
+    ASSERT_EQ(saMgr->startingAbilityMap_.size(), 2);
+    saMgr->OnAbilityCallbackDied(mockLoadCallback2->AsObject());
+    ASSERT_EQ(saMgr->startingAbilityMap_.size(), 1);
+    saMgr->startingAbilityMap_.clear();
+}
+// LoadSystemAbility
 } // namespace OHOS
