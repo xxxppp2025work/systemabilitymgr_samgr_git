@@ -1,0 +1,85 @@
+/*
+ * Copyright (c) 2022 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+#include "system_ability_manager_proxy.h"
+
+#include "if_system_ability_manager.h"
+#include "itest_transaction_service.h"
+#include "local_ability_manager_proxy.h"
+#include "local_ability_manager_proxy_test.h"
+#include "string_ex.h"
+#include "system_ability_definition.h"
+#include "system_ability_manager.h"
+#include "test_log.h"
+
+#define private public
+
+using namespace std;
+using namespace testing;
+using namespace testing::ext;
+using namespace OHOS;
+
+namespace OHOS {
+namespace {
+constexpr int32_t TEST_SAID_INVAILD = -1;
+constexpr int32_t TEST_SAID_VAILD = 9999;
+}
+void LocalAbilityManagerProxyTest::SetUpTestCase()
+{
+    DTEST_LOG << "SetUpTestCase" << std::endl;
+}
+
+void LocalAbilityManagerProxyTest::TearDownTestCase()
+{
+    DTEST_LOG << "TearDownTestCase" << std::endl;
+}
+
+void LocalAbilityManagerProxyTest::SetUp()
+{
+    DTEST_LOG << "SetUp" << std::endl;
+}
+
+void LocalAbilityManagerProxyTest::TearDown()
+{
+    DTEST_LOG << "TearDown" << std::endl;
+}
+
+/**
+ * @tc.name: LocalAbilityManagerProxy001
+ * @tc.desc: LocalAbilityManagerProxy001
+ * @tc.type: FUNC
+ */
+HWTEST_F(LocalAbilityManagerProxyTest, LocalAbilityManagerProxy001, TestSize.Level1)
+{
+    sptr<IRemoteObject> testAbility(new TestTransactionService());
+    sptr<LocalAbilityManagerProxy> LocalAbility(new LocalAbilityManagerProxy(testAbility));
+    ASSERT_TRUE(LocalAbility != nullptr);
+    bool res = LocalAbility->StartAbility(TEST_SAID_INVAILD);
+    EXPECT_FALSE(res);
+}
+
+/**
+ * @tc.name: LocalAbilityManagerProxy002
+ * @tc.desc: LocalAbilityManagerProxy002
+ * @tc.type: FUNC
+ */
+HWTEST_F(LocalAbilityManagerProxyTest, LocalAbilityManagerProxy002, TestSize.Level1)
+{
+    sptr<IRemoteObject> testAbility(new TestTransactionService());
+    sptr<LocalAbilityManagerProxy> LocalAbility(new LocalAbilityManagerProxy(testAbility));
+    ASSERT_TRUE(LocalAbility != nullptr);
+    bool res = LocalAbility->StartAbility(TEST_SAID_VAILD);
+    EXPECT_TRUE(res);
+}
+}
