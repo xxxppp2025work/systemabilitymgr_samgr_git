@@ -91,7 +91,10 @@ ohos_executable("ondemand") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
   external_deps += [
+    "access_token:libnativetoken",
+    "access_token:libtoken_setproc",
     "c_utils:utils",
+    "dsoftbus:softbus_client",
     "ipc:ipc_core",
     "samgr:samgr_proxy",
   ]
