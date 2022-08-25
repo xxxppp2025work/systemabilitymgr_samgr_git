@@ -272,6 +272,33 @@ namespace {
         int32_t res = sm->UnSubscribeSystemAbility(said, listen);
         cout << "unsubscribe system ability result : " << ((res == 0) ? "succeed" : "failed") << endl;
     }
+    static void GetCompontList()
+    {
+        cout << "[getCompontList]"<< endl;
+        sptr<ISystemAbilityManager> sm = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+        if (sm == nullptr) {
+            cout << "------------------------samgr unavailable--------------"<< endl;
+            return;
+        }
+        auto distributedObject = sm->GetSystemAbility(DISTRIBUTED_SCHED_SA_ID);
+        MessageParcel data;
+        std::u16string DMS_PROXY_INTERFACE_TOKEN = u"ohos.distributedschedule.accessToken";
+        if (!data.WriteInterfaceToken(DMS_PROXY_INTERFACE_TOKEN)) {
+            return;
+        }
+        MessageParcel reply;
+        MessageOption option;
+        int32_t error = distributedObject->SendRequest(161, data, reply, option);
+        cout << "getCompontList" << "error" << error << endl;
+        int32_t result = reply.ReadInt32();
+        cout << "getCompontList" << "result" << result << endl;
+        std::vector<std::string> distributedComponents;
+        reply.ReadStringVector(&distributedComponents);
+        for (auto iter : distributedComponents) {
+            cout <<" Compont:"<< iter << endl;
+        }
+        return;
+    }
 }
 
 static void DoDefault(char* argv[])
@@ -298,6 +325,10 @@ static void DoDefault(char* argv[])
     }
     if (strcmp(argv[1], "device") == 0) {
         DoGetDevice();
+        return;
+    }
+    if (strcmp(argv[1], "getCompontList") == 0) {
+        GetCompontList();
         return;
     }
     cout << "DoDefault failed, get help with arg 'h'"<< endl;
