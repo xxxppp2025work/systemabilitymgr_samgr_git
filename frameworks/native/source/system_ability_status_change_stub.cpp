@@ -36,7 +36,7 @@ SystemAbilityStatusChangeStub::SystemAbilityStatusChangeStub()
 int32_t SystemAbilityStatusChangeStub::OnRemoteRequest(uint32_t code,
     MessageParcel& data, MessageParcel& reply, MessageOption& option)
 {
-    HILOGI("SystemAbilityStatusChangeStub::code:%{public}u, flags:%{public}d", code, option.GetFlags());
+    HILOGE("SystemAbilityStatusChangeStub::code:%{public}u, flags:%{public}d", code, option.GetFlags());
     if (!EnforceInterceToken(data)) {
         HILOGW("check interface token failed!");
         return ERR_PERMISSION_DENIED;
@@ -55,6 +55,7 @@ int32_t SystemAbilityStatusChangeStub::OnRemoteRequest(uint32_t code,
 int32_t SystemAbilityStatusChangeStub::OnAddSystemAbilityInner(MessageParcel& data, MessageParcel& reply)
 {
     int32_t systemAbilityId = data.ReadInt32();
+    HILOGE("SystemAbilityStatusChangeStub, systemAbilityId:%{public}d", systemAbilityId);
     if (!CheckInputSysAbilityId(systemAbilityId)) {
         HILOGW("read systemAbilityId failed!");
         return ERR_NULL_OBJECT;

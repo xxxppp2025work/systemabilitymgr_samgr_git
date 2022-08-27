@@ -213,12 +213,13 @@ int32_t SystemAbilityManager::FindSystemAbilityNotify(int32_t systemAbilityId, i
 void SystemAbilityManager::NotifySystemAbilityChanged(int32_t systemAbilityId, const std::string& deviceId,
     int32_t code, const sptr<ISystemAbilityStatusChange>& listener)
 {
-    HILOGD("NotifySystemAbilityChanged, systemAbilityId = %{public}d", systemAbilityId);
+    HILOGE("NotifySystemAbilityChanged, systemAbilityId = %{public}d", systemAbilityId);
     if (listener == nullptr) {
-        HILOGE("%s listener null pointer!", __func__);
+        HILOGE("%{public}s listener null pointer!", __func__);
         return;
     }
-
+    HILOGE("NotifySystemAbilityChanged systemAbilityId = %{public}d listen : %{public}p",
+                systemAbilityId, listener.GetRefPtr());
     switch (code) {
         case ADD_SYSTEM_ABILITY_TRANSACTION: {
             listener->OnAddSystemAbility(systemAbilityId, deviceId);
@@ -236,12 +237,14 @@ void SystemAbilityManager::NotifySystemAbilityChanged(int32_t systemAbilityId, c
 int32_t SystemAbilityManager::FindSystemAbilityNotify(int32_t systemAbilityId, const std::string& deviceId,
     int32_t code)
 {
-    HILOGI("%{public}s called:systemAbilityId = %{public}d, code = %{public}d", __func__, systemAbilityId, code);
+    HILOGE("%{public}s called:systemAbilityId = %{public}d, code = %{public}d", __func__, systemAbilityId, code);
     lock_guard<recursive_mutex> autoLock(listenerMapLock_);
+    int i = 1;
     auto iter = listenerMap_.find(systemAbilityId);
     if (iter != listenerMap_.end()) {
         auto& listeners = iter->second;
         for (const auto& item : listeners) {
+            HILOGE("%{public}s called:systemAbilityId = %{public}d, listen size : %{public}d, i : %{public}d", __func__, systemAbilityId, listeners.size(), i++);
             NotifySystemAbilityChanged(systemAbilityId, deviceId, code, item.first);
         }
     }
@@ -439,7 +442,7 @@ int32_t SystemAbilityManager::SubscribeSystemAbility(int32_t systemAbilityId,
         HILOGW("SubscribeSystemAbility systemAbilityId or listener invalid!");
         return ERR_INVALID_VALUE;
     }
-
+    
     auto callingPid = IPCSkeleton::GetCallingPid();
     {
         lock_guard<recursive_mutex> autoLock(listenerMapLock_);
@@ -457,12 +460,12 @@ int32_t SystemAbilityManager::SubscribeSystemAbility(int32_t systemAbilityId,
         }
         ++count;
         if (abilityStatusDeath_ != nullptr) {
-            bool ret = listener->AsObject()->AddDeathRecipient(abilityStatusDeath_);
+            listener->AsObject()->AddDeathRecipient(abilityStatusDeath_);
             listeners.emplace_back(listener, callingPid);
-            HILOGI("SubscribeSystemAbility systemAbilityId = %{public}d AddDeathRecipient %{public}s",
-                systemAbilityId, ret ? "succeed" : "failed");
+            HILOGE("SubscribeSystemAbility systemAbilityId = %{public}d listen : %{public}p",
+                systemAbilityId, listener.GetRefPtr());
         }
-        HILOGI("SubscribeSystemAbility systemAbilityId = %{public}d, size = %{public}zu", systemAbilityId,
+        HILOGE("SubscribeSystemAbility systemAbilityId = %{public}d, size = %{public}zu", systemAbilityId,
             listeners.size());
     }
     sptr<IRemoteObject> targetObject = CheckSystemAbility(systemAbilityId);
@@ -510,7 +513,7 @@ int32_t SystemAbilityManager::UnSubscribeSystemAbility(int32_t systemAbilityId,
     lock_guard<recursive_mutex> autoLock(listenerMapLock_);
     auto& listeners = listenerMap_[systemAbilityId];
     UnSubscribeSystemAbilityLocked(listeners, listener->AsObject());
-    HILOGI("UnSubscribeSystemAbility systemAbilityId = %{public}d, size = %{public}zu", systemAbilityId,
+    HILOGE("UnSubscribeSystemAbility systemAbilityId = %{public}d, size = %{public}zu", systemAbilityId,
         listeners.size());
     return ERR_OK;
 }
@@ -522,6 +525,9 @@ void SystemAbilityManager::UnSubscribeSystemAbility(const sptr<IRemoteObject>& r
         auto& listeners = item.second;
         UnSubscribeSystemAbilityLocked(listeners, remoteObject);
     }
+    auto& listeners = listenerMap_[3299];
+    HILOGE("UnSubscribeSystemAbility systemAbilityId 3299, size = %{public}zu",
+        listeners.size());
     HILOGI("UnSubscribeSystemAbility remote object dead!");
 }
 
