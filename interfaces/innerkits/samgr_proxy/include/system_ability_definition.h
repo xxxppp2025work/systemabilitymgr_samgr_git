@@ -263,7 +263,7 @@ enum {
 };
 
 static const std::map<int, std::string> saNameMap_ = {
-    { 200, "AccountMgr" },
+    { SUBSYS_ACCOUNT_SYS_ABILITY_ID_BEGIN, "AccountMgr" },
     { 301, "AIEngine" },
     { ABILITY_MGR_SERVICE_ID, "AbilityManagerService" },
     { BUNDLE_MGR_SERVICE_SYS_ABILITY_ID, "BundleMgr" },
