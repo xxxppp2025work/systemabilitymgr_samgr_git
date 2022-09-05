@@ -91,6 +91,8 @@ enum {
     SMART_COMM_SYS_ABILITY_ID                        = 1180,
     SUBSYS_DFX_SYS_ABILITY_ID_BEGIN                  = 1200,
     DFX_SYS_HIVIEW_ABILITY_ID                        = 1201,
+    DFX_SYS_FAULTLOGGERD_ABILITY_ID                  = 1202,
+    DFX_SYS_HIDUMPER_ABILITY_ID                      = 1212,
     DFX_SYS_EVENT_SERVICE_ABILITY_ID                 = 1203,
     SUBSYS_DISTRIBUTEDDATAMNG_SYS_ABILITY_ID_BEGIN   = 1300,
     DISTRIBUTED_KV_DATA_SERVICE_ABILITY_ID           = 1301,
