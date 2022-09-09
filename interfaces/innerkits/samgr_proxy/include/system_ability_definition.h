@@ -386,7 +386,7 @@ static const std::map<int, std::string> saNameMap_ = {
     { COMM_ETHERNET_MANAGER_SYS_ABILITY_ID, "EthernetManager" },
     { COMM_NETSYS_NATIVE_SYS_ABILITY_ID, "NetsysNative" },
     { ENTERPRISE_DEVICE_MANAGER_SA_ID, "EnterpriseDeviceManagerService" },
-	{ TIME_SERVICE_ID, "TimeService" },
+    { TIME_SERVICE_ID, "TimeService" },
 };
 } // namespace OHOS
 
