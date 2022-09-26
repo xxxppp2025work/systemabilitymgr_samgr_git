@@ -327,9 +327,11 @@ int32_t SystemAbilityManagerStub::AddOndemandSystemAbilityInner(MessageParcel& d
 
 int32_t SystemAbilityManagerStub::CheckSystemAbilityImmeInner(MessageParcel& data, MessageParcel& reply)
 {
+    HILOGI("TEST: SystemAbilityManagerStub::CheckSystemAbilityImmeInner enter!");
+
     int32_t systemAbilityId = data.ReadInt32();
     if (!CheckInputSysAbilityId(systemAbilityId)) {
-        HILOGW("SystemAbilityManagerStub::CheckSystemAbilityImmeInner read systemAbilityId failed!");
+        HILOGE("SystemAbilityManagerStub::CheckSystemAbilityImmeInner read systemAbilityId failed!");
         return ERR_NULL_OBJECT;
     }
 
@@ -341,19 +343,22 @@ int32_t SystemAbilityManagerStub::CheckSystemAbilityImmeInner(MessageParcel& dat
     bool isExist = false;
     bool ret = data.ReadBool(isExist);
     if (!ret) {
-        HILOGW("SystemAbilityManagerStub::CheckSystemAbilityImmeInner read isExist failed!");
+        HILOGE("SystemAbilityManagerStub::CheckSystemAbilityImmeInner read isExist failed!");
         return ERR_FLATTEN_OBJECT;
     }
     ret = reply.WriteRemoteObject(CheckSystemAbility(systemAbilityId, isExist));
     if (!ret) {
+        HILOGE("SystemAbilityManagerStub::WriteRemoteObject failed!");
         return ERR_FLATTEN_OBJECT;
     }
 
     ret = reply.WriteBool(isExist);
     if (!ret) {
-        HILOGW("SystemAbilityManagerStub::CheckSystemAbilityImmeInner write reply failed.");
+        HILOGE("SystemAbilityManagerStub::CheckSystemAbilityImmeInner write reply failed.");
         return ERR_FLATTEN_OBJECT;
     }
+
+    HILOGI("TEST: SystemAbilityManagerStub::CheckSystemAbilityImmeInner success!");
 
     return ERR_NONE;
 }
@@ -422,6 +427,7 @@ int32_t SystemAbilityManagerStub::AddSystemAbilityInner(MessageParcel& data, Mes
 int32_t SystemAbilityManagerStub::GetSystemAbilityInner(MessageParcel& data, MessageParcel& reply)
 {
     int32_t systemAbilityId = data.ReadInt32();
+    HILOGI("TEST:SystemAbilityManagerStub:GetSystemAbilityInner enter . systemAbilityId=%{public}d", systemAbilityId);
     if (!CheckInputSysAbilityId(systemAbilityId)) {
         HILOGW("SystemAbilityManagerStub::GetSystemAbilityInner read systemAbilityId failed!");
         return ERR_NULL_OBJECT;
@@ -434,9 +440,10 @@ int32_t SystemAbilityManagerStub::GetSystemAbilityInner(MessageParcel& data, Mes
 
     bool ret = reply.WriteRemoteObject(GetSystemAbility(systemAbilityId));
     if (!ret) {
-        HILOGW("SystemAbilityManagerStub:GetSystemAbilityInner write reply failed.");
+        HILOGE("SystemAbilityManagerStub:GetSystemAbilityInner write reply failed.");
         return ERR_FLATTEN_OBJECT;
     }
+    HILOGI("TEST:SystemAbilityManagerStub:GetSystemAbilityInner success .");
     return ERR_NONE;
 }
 
