@@ -1021,6 +1021,7 @@ int32_t SystemAbilityManager::LoadSystemAbility(int32_t systemAbilityId, const s
     const sptr<ISystemAbilityLoadCallback>& callback)
 {
     std::string key = ToString(systemAbilityId) + "_" + deviceId;
+    auto callingPid = IPCSkeleton::GetCallingPid();
     {
         lock_guard<mutex> autoLock(loadRemoteLock_);
         auto& callbacks = remoteCallbacks_[key];
@@ -1031,6 +1032,12 @@ int32_t SystemAbilityManager::LoadSystemAbility(int32_t systemAbilityId, const s
             HILOGI("LoadSystemAbility already existed callback object systemAbilityId:%{public}d", systemAbilityId);
             return ERR_OK;
         }
+        auto& count = rmtLoadCountMap_[callingPid];
+        if (count >= MAX_SUBSCRIBE_COUNT) {
+            HILOGE("LoadRmtSystemAbility pid:%{public}d overflow max callback count!", callingPid);
+            return ERR_PERMISSION_DENIED;
+        }
+        ++count;
         if (remoteCallbackDeath_ != nullptr) {
             bool ret = callback->AsObject()->AddDeathRecipient(remoteCallbackDeath_);
             HILOGI("LoadSystemAbility systemAbilityId:%{public}d AddDeathRecipient %{public}s",
@@ -1038,7 +1045,6 @@ int32_t SystemAbilityManager::LoadSystemAbility(int32_t systemAbilityId, const s
         }
         callbacks.emplace_back(callback);
     }
-    auto callingPid = IPCSkeleton::GetCallingPid();
     auto callingUid = IPCSkeleton::GetCallingUid();
     auto task = std::bind(&SystemAbilityManager::DoLoadRemoteSystemAbility, this,
         systemAbilityId, callingPid, callingUid, deviceId, callback);
@@ -1067,6 +1073,8 @@ void SystemAbilityManager::DoLoadRemoteSystemAbility(int32_t systemAbilityId, in
         if (callbacks.empty()) {
             remoteCallbacks_.erase(key);
         }
+        auto& count = rmtLoadCountMap_[callingPid];
+        --count;
     }
 }
 
