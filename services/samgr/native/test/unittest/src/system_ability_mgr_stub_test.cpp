@@ -911,4 +911,236 @@ HWTEST_F(SystemAbilityMgrStubTest, LoadRemoteSystemAbilityInner004, TestSize.Lev
     int32_t result = saMgr->LoadRemoteSystemAbilityInner(data, reply);
     EXPECT_EQ(result, ERR_OK);
 }
+
+/**
+ * @tc.name: Init001
+ * @tc.desc: test Init!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, Init001, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    saMgr->workHandler_ = nullptr;
+    saMgr->Init();
+    EXPECT_NE(saMgr, nullptr);
+}
+
+/**
+ * @tc.name: Init002
+ * @tc.desc: test Init!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, Init002, TestSize.Level1)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    auto runner = AppExecFwk::EventRunner::Create("workHandler");
+    saMgr->workHandler_ = make_shared<AppExecFwk::EventHandler>(runner);
+    saMgr->Init();
+    EXPECT_NE(saMgr, nullptr);
+}
+
+/**
+ * @tc.name: InitSaProfile001
+ * @tc.desc: test InitSaProfile! InitSaProfile.
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, InitSaProfile001, TestSize.Level1)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    auto runner = AppExecFwk::EventRunner::Create("workHandler");
+    saMgr->workHandler_ = make_shared<AppExecFwk::EventHandler>(runner);
+    saMgr->InitSaProfile();
+    EXPECT_NE(saMgr->workHandler_, nullptr);
+}
+
+/**
+ * @tc.name: InitSaProfile002
+ * @tc.desc: test InitSaProfile! parseHandler_ not init!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, InitSaProfile002, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    saMgr->workHandler_ = nullptr;
+    saMgr->InitSaProfile();
+    EXPECT_EQ(saMgr->workHandler_, nullptr);
+}
+
+/**
+ * @tc.name: GetSaProfile001
+ * @tc.desc: test GetSaProfile! return true
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, GetSaProfile001, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    SaProfile saProfilein;
+    SaProfile SaProfileout;
+    saMgr->saProfileMap_[SAID] = saProfilein;
+    bool res = saMgr->GetSaProfile(SAID, SaProfileout);
+    EXPECT_EQ(res, true);
+}
+
+/**
+ * @tc.name: GetSystemAbility001
+ * @tc.desc: test GetSystemAbility! return nullptr
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, GetSystemAbility001, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    sptr<IRemoteObject> res = saMgr->GetSystemAbility(INVALID_SAID);
+    EXPECT_EQ(res, nullptr);
+}
+
+/**
+ * @tc.name: GetSystemAbility002
+ * @tc.desc: test GetSystemAbility! return nullptr
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, GetSystemAbility002, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    string deviceId = "test";
+    sptr<IRemoteObject> res = saMgr->GetSystemAbility(SAID, deviceId);
+    EXPECT_EQ(res, nullptr);
+}
+
+/**
+ * @tc.name: GetSystemAbilityFromRemote001
+ * @tc.desc: test GetSystemAbilityFromRemote! GetSystemAbilityFromRemote invalid!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, GetSystemAbilityFromRemote001, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    sptr<IRemoteObject> res = saMgr->GetSystemAbilityFromRemote(INVALID_SAID);
+    EXPECT_EQ(res, nullptr);
+}
+
+/**
+ * @tc.name: GetSystemAbilityFromRemote002
+ * @tc.desc: test GetSystemAbilityFromRemote! not found service!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, GetSystemAbilityFromRemote002, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    sptr<IRemoteObject> res = saMgr->GetSystemAbilityFromRemote(SAID);
+    EXPECT_EQ(res, nullptr);
+}
+
+/**
+ * @tc.name: GetSystemAbilityFromRemote003
+ * @tc.desc: test GetSystemAbilityFromRemote! service not distributed!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, GetSystemAbilityFromRemote003, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    SAInfo saInfo;
+    saInfo.isDistributed = false;
+    saMgr->abilityMap_[SAID] = saInfo;
+    sptr<IRemoteObject> res = saMgr->GetSystemAbilityFromRemote(SAID);
+    EXPECT_EQ(res, nullptr);
+}
+
+/**
+ * @tc.name: GetSystemAbilityFromRemote004
+ * @tc.desc: test GetSystemAbilityFromRemote! GetSystemAbilityFromRemote found service!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, GetSystemAbilityFromRemote004, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    SAInfo saInfo;
+    saInfo.isDistributed = true;
+    saInfo.remoteObj = saMgr;
+    saMgr->abilityMap_[SAID] = saInfo;
+    sptr<IRemoteObject> res = saMgr->GetSystemAbilityFromRemote(SAID);
+    EXPECT_NE(res, nullptr);
+}
+
+/**
+ * @tc.name: CheckSystemAbility001
+ * @tc.desc: test CheckSystemAbility! CheckSystemAbility invalid!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbility001, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    sptr<IRemoteObject> res = saMgr->CheckSystemAbility(INVALID_SAID);
+    EXPECT_EQ(res, nullptr);
+}
+
+/**
+ * @tc.name: CheckSystemAbility002
+ * @tc.desc: test CheckSystemAbility! found service!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbility002, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    SAInfo saInfo;
+    saInfo.remoteObj = saMgr;
+    saMgr->abilityMap_[SAID] = saInfo;
+    sptr<IRemoteObject> res = saMgr->CheckSystemAbility(SAID);
+    EXPECT_NE(res, nullptr);
+}
+
+/**
+ * @tc.name: CheckDistributedPermission001
+ * @tc.desc: test CheckDistributedPermission! return true!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, CheckDistributedPermission001, TestSize.Level1)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    bool res = saMgr->CheckDistributedPermission();
+    EXPECT_EQ(res, true);
+}
+
+/**
+ * @tc.name: NotifySystemAbilityChanged001
+ * @tc.desc: test NotifySystemAbilityChanged! listener null pointer!!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, NotifySystemAbilityChanged001, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    string deviceId = "test";
+    code = 1;
+    bool res = saMgr->NotifySystemAbilityChanged(SAID, deviceId, code, nullptr);
+    EXPECT_NE(saMgr, nullptr);
+}
+
+/**
+ * @tc.name: NotifySystemAbilityChanged002
+ * @tc.desc: test NotifySystemAbilityChanged!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, NotifySystemAbilityChanged002, TestSize.Level1)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    sptr<IRemoteObject> testAbility(new SaStatusChangeMock());
+    string deviceId = "test";
+    code = 1;
+    bool res = saMgr->NotifySystemAbilityChanged(SAID, deviceId, code, testAbility);
+    EXPECT_NE(saMgr, nullptr);
+}
+
+/**
+ * @tc.name: FindSystemAbilityNotify001
+ * @tc.desc: test FindSystemAbilityNotify!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, NotifySystemAbilityChanged002, TestSize.Level1)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    sptr<IRemoteObject> testAbility(new SaStatusChangeMock());
+    string deviceId = "test";
+    code = 1;
+    bool res = saMgr->NotifySystemAbilityChanged(SAID, deviceId, code, testAbility);
+    EXPECT_NE(saMgr, nullptr);
+}
 }
