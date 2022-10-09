@@ -62,7 +62,7 @@ private:
     static std::mutex serviceRegistryLock_;
 };
 
-class SystemAbilityManagerClient {
+class OHOS_EXPORT SystemAbilityManagerClient {
 public:
     static SystemAbilityManagerClient& GetInstance();
 
