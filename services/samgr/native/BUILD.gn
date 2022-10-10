@@ -62,6 +62,7 @@ ohos_executable("samgr") {
       "access_token:libaccesstoken_sdk",
       "c_utils:utils",
       "eventhandler:libeventhandler",
+      "hicollie_native:libhicollie",
       "hisysevent_native:libhisysevent",
       "hitrace_native:hitrace_meter",
       "hiviewdfx_hilog_native:libhilog",
