@@ -23,6 +23,7 @@
 #include "directory_ex.h"
 #include "errors.h"
 #include "hisysevent_adapter.h"
+#include "hisysevent.h"
 #include "hitrace_meter.h"
 #include "if_local_ability_manager.h"
 #include "ipc_skeleton.h"
@@ -35,10 +36,16 @@
 #include "string_ex.h"
 #include "system_ability_definition.h"
 #include "tools.h"
+#include "xcollie/watchdog.h"
 
 using namespace std;
 
 namespace OHOS {
+enum class CheckStatus {
+    COMPLETED = 0,
+    WAITING = 1,
+    WAITED_HALF = 2,
+};
 namespace {
 const string PREFIX = "/system/profile/";
 const string LOCAL_DEVICE = "local";
@@ -87,10 +94,44 @@ void SystemAbilityManager::Init()
         workHandler_ = make_shared<AppExecFwk::EventHandler>(runner);
     }
     InitSaProfile();
+    DFXInit();
     loadPool_.Start(std::thread::hardware_concurrency());
     loadPool_.SetMaxTaskNum(std::thread::hardware_concurrency());
     reportEventTimer_ = std::make_unique<Utils::Timer>("DfxReporter");
     OndemandLoadForPerf();
+}
+
+void SystemAbilityManager::sendEvent(const std::string &eventName)
+{
+    int32_t pid = getpid();
+    int32_t gid = getgid();
+    int32_t uid = getuid();
+    time_t curTime = time(nullptr);
+    std::string sendMsg = std::string((ctime(&curTime) == nullptr) ? "" : ctime(&curTime)) + "\n";
+    HiviewDFX::HiSysEvent::Write("SAMGR", eventName, HiviewDFX::HiSysEvent::EventType::FAULT,
+        "PID", pid,
+        "TGID", gid,
+        "UID", uid,
+        "MODULE_NAME", "SamgrTask",
+        "PROCESS_NAME", "samgr",
+        "MSG", sendMsg);
+}
+
+void SystemAbilityManager::DFXInit()
+{
+    constexpr int CHECK_PERIOD = 3000;
+    auto timeOutCallback = [this](const std::string &name, int waitState) {
+        if (waitState == static_cast<int>(CheckStatus::WAITED_HALF)) {
+            sendEvent("SERVICE_WARNING");
+        } else {
+            sendEvent("SERVICE_BLOCK");
+        }
+    };
+
+    int result = HiviewDFX::Watchdog::GetInstance().AddThread("SamgrTask", workHandler_, timeOutCallback, CHECK_PERIOD);
+    if (!result) {
+        HILOGI("Watchdog start failed");
+    }
 }
 
 const sptr<DBinderService> SystemAbilityManager::GetDBinder() const
