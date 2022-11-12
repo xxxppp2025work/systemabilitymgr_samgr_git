@@ -44,6 +44,7 @@ enum {
     BUNDLE_MGR_SERVICE_SYS_ABILITY_ID                = 401,
     DISTRIBUTED_BUNDLE_MGR_SERVICE_SYS_ABILITY_ID    = 402,
     FORM_MGR_SERVICE_ID                              = 403,
+    DISTRIBUTED_FORM_MGR_SERVICE_ID                  = 404,
     SUBSYS_APPLICATIONS_SYS_ABILITY_ID_BEGIN         = 500,
     APP_MGR_SERVICE_ID                               = 501,
     INSTALLD_SERVICE_ID                              = 511,
@@ -414,6 +415,7 @@ static const std::map<int, std::string> saNameMap_ = {
     { PLAYER_DISTRIBUTED_SERVICE_ID, "PlayerDistributedService"},
     { CAMERA_SERVICE_ID, "CameraService"},
     { AUDIO_POLICY_SERVICE_ID, "AudioPolicyService"},
+    { DISTRIBUTED_FORM_MGR_SERVICE_ID, "DistributedFormMgrService" },
     { DLP_CREDENTIAL_SERVICE_ID, "DlpCreService"},
     { QUICKFIX_ENGINE_SERVICE_ID, "QuickfixEngineService"},
 };
