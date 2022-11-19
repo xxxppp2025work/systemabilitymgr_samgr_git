@@ -185,6 +185,9 @@ sptr<IRemoteObject> SystemAbilityManagerProxy::CheckSystemAbility(int32_t system
         return nullptr;
     }
     sptr<IRemoteObject> irsp(reply.ReadRemoteObject());
+    if(irsp == nullptr) {
+        HILOGE("CheckSystemAbility irsp is nullptr! systemAbilityId:%{public}d", systemAbilityId);
+    }
 
     ret = reply.ReadBool(isExist);
     if (!ret) {

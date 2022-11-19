@@ -418,15 +418,18 @@ sptr<IRemoteObject> SystemAbilityManager::CheckSystemAbility(int32_t systemAbili
     }
     sptr<IRemoteObject> abilityProxy = CheckSystemAbility(systemAbilityId);
     if (abilityProxy == nullptr) {
+        HILOGE("CheckSystemAbility SA: %{public}d. abilityProxy is nullptr!", systemAbilityId);
         lock_guard<recursive_mutex> autoLock(onDemandLock_);
         auto iter = startingAbilityMap_.find(systemAbilityId);
         if (iter != startingAbilityMap_.end() && iter->second.state == AbilityState::STARTING) {
+            HILOGE("CheckSystemAbility SA: %{public}d. return nullptr, isExist = true!", systemAbilityId);
             isExist = true;
             return nullptr;
         }
 
         int32_t ret = StartOnDemandAbility(systemAbilityId);
         if (ret == ERR_OK) {
+            HILOGE("CheckSystemAbility SA: %{public}d. return nullptr, isExist = true!", systemAbilityId);
             isExist = true;
             return nullptr;
         }
