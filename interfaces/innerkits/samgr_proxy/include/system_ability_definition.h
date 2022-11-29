@@ -269,6 +269,7 @@ enum {
     DISTRIBUTED_DEVICE_PROFILE_SA_ID                 = 6001,
     SUBSYS_ACE_SYS_ABILITY_ID_BEGIN                  = 7001,
     ARKUI_UI_APPEARANCE_SERVICE_ID                   = 7002,
+    DEVICE_ATTEST_PROFILE_SA_ID                      = 7100,
     CA_DAEMON_ID                                     = 8001,
 
     // reserved for vendor
