@@ -1,0 +1,132 @@
+# Copyright (C) 2022 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+import("//build/ohos.gni")
+
+SUBSYSTEM_DIR = "//foundation/systemabilitymgr/samgr"
+IPC_CORE_ROOT = "$SUBSYSTEM_DIR/services/samgr/native"
+
+ohos_rust_shared_library("samgr_rust") {
+  sources = [
+    "src/main.rs",
+  ]
+
+  deps = [":samgr_c"]
+
+  crate_name = "samgr_rust"
+  crate_type = "dylib"
+
+  install_images = [ system_base_dir ]
+  relative_install_dir = "chipset-pub-sdk"
+  subsystem_name = "systemabilitymgr"
+  part_name = "samgr"
+}
+
+ohos_rust_shared_library("rust_dlopen") {
+  sources = [
+    "src/dlopen.rs",
+  ]
+
+  crate_name = "rust_dlopen"
+  crate_type = "dylib"
+
+  install_images = [ system_base_dir ]
+  relative_install_dir = "chipset-pub-sdk"
+  subsystem_name = "systemabilitymgr"
+  part_name = "samgr"
+}
+
+ohos_rust_shared_ffi("ctorust") {
+  sources = [ "src/ctorust.rs" ]
+  crate_name = "ctorust"
+  crate_type = "cdylib"
+}
+
+ohos_rust_executable("test_samgr_rust") {
+  sources = [ "tests/test.rs" ]
+  deps = [ ":samgr_rust" ]
+}
+
+ohos_executable("test_dlopen") {
+  sources = [ "$IPC_CORE_ROOT/source/dlopen.cpp" ]
+}
+
+config("libsamgr_c_private_config") {
+  cflags_cc = [ "-O2" ]
+}
+
+ohos_shared_library("samgr_c") {
+  include_dirs = [
+    "$IPC_CORE_ROOT/include",
+  ]
+  sources = [
+    "$IPC_CORE_ROOT/source/c_func.cpp",
+  ]
+
+  configs = [
+    ":libsamgr_c_private_config",
+  ]
+
+  install_images = [ system_base_dir ]
+  relative_install_dir = "chipset-pub-sdk"
+  subsystem_name = "systemabilitymgr"
+  part_name = "samgr"
+}
+
+ohos_shared_library("dlopen_test_cpp") {
+  sources = [
+    "$IPC_CORE_ROOT/source/dlopen_test.cpp",
+  ]
+
+  install_images = [ system_base_dir ]
+  relative_install_dir = "chipset-pub-sdk"
+  subsystem_name = "systemabilitymgr"
+  part_name = "samgr"
+}
+
+ohos_shared_library("c_samgr") {
+  sources = [
+    "$IPC_CORE_ROOT/c_wrapper/source/C_Samgr.cpp",
+  ]
+  include_dirs = [
+    "$IPC_CORE_ROOT/include",
+    "$IPC_CORE_ROOT/c_wrapper/include",
+    "$SUBSYSTEM_DIR/interfaces/innerkits/samgr_proxy/include",
+    "//foundation/communication/ipc/ipc/native/src/c_wrapper/include",
+  ]
+
+  if (is_standard_system) {
+    external_deps = [
+      "c_utils:utils",
+      "ipc:ipc_single",
+    ]
+
+    part_name = "samgr"
+  }
+  deps = [ "//foundation/systemabilitymgr/samgr/interfaces/innerkits/samgr_proxy:samgr_proxy",
+  "//foundation/communication/ipc/interfaces/innerkits/rust:ipc_c", ]
+  install_images = [ system_base_dir ]
+  relative_install_dir = "chipset-pub-sdk"
+  subsystem_name = "systemabilitymgr"
+}
+
+ohos_executable("test_ctorust") {
+  sources = [
+    "$IPC_CORE_ROOT/source/ctorust.cpp",
+  ]
+  include_dirs = [
+    "$IPC_CORE_ROOT/include",
+  ]
+  deps = [ ":ctorust" ]
+}
+
