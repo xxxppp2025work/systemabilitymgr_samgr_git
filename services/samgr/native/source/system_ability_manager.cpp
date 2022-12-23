@@ -90,6 +90,7 @@ void SystemAbilityManager::Init()
         auto runner = AppExecFwk::EventRunner::Create("workHandler");
         workHandler_ = make_shared<AppExecFwk::EventHandler>(runner);
     }
+    collectManager_ = new DeviceStatusCollectManager();
     InitSaProfile();
     WatchDogInit();
     loadPool_ = std::make_unique<ThreadPool>("OndemandLoader");
@@ -152,8 +153,8 @@ void SystemAbilityManager::InitSaProfile()
         GetDirFiles(PREFIX, fileNames);
         auto parser = std::make_shared<ParseUtil>();
         for (const auto& file : fileNames) {
-            if (file.empty() || file.find(".xml") == std::string::npos
-                || file.find("_trust.xml") != std::string::npos) {
+            if (file.empty() || file.find(".json") == std::string::npos
+                || file.find("_trust.json") != std::string::npos) {
                 continue;
             }
             parser->ParseSaProfiles(file);
@@ -234,6 +235,53 @@ bool SystemAbilityManager::GetSaProfile(int32_t saId, SaProfile& saProfile)
         saProfile = iter->second;
     }
     return true;
+}
+
+bool SystemAbilityManager::IsSameEvent(const OnDemandEvent& ev1, const OnDemandEvent& ev2)
+{
+    if (ev1.eventId == ev2.eventId && ev1.name == ev2.name && ev1.value == ev2.value) {
+        return true;
+    }
+    return false;
+}
+
+void SystemAbilityManager::ProcessOnDemandEvent(const OnDemandEvent& event)
+{
+    HILOGI("SystemAbilityManager::ProcessEvent eventId:{public}%d name:{public}%s value:{public}%s",
+        event.eventId, event.name.c_str(), event.value.c_str());
+    lock_guard<mutex> autoLock(saProfileMapLock_);
+    for (auto& [saId, profile] : saProfileMap_) {
+        if (profile.startOnDemand.empty() && profile.stopOnDemand.empty()) {
+            continue;
+        }
+        // start on demand
+        for (auto iterStart = profile.startOnDemand.begin(); iterStart != profile.startOnDemand.end(); iterStart++) {
+            // process is already start, no need to fork
+            if (GetSystemAbility(saId) != nullptr) {
+                break;
+            }
+            if (IsSameEvent(event, *iterStart)) {
+                int32_t result = StartingSystemProcess(profile.process, saId);
+                HILOGI("start process:%{public}s result:%{public}d", Str16ToStr8(profile.process).c_str(), result);
+            }
+        }
+        // stop on demand
+        for (auto iterStop = profile.stopOnDemand.begin(); iterStop != profile.stopOnDemand.end(); iterStop++) {
+            // process is not exit, no need to kill
+            if (GetSystemAbility(saId) == nullptr) {
+                break;
+            }
+            if (IsSameEvent(event, *iterStop)) {
+                sptr<ILocalAbilityManager> procObject =
+                    iface_cast<ILocalAbilityManager>(GetSystemProcess(profile.process));
+                HILOGI("stop process:%{public}s", Str16ToStr8(profile.process).c_str());
+                if (procObject == nullptr) {
+                    HILOGI("get process:%{public}s fail", Str16ToStr8(profile.process).c_str());
+                    return;
+                }
+            }
+        }
+    }
 }
 
 sptr<IRemoteObject> SystemAbilityManager::GetSystemAbility(int32_t systemAbilityId)
@@ -699,6 +747,12 @@ int32_t SystemAbilityManager::AddSystemAbility(int32_t systemAbilityId, const sp
         if (dBinderService_ != nullptr && rpcCallbackImp_ != nullptr) {
             bool ret = dBinderService_->StartDBinderService(rpcCallbackImp_);
             HILOGI("start result is %{public}s", ret ? "succeed" : "fail");
+        }
+    }
+    if (systemAbilityId == BUNDLE_MGR_SERVICE_SYS_ABILITY_ID) {
+        HILOGI("collectManager init");
+        if (collectManager_ != nullptr) {
+            collectManager_->Init();
         }
     }
     SendSystemAbilityAddedMsg(systemAbilityId, ability);

@@ -740,7 +740,7 @@ HWTEST_F(ParseUtilTest, ParseSAProp005, TestSize.Level3)
     string nodeContent = "TEST";
     SaProfile saProfile;
     parser_->ParseSAProp(nodeName, nodeContent, saProfile);
-    EXPECT_EQ(nodeContent, Str16ToStr8(saProfile.bootPhase));
+    EXPECT_EQ(nodeContent, saProfile.bootPhase);
 }
 
 /**
