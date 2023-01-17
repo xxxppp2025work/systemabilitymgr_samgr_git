@@ -455,6 +455,7 @@ int32_t SystemAbilityManagerStub::CheckSystemAbilityInner(MessageParcel& data, M
 
     bool ret = reply.WriteRemoteObject(CheckSystemAbility(systemAbilityId));
     if (!ret) {
+        HILOGW("SystemAbilityManagerStub::CheckSystemAbilityInner WriteRemoteObject failed!");
         return ERR_FLATTEN_OBJECT;
     }
     return ERR_NONE;
