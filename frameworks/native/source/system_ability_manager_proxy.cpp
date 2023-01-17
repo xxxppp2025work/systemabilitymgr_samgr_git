@@ -182,6 +182,7 @@ sptr<IRemoteObject> SystemAbilityManagerProxy::CheckSystemAbility(int32_t system
     MessageOption option;
     int32_t err = remote->SendRequest(CHECK_SYSTEM_ABILITY_IMMEDIATELY_TRANSACTION, data, reply, option);
     if (err != ERR_NONE) {
+        HILOGW("CheckSystemAbility SendRequest failed!");
         return nullptr;
     }
     sptr<IRemoteObject> irsp(reply.ReadRemoteObject());
