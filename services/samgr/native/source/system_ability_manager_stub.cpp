@@ -344,7 +344,12 @@ int32_t SystemAbilityManagerStub::CheckSystemAbilityImmeInner(MessageParcel& dat
         HILOGW("SystemAbilityManagerStub::CheckSystemAbilityImmeInner read isExist failed!");
         return ERR_FLATTEN_OBJECT;
     }
-    ret = reply.WriteRemoteObject(CheckSystemAbility(systemAbilityId, isExist));
+
+    auto object = CheckSystemAbility(systemAbilityId, isExist);
+    if (object == nullptr) {
+        HILOGE("CheckSystemAbilityImmeInner object is nullptr! SA: %{public}d, isExist: %{public}d", systemAbilityId, isExist);
+    }
+    ret = reply.WriteRemoteObject(object);
     if (!ret) {
         return ERR_FLATTEN_OBJECT;
     }
