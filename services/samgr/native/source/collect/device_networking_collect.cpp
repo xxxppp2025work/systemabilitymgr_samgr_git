@@ -13,12 +13,16 @@
  * limitations under the License.
  */
 
+
 #include "device_networking_collect.h"
 
+#include "datashare_helper.h"
+#include "datashare_predicates.h"
 #include "sam_log.h"
 #include "sa_profiles.h"
 #include "system_ability_definition.h"
 #include "system_ability_manager.h"
+#include "uri.h"
 
 using namespace std;
 
@@ -29,6 +33,11 @@ namespace OHOS {
 namespace {
 const std::string PKG_NAME = "Samgr_Networking";
 const std::string SA_TAG_DEVICE_ON_LINE = "deviceonline";
+static const std::string SETTINGS_DATA_FIELD_KEYWORD = "KEYWORD";
+static const std::string SETTINGS_DATA_FIELD_VALUE = "VALUE";
+static const std::string PREDICATES_STRING = "settings.general.device_name";
+static const std::string SETTINGS_DATA_BASE_URI =
+    "datashare:///com.ohos.settingsdata/entry/settingsdata/SETTINGSDATA?Proxy=true";
 constexpr uint32_t INIT_EVENT = 10;
 constexpr uint32_t DM_DIED_EVENT = 11;
 constexpr int64_t DELAY_TIME = 1000;
@@ -38,8 +47,40 @@ DeviceNetworkingCollect::DeviceNetworkingCollect(const sptr<IReport>& report)
 {
 }
 
+int32_t settingtest() 
+{
+    auto remoteObj = SystemAbilityManager::GetInstance()->GetSystemAbility(1401);
+    std::string val;
+    if (remoteObj == nullptr) {
+        return -1;
+    }
+    auto dataShareHelper = DataShare::DataShareHelper::Creator(remoteObj, SETTINGS_DATA_BASE_URI);
+    if (dataShareHelper == nullptr) {
+        return -1;
+    }
+    Uri uri(SETTINGS_DATA_BASE_URI);
+    std::vector<std::string> columns{SETTINGS_DATA_FIELD_VALUE};
+    DataShare::DataSharePredicates predicates;
+    predicates.EqualTo(SETTINGS_DATA_FIELD_KEYWORD, PREDICATES_STRING);
+    auto resultset = dataShareHelper->Query(uri, predicates, columns);
+    if (resultset == nullptr) {
+        return -1;
+    }
+    int32_t numRows = 0;
+    resultset->GetRowCount(numRows);
+
+    int columnIndex = 0;
+    resultset->GoToFirstRow();
+    resultset->GetColumnIndex(SETTINGS_DATA_FIELD_VALUE, columnIndex);
+    resultset->GetString(columnIndex, val);
+    // resultset->close()
+    return ERR_OK;
+}
+
+
 int32_t DeviceNetworkingCollect::OnStart()
 {
+    settingtest();
     HILOGI("DeviceNetworkingCollect OnStart called");
     std::shared_ptr<EventHandler> handler = EventHandler::Current();
     if (handler == nullptr) {
