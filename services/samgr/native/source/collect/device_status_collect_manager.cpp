@@ -19,6 +19,7 @@
 #ifdef SUPPORT_DEVICE_MANAGER
 #include "device_networking_collect.h"
 #endif
+#include "common_event_collect.h"
 #include "sam_log.h"
 #include "system_ability_manager.h"
 
@@ -33,6 +34,8 @@ void DeviceStatusCollectManager::Init(const std::list<SaProfile>& saProfiles)
     sptr<ICollectPlugin> networkingCollect = new DeviceNetworkingCollect(this);
     collectPluginMap_[DEVICE_ONLINE] = networkingCollect;
 #endif
+    sptr<ICollectPlugin> eventStatuscollect = new ScreenEventStatusCollect(this, this);
+    collectPluginMap_[COMMON_EVENT] = eventStatuscollect;
     StartCollect();
     HILOGI("DeviceStatusCollectManager Init end");
 }
