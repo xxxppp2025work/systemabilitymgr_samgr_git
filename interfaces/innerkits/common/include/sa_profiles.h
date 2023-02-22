@@ -44,11 +44,13 @@ struct OnDemandEvent {
     int32_t eventId;
     std::string name;
     std::string value;
+    bool enableOnce = false;
 };
 
 struct SaControlInfo {
     int32_t ondemandId;
     int32_t saId;
+    bool enableOnce = false;
 };
 
 struct SaProfile {

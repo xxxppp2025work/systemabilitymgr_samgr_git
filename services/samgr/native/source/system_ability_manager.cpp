@@ -259,11 +259,15 @@ void SystemAbilityManager::ProcessOnDemandEvent(const OnDemandEvent& event,
     for (auto& saControl : saControlList) {
         int32_t result = ERR_INVALID_VALUE;
         if (saControl.ondemandId == START_ON_DEMAND) {
-            auto callingPid = IPCSkeleton::GetCallingPid();
-            LoadRequestInfo loadRequestInfo = {saControl.saId, LOCAL_DEVICE, callback, callingPid};
-            result = abilityStateScheduler_->HandleLoadAbilityEvent(loadRequestInfo);
+            int64_t begin = GetTickCount();
+            result = CheckStartEnableOnce(event, saControl, callback);
+            HILOGI("[PerformanceTest] CheckStartEnableOnce saId:%{public}d, spend %{public}" PRId64 " ms",
+                saControl.saId, GetTickCount() - begin);
         } else if (saControl.ondemandId == STOP_ON_DEMAND) {
-            result = abilityStateScheduler_->HandleUnloadAbilityEvent(saControl.saId);
+            int64_t begin = GetTickCount();
+            result = CheckStopEnableOnce(event, saControl);
+            HILOGI("[PerformanceTest] CheckStopEnableOnce saId:%{public}d, spend %{public}" PRId64 " ms",
+                saControl.saId, GetTickCount() - begin);
         } else {
             HILOGE("ondemandId error");
         }
@@ -272,6 +276,63 @@ void SystemAbilityManager::ProcessOnDemandEvent(const OnDemandEvent& event,
                 saControl.ondemandId, saControl.saId);
         }
     }
+}
+
+int32_t SystemAbilityManager::CheckStartEnableOnce(const OnDemandEvent& event,
+    const SaControlInfo& saControl, sptr<ISystemAbilityLoadCallback> callback)
+{
+    int32_t result = ERR_INVALID_VALUE;
+    if (saControl.enableOnce) {
+        lock_guard<mutex> autoLock(startEnableOnceLock_);
+        auto iter = startEnableOnce_.find(saControl.saId);
+        if (iter != startEnableOnce_.end() && IsSameEvent(event, startEnableOnce_[saControl.saId])) {
+            HILOGE("ondemand canceled for enable-once, ondemandId:%{public}d, saId:%{public}d",
+                saControl.ondemandId, saControl.saId);
+            return result;
+        }
+    }
+    auto callingPid = IPCSkeleton::GetCallingPid();
+    LoadRequestInfo loadRequestInfo = {saControl.saId, LOCAL_DEVICE, callback, callingPid};
+    result = abilityStateScheduler_->HandleLoadAbilityEvent(loadRequestInfo);
+    if (saControl.enableOnce && result == ERR_OK) {
+        startEnableOnce_[saControl.saId].emplace_back(event);
+        HILOGI("SystemAbilityManager::CheckStartEnableOnce add saId:%{public}d, eventId:%{public}d",
+            saControl.saId, event.eventId);
+    }
+    return result;
+}
+
+int32_t SystemAbilityManager::CheckStopEnableOnce(const OnDemandEvent& event,
+    const SaControlInfo& saControl)
+{
+    int32_t result = ERR_INVALID_VALUE;
+    if (saControl.enableOnce) {
+        lock_guard<mutex> autoLock(stopEnableOnceLock_);
+        auto iter = stopEnableOnce_.find(saControl.saId);
+        if (iter != stopEnableOnce_.end() && IsSameEvent(event, stopEnableOnce_[saControl.saId])) {
+            HILOGE("ondemand canceled for enable-once, ondemandId:%{public}d, saId:%{public}d",
+                saControl.ondemandId, saControl.saId);
+            return result;
+        }
+    }
+    result = abilityStateScheduler_->HandleUnloadAbilityEvent(saControl.saId);
+    if (saControl.enableOnce && result == ERR_OK) {
+        stopEnableOnce_[saControl.saId].emplace_back(event);
+        HILOGI("SystemAbilityManager::CheckStopEnableOnce add saId:%{public}d, eventId:%{public}d",
+            saControl.saId, event.eventId);
+    }
+    return result;
+}
+
+bool SystemAbilityManager::IsSameEvent(const OnDemandEvent& event, std::list<OnDemandEvent>& enableOnceList)
+{
+    for (auto iter = enableOnceList.begin(); iter != enableOnceList.end(); iter++) {
+        if (event.eventId == iter->eventId && event.name == iter->name && event.value == iter->value) {
+            HILOGE("event already exits in enable-once list");
+            return true;
+        }
+    }
+    return false;
 }
 
 sptr<IRemoteObject> SystemAbilityManager::GetSystemAbility(int32_t systemAbilityId)
