@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef SERVICES_SAMGR_NATIVE_INCLUDE_SYSTEM_ABILITY_MANAGER_H_
-#define SERVICES_SAMGR_NATIVE_INCLUDE_SYSTEM_ABILITY_MANAGER_H_
+#ifndef SERVICES_SAMGR_NATIVE_INCLUDE_SYSTEM_ABILITY_MANAGER_H
+#define SERVICES_SAMGR_NATIVE_INCLUDE_SYSTEM_ABILITY_MANAGER_H
 
 #include <map>
 #include <mutex>
@@ -26,12 +26,14 @@
 #include "event_handler.h"
 #include "dbinder_service.h"
 #include "dbinder_service_stub.h"
+#include "device_status_collect_manager.h"
 #include "rpc_callback_imp.h"
 #include "thread_pool.h"
 #include "timer.h"
 #include "sa_profiles.h"
 #include "system_ability_definition.h"
 #include "system_ability_manager_stub.h"
+#include "schedule/system_ability_state_scheduler.h"
 
 namespace OHOS {
 struct SAInfo {
@@ -79,6 +81,7 @@ public:
     int32_t AddOnDemandSystemAbilityInfo(int32_t systemAbilityId, const std::u16string& procName) override;
 
     sptr<IRemoteObject> CheckSystemAbility(int32_t systemAbilityId, bool& isExist) override;
+    bool DoLoadOnDemandAbility(int32_t systemAbilityId, bool& isExist);
 
     void NotifyRemoteSaDied(const std::u16string& name);
     void NotifyRemoteDeviceOffline(const std::string& deviceId);
@@ -93,17 +96,24 @@ public:
     int32_t RemoveSystemProcess(const sptr<IRemoteObject>& procObject);
 
     int32_t LoadSystemAbility(int32_t systemAbilityId, const sptr<ISystemAbilityLoadCallback>& callback) override;
+    int32_t DoLoadSystemAbility(int32_t systemAbilityId, const std::u16string& procName,
+        const sptr<ISystemAbilityLoadCallback>& callback, int32_t callingPid);
     int32_t LoadSystemAbility(int32_t systemAbilityId, const std::string& deviceId,
         const sptr<ISystemAbilityLoadCallback>& callback) override;
+    int32_t UnloadSystemAbility(int32_t systemAbilityId) override;
+    int32_t DoUnloadSystemAbility(int32_t systemAbilityId, const std::u16string& procName);
     void OnAbilityCallbackDied(const sptr<IRemoteObject>& remoteObject);
     void OnRemoteCallbackDied(const sptr<IRemoteObject>& remoteObject);
     sptr<IRemoteObject> GetSystemAbilityFromRemote(int32_t systemAbilityId);
     bool LoadSystemAbilityFromRpc(const std::string& srcDeviceId, int32_t systemAbilityId,
         const sptr<ISystemAbilityLoadCallback>& callback);
+    int32_t DoLoadSystemAbilityFromRpc(const std::string& srcDeviceId, int32_t systemAbilityId,
+        const std::u16string& procName, const sptr<ISystemAbilityLoadCallback>& callback);
     void NotifyRpcLoadCompleted(const std::string& srcDeviceId, int32_t systemAbilityId,
         const sptr<IRemoteObject>& remoteObject);
     void StartDfxTimer();
     void DoLoadForPerf();
+    void ProcessOnDemandEvent(const OnDemandEvent& event, const std::list<SaControlInfo>& saControlList);
 private:
     enum class AbilityState {
         INIT,
@@ -121,7 +131,7 @@ private:
     SystemAbilityManager();
     void DoInsertSaData(const std::u16string& name, const sptr<IRemoteObject>& ability, const SAExtraProp& extraProp);
     bool IsNameInValid(const std::u16string& name);
-    int32_t StartOnDemandAbility(int32_t systemAbilityId);
+    int32_t StartOnDemandAbility(int32_t systemAbilityId, bool& isExist);
     void ParseRemoteSaName(const std::u16string& name, std::string& deviceId, std::u16string& saName);
     bool IsLocalDeviceId(const std::string& deviceId);
     bool CheckDistributedPermission();
@@ -148,8 +158,10 @@ private:
     void NotifySystemAbilityLoadFail(int32_t systemAbilityId, const sptr<ISystemAbilityLoadCallback>& callback);
     int32_t StartingSystemProcess(const std::u16string& name, int32_t systemAbilityId);
     void StartOnDemandAbility(const std::u16string& name, int32_t systemAbilityId);
-    void StartOnDemandAbilityInner(const std::u16string& name, int32_t systemAbilityId, AbilityItem& abilityItem);
+    int32_t StartOnDemandAbilityInner(const std::u16string& name, int32_t systemAbilityId, AbilityItem& abilityItem);
     int32_t StartDynamicSystemProcess(const std::u16string& name, int32_t systemAbilityId);
+    bool StopOnDemandAbility(const std::u16string& name, int32_t systemAbilityId);
+    bool StopOnDemandAbilityInner(const std::u16string& name, int32_t systemAbilityId);
     void RemoveStartingAbilityCallback(CallbackList& callbackList, const sptr<IRemoteObject>& remoteObject);
     void RemoveStartingAbilityCallbackForDevice(AbilityItem& abilityItem, const sptr<IRemoteObject>& remoteObject);
     void RemoveStartingAbilityCallbackLocked(std::pair<sptr<ISystemAbilityLoadCallback>, int32_t>& itemPair);
@@ -183,6 +195,7 @@ private:
     sptr<IRemoteObject::DeathRecipient> abilityCallbackDeath_;
     sptr<IRemoteObject::DeathRecipient> remoteCallbackDeath_;
     sptr<DBinderService> dBinderService_;
+    sptr<DeviceStatusCollectManager> collectManager_;
     std::shared_ptr<RpcSystemAbilityCallback> rpcCallbackImp_;
 
     // must hold abilityMapLock_ never access other locks
@@ -205,7 +218,6 @@ private:
 
     std::map<int32_t, SaProfile> saProfileMap_;
     std::mutex saProfileMapLock_;
-
     std::mutex loadRemoteLock_;
     std::map<std::string, std::list<sptr<ISystemAbilityLoadCallback>>> remoteCallbacks_; // key : said_deviceId
 
@@ -215,7 +227,8 @@ private:
     std::map<uint64_t, int32_t> saFrequencyMap_; // {pid_said, count}
 
     std::unique_ptr<Utils::Timer> reportEventTimer_;
+    std::shared_ptr<SystemAbilityStateScheduler> abilityStateScheduler_;
 };
 } // namespace OHOS
 
-#endif // !defined(SERVICES_SAMGR_NATIVE_INCLUDE_SYSTEM_ABILITY_MANAGER_H_)
+#endif // !defined(SERVICES_SAMGR_NATIVE_INCLUDE_SYSTEM_ABILITY_MANAGER_H)

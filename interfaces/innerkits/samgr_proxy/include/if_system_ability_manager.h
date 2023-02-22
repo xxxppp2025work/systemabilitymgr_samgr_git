@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef INTERFACES_INNERKITS_SAMGR_INCLUDE_IF_SYSTEM_ABILITY_MANAGER_H_
-#define INTERFACES_INNERKITS_SAMGR_INCLUDE_IF_SYSTEM_ABILITY_MANAGER_H_
+#ifndef INTERFACES_INNERKITS_SAMGR_INCLUDE_IF_SYSTEM_ABILITY_MANAGER_H
+#define INTERFACES_INNERKITS_SAMGR_INCLUDE_IF_SYSTEM_ABILITY_MANAGER_H
 
 #include <string>
 #include <list>
@@ -63,7 +63,8 @@ public:
         CHECK_ONDEMAND_SYSTEM_ABILITY_TRANSACTION = 15,
         GET_SYSTEM_ABILITYINFOLIST_TRANSACTION = 17,
         UNSUBSCRIBE_SYSTEM_ABILITY_TRANSACTION = 18,
-        ADD_SYSTEM_PROCESS_TRANSACTION = 20
+        ADD_SYSTEM_PROCESS_TRANSACTION = 20,
+        UNLOAD_SYSTEM_ABILITY_TRANSACTION = 21,
     };
 
     // Retrieve an existing ability, retrying and blocking for a few seconds if it doesn't exist.
@@ -119,6 +120,7 @@ public:
     virtual int32_t LoadSystemAbility(int32_t systemAbilityId, const sptr<ISystemAbilityLoadCallback>& callback) = 0;
     virtual int32_t LoadSystemAbility(int32_t systemAbilityId, const std::string& deviceId,
         const sptr<ISystemAbilityLoadCallback>& callback) = 0;
+    virtual int32_t UnloadSystemAbility(int32_t systemAbilityId) = 0;
 public:
     DECLARE_INTERFACE_DESCRIPTOR(u"OHOS.ISystemAbilityManager");
 protected:
@@ -135,4 +137,4 @@ protected:
 };
 } // namespace OHOS
 
-#endif // !defined(INTERFACES_INNERKITS_SAMGR_INCLUDE_IF_SYSTEM_ABILITY_MANAGER_H_ )
+#endif // !defined(INTERFACES_INNERKITS_SAMGR_INCLUDE_IF_SYSTEM_ABILITY_MANAGER_H )

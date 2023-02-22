@@ -14,6 +14,7 @@
  */
 #include "gtest/gtest.h"
 #include "string_ex.h"
+#include "system_ability_definition.h"
 #include "test_log.h"
 #include "tools.h"
 
@@ -219,7 +220,7 @@ HWTEST_F(ParseUtilTest, ParseTrustConfig001, TestSize.Level1)
      * @tc.expected: step1. return correct profile object when load correct config file
      */
     std::map<std::u16string, std::set<int32_t>> values;
-    bool ret = parser_->ParseTrustConfig(TEST_RESOURCE_PATH + "test_trust_one_sa.xml", values);
+    bool ret = parser_->ParseTrustConfig(TEST_RESOURCE_PATH + "test_trust_one_sa.json", values);
     ASSERT_TRUE(ret);
     /**
      * @tc.steps: step2. Check map values
@@ -245,7 +246,7 @@ HWTEST_F(ParseUtilTest, ParseTrustConfig002, TestSize.Level1)
      * @tc.expected: step1. return correct profile object when load correct config file
      */
     std::map<std::u16string, std::set<int32_t>> values;
-    bool ret = parser_->ParseTrustConfig(TEST_RESOURCE_PATH + "test_trust_muti_sa.xml", values);
+    bool ret = parser_->ParseTrustConfig(TEST_RESOURCE_PATH + "test_trust_muti_sa.json", values);
     ASSERT_TRUE(ret);
     /**
      * @tc.steps: step2. Check map values
@@ -271,7 +272,7 @@ HWTEST_F(ParseUtilTest, ParseTrustConfig003, TestSize.Level1)
      * @tc.expected: step1. return false when load invalid root file
      */
     std::map<std::u16string, std::set<int32_t>> values;
-    bool ret = parser_->ParseTrustConfig(TEST_RESOURCE_PATH + "invalid_root_trust.xml", values);
+    bool ret = parser_->ParseTrustConfig(TEST_RESOURCE_PATH + "invalid_root_trust.json", values);
     ASSERT_FALSE(ret);
 }
 
@@ -305,7 +306,7 @@ HWTEST_F(ParseUtilTest, ParseTrustConfig005, TestSize.Level1)
      * @tc.expected: step1. return correct profile object when load correct config file
      */
     std::map<std::u16string, std::set<int32_t>> values;
-    bool ret = parser_->ParseTrustConfig(TEST_RESOURCE_PATH + "invalid_element_trust.xml", values);
+    bool ret = parser_->ParseTrustConfig(TEST_RESOURCE_PATH + "invalid_element_trust.json", values);
     ASSERT_TRUE(ret);
     for (const auto& [process, saIds] : values) {
         EXPECT_EQ(Str16ToStr8(process), "test");
@@ -327,7 +328,7 @@ HWTEST_F(ParseUtilTest, ParseTrustConfig006, TestSize.Level1)
      * @tc.expected: step1. return correct profile object when load correct config file
      */
     std::map<std::u16string, std::set<int32_t>> values;
-    bool ret = parser_->ParseTrustConfig(TEST_RESOURCE_PATH + "invalid_muti_root_trust.xml", values);
+    bool ret = parser_->ParseTrustConfig(TEST_RESOURCE_PATH + "invalid_muti_root_trust.json", values);
     ASSERT_FALSE(ret);
 }
 
@@ -740,7 +741,7 @@ HWTEST_F(ParseUtilTest, ParseSAProp005, TestSize.Level3)
     string nodeContent = "TEST";
     SaProfile saProfile;
     parser_->ParseSAProp(nodeName, nodeContent, saProfile);
-    EXPECT_EQ(nodeContent, Str16ToStr8(saProfile.bootPhase));
+    EXPECT_EQ(nodeContent, saProfile.bootPhase);
 }
 
 /**
@@ -819,84 +820,6 @@ HWTEST_F(ParseUtilTest, ParseProcess002, TestSize.Level3)
 }
 
 /**
- * @tc.name: ParseTrustConfigInner001
- * @tc.desc: Verify if can ParseTrustConfigInner
- * @tc.type: FUNC
- * @tc.require: I5KMF7
- */
-HWTEST_F(ParseUtilTest, ParseTrustConfigInner001, TestSize.Level2)
-{
-    DTEST_LOG << " ParseTrustConfigInner001 " << std::endl;
-    xmlNode tempNode;
-    xmlNode* rootNode = &tempNode;
-    rootNode->xmlChildrenNode = nullptr;
-    std::map<std::u16string, std::set<int32_t>> values;
-    bool res = parser_->ParseTrustConfigInner(rootNode, values);
-    EXPECT_EQ(res, false);
-}
-
-/**
- * @tc.name: ParseTrustConfigInner002
- * @tc.desc: Verify if can ParseTrustConfigInner
- * @tc.type: FUNC
- * @tc.require: I5KMF7
- */
-HWTEST_F(ParseUtilTest, ParseTrustConfigInner002, TestSize.Level2)
-{
-    DTEST_LOG << " ParseTrustConfigInner002 " << std::endl;
-    xmlNode rootNode;
-    xmlNode* rootNodeptr = &rootNode;
-    xmlNode tempNode;
-    xmlNode* childrenNode = &tempNode;
-    const char* nodeName = "name";
-    childrenNode->name = reinterpret_cast<const xmlChar*>(nodeName);
-    childrenNode->type = XML_PI_NODE;
-    childrenNode->content = nullptr;
-    childrenNode->next = nullptr;
-    rootNodeptr->xmlChildrenNode = childrenNode;
-    std::map<std::u16string, std::set<int32_t>> values;
-    bool res = parser_->ParseTrustConfigInner(rootNodeptr, values);
-    EXPECT_EQ(res, false);
-}
-
-/**
- * @tc.name: ParseSaid001
- * @tc.desc: Verify if can ParseSaid
- * @tc.type: FUNC
- * @tc.require: I5KMF7
- */
-HWTEST_F(ParseUtilTest, ParseSaid001, TestSize.Level1)
-{
-    DTEST_LOG << " ParseSaid001 " << std::endl;
-    xmlNode rootNode;
-    xmlNode* rootNodeptr = &rootNode;
-    rootNodeptr->name = nullptr;
-    int32_t tempSaId = -1;
-    bool res = parser_->ParseSaId(rootNodeptr, tempSaId);
-    EXPECT_EQ(res, false);
-}
-
-/**
- * @tc.name: ParseSaid002
- * @tc.desc: Verify if can ParseSaid
- * @tc.type: FUNC
- * @tc.require: I5KMF7
- */
-HWTEST_F(ParseUtilTest, ParseSaid002, TestSize.Level1)
-{
-    DTEST_LOG << " ParseSaid002 " << std::endl;
-    xmlNode rootNode;
-    xmlNode* rootNodeptr = &rootNode;
-    const char* nodeName = "noNull";
-    rootNodeptr->name = reinterpret_cast<const xmlChar*>(nodeName);
-    rootNodeptr->type = XML_PI_NODE;
-    rootNodeptr->content = nullptr;
-    int32_t tempSaId = -1;
-    bool res = parser_->ParseSaId(rootNodeptr, tempSaId);
-    EXPECT_EQ(res, false);
-}
-
-/**
  * @tc.name: DeleteAllMark001
  * @tc.desc: Verify if can DeleteAllMark
  * @tc.type: FUNC
@@ -909,6 +832,151 @@ HWTEST_F(ParseUtilTest, DeleteAllMark001, TestSize.Level3)
     u16string mask = u"s";
     u16string res = DeleteAllMark(temp, mask);
     EXPECT_EQ(res, u"tet");
+}
+
+/**
+ * @tc.name: ParseJsonFile001
+ * @tc.desc: parse json file using big json file
+ * @tc.type: FUNC
+ */
+HWTEST_F(ParseUtilTest, ParseJsonFile001, TestSize.Level3)
+{
+    DTEST_LOG << " ParseJsonFile001 BEGIN" << std::endl;
+    parser_->saProfiles_.clear();
+    bool ret = parser_->ParseSaProfiles(TEST_RESOURCE_PATH + "sa_profile_large.json");
+    EXPECT_EQ(ret, false);
+    DTEST_LOG << " ParseJsonFile001 END" << std::endl;
+}
+
+/**
+ * @tc.name: ParseJsonFile002
+ * @tc.desc: parse json file using too long proces.
+ * @tc.type: FUNC
+ */
+HWTEST_F(ParseUtilTest, ParseJsonFile002, TestSize.Level3)
+{
+    DTEST_LOG << " ParseJsonFile002 BEGIN" << std::endl;
+    parser_->saProfiles_.clear();
+    bool ret = parser_->ParseSaProfiles(TEST_RESOURCE_PATH + "sa_profile_long_process.json");
+    EXPECT_EQ(ret, false);
+    DTEST_LOG << " ParseJsonFile002 END" << std::endl;
+}
+
+/**
+ * @tc.name: ParseJsonFile003
+ * @tc.desc: parse json file using error said.
+ * @tc.type: FUNC
+ */
+HWTEST_F(ParseUtilTest, ParseJsonFile003, TestSize.Level3)
+{
+    DTEST_LOG << " ParseJsonFile003 BEGIN" << std::endl;
+    parser_->saProfiles_.clear();
+    bool ret = parser_->ParseSaProfiles(TEST_RESOURCE_PATH + "sa_profile_error_said.json");
+    EXPECT_EQ(ret, false);
+    DTEST_LOG << " ParseJsonFile003 END" << std::endl;
+}
+
+/**
+ * @tc.name: ParseJsonFile004
+ * @tc.desc: parse json file using too long libpath.
+ * @tc.type: FUNC
+ */
+HWTEST_F(ParseUtilTest, ParseJsonFile004, TestSize.Level3)
+{
+    DTEST_LOG << " ParseJsonFile004 BEGIN" << std::endl;
+    parser_->saProfiles_.clear();
+    bool ret = parser_->ParseSaProfiles(TEST_RESOURCE_PATH + "sa_profile_long_libpath.json");
+    EXPECT_EQ(ret, false);
+    DTEST_LOG << " ParseJsonFile004 END" << std::endl;
+}
+
+/**
+ * @tc.name: ParseJsonFile005
+ * @tc.desc: parse json file using error bootPhase
+ * @tc.type: FUNC
+ */
+HWTEST_F(ParseUtilTest, ParseJsonFile005, TestSize.Level3)
+{
+    DTEST_LOG << " ParseJsonFile005 BEGIN" << std::endl;
+    parser_->saProfiles_.clear();
+    bool ret = parser_->ParseSaProfiles(TEST_RESOURCE_PATH + "sa_profile_error_bootphase.json");
+    EXPECT_EQ(ret, true);
+    DTEST_LOG << " ParseJsonFile005 END" << std::endl;
+}
+
+/**
+ * @tc.name: ParseJsonFile006
+ * @tc.desc: parse json file using error ondemand tag
+ * @tc.type: FUNC
+ */
+HWTEST_F(ParseUtilTest, ParseJsonFile006, TestSize.Level3)
+{
+    DTEST_LOG << " ParseJsonFile006 BEGIN" << std::endl;
+    parser_->saProfiles_.clear();
+    // name or vale is more than 128 bytes
+    bool ret = parser_->ParseSaProfiles(TEST_RESOURCE_PATH + "sa_profile_error_ondemanad_tag.json");
+    EXPECT_EQ(ret, true);
+    SaProfile saProfile;
+    parser_->GetProfile(1401, saProfile);
+    EXPECT_EQ(true, saProfile.startOnDemand.empty());
+    EXPECT_EQ(true, saProfile.stopOnDemand.empty());
+    DTEST_LOG << " ParseJsonFile006 END" << std::endl;
+}
+
+/**
+ * @tc.name: ParseJsonFile007
+ * @tc.desc: parse json file using correct profile
+ * @tc.type: FUNC
+ */
+HWTEST_F(ParseUtilTest, ParseJsonFile007, TestSize.Level3)
+{
+    DTEST_LOG << " ParseJsonFile007 BEGIN" << std::endl;
+    parser_->saProfiles_.clear();
+    bool ret = parser_->ParseSaProfiles(TEST_RESOURCE_PATH + "sa_profile.json");
+    EXPECT_EQ(ret, true);
+    EXPECT_EQ(parser_->saProfiles_.empty(), false);
+    SaProfile saProfile1;
+    parser_->GetProfile(1401, saProfile1);
+    EXPECT_EQ(1401, saProfile1.saId);
+    EXPECT_EQ(true, !saProfile1.startOnDemand.empty());
+    EXPECT_EQ(1, saProfile1.startOnDemand[0].eventId);
+    EXPECT_EQ("deviceonline", saProfile1.startOnDemand[0].name);
+    EXPECT_EQ("on", saProfile1.startOnDemand[0].value);
+    EXPECT_EQ(true, !saProfile1.stopOnDemand.empty());
+    EXPECT_EQ(1, saProfile1.stopOnDemand[0].eventId);
+    EXPECT_EQ("deviceonline", saProfile1.stopOnDemand[0].name);
+    EXPECT_EQ("off", saProfile1.stopOnDemand[0].value);
+    SaProfile saProfile2;
+    parser_->GetProfile(6001, saProfile2);
+    EXPECT_EQ(6001, saProfile2.saId);
+    DTEST_LOG << " ParseJsonFile007 END" << std::endl;
+}
+
+/**
+ * @tc.name: ParseSystemAbility003
+ * @tc.desc: parse sytemability tag with error param.
+ * @tc.type: FUNC
+ */
+HWTEST_F(ParseUtilTest, ParseSystemAbility003, TestSize.Level3)
+{
+    DTEST_LOG << " ParseSystemAbility003 BEGIN" << std::endl;
+    nlohmann::json systemAbilityJson;
+    SaProfile saProfile;
+    bool ret = parser_->ParseSystemAbility(saProfile, systemAbilityJson);
+    EXPECT_EQ(ret, false);
+    systemAbilityJson["name"] = -1; // invalid said
+    ret = parser_->ParseSystemAbility(saProfile, systemAbilityJson);
+    EXPECT_EQ(ret, false);
+    systemAbilityJson["name"] = DISTRIBUTED_DEVICE_PROFILE_SA_ID;
+    ret = parser_->ParseSystemAbility(saProfile, systemAbilityJson);
+    EXPECT_EQ(ret, false);
+    systemAbilityJson["libpath"] = "/system/lib/test.so";
+    ret = parser_->ParseSystemAbility(saProfile, systemAbilityJson);
+    EXPECT_EQ(ret, true);
+    systemAbilityJson["bootphase"] = "aaa";
+    ret = parser_->ParseSystemAbility(saProfile, systemAbilityJson);
+    EXPECT_EQ(ret, true);
+    DTEST_LOG << " ParseSystemAbility003 END" << std::endl;
 }
 } // namespace SAMGR
 } // namespace OHOS
