@@ -16,6 +16,7 @@
 #include "system_ability_mgr_test.h"
 #include "hisysevent_adapter.h"
 #include "if_system_ability_manager.h"
+#include "ipc_skeleton.h"
 #include "iservice_registry.h"
 #include "itest_transaction_service.h"
 #include "sam_mock_permission.h"
@@ -729,7 +730,7 @@ HWTEST_F(SystemAbilityMgrTest, LoadRemoteSystemAbility002, TestSize.Level2)
 }
 
 /**
- * @tc.name: LoadRemoteSystemAbility002
+ * @tc.name: LoadRemoteSystemAbility003
  * @tc.desc: load system ability with invalid systemAbilityId.
  * @tc.type: FUNC
  * @tc.require: I5KMF7
@@ -761,7 +762,7 @@ HWTEST_F(SystemAbilityMgrTest, LoadRemoteSystemAbility004, TestSize.Level2)
 }
 
 /**
- * @tc.name: LoadRemoteSystemAbility004
+ * @tc.name: LoadRemoteSystemAbility005
  * @tc.desc: load system ability with invalid systemAbilityId.
  * @tc.type: FUNC
  * @tc.require: I5KMF7
@@ -777,7 +778,7 @@ HWTEST_F(SystemAbilityMgrTest, LoadRemoteSystemAbility005, TestSize.Level2)
 }
 
 /**
- * @tc.name: LoadRemoteSystemAbility004
+ * @tc.name: LoadRemoteSystemAbility006
  * @tc.desc: load system ability with invalid systemAbilityId.
  * @tc.type: FUNC
  * @tc.require: I5KMF7
@@ -790,6 +791,22 @@ HWTEST_F(SystemAbilityMgrTest, LoadRemoteSystemAbility006, TestSize.Level2)
     std::string deviceId = "";
     int32_t result = sm->LoadSystemAbility(systemAbilityId, deviceId, nullptr);
     EXPECT_TRUE(result != ERR_OK);
+}
+
+/**
+ * @tc.name: LoadRemoteSystemAbility007
+ * @tc.desc: test for over time LoadSystemAbility in remote mode.
+ * @tc.type: FUNC
+ * @tc.require: I5KMF7
+ */
+HWTEST_F(SystemAbilityMgrTest, LoadRemoteSystemAbility007, TestSize.Level4)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    auto callingPid = IPCSkeleton::GetCallingPid();
+    saMgr->rmtLoadCountMap_[callingPid] = OVERFLOW_TIME;
+    sptr<SystemAbilityLoadCallbackMock> callback = new SystemAbilityLoadCallbackMock();
+    int32_t result = saMgr->LoadSystemAbility(1, "123456", callback);
+    EXPECT_EQ(result, ERR_PERMISSION_DENIED);
 }
 
 /**

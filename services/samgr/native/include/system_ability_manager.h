@@ -214,6 +214,7 @@ private:
     std::map<std::u16string, sptr<IRemoteObject>> systemProcessMap_;
     std::map<std::u16string, int64_t> startingProcessMap_;
     std::map<int32_t, int32_t> callbackCountMap_;
+    std::map<int32_t, int32_t> rmtLoadCountMap_; // key : pid, value : callback's size
 
     std::shared_ptr<AppExecFwk::EventHandler> workHandler_;
 
