@@ -119,19 +119,24 @@ void ParseUtil::OpenSo()
 void ParseUtil::OpenSo(SaProfile& saProfile)
 {
     if (saProfile.handle == nullptr) {
+        std::vector<string> libPathVec;
+        string fileName = "";
+        SplitStr(saProfile.libPath, "/", libPathVec);
+        if ((libPathVec.size() > 0)) {
+            fileName = libPathVec[libPathVec.size() - 1];
+        }
+        string realLibPath = "/module_update/" + ToString(saProfile.saId) + "/lib/" + fileName;
+        if (!CheckPathExist(realLibPath)) {
+            realLibPath = saProfile.libPath;
+        }
+
         string dlopenTag = ToString(saProfile.saId) + "_DLOPEN";
         HITRACE_METER_NAME(HITRACE_TAG_SAMGR, dlopenTag);
         int64_t begin = GetTickCount();
-        DlHandle handle = dlopen(saProfile.libPath.c_str(), RTLD_NOW);
-        HILOGI("[PerformanceTest] SA:%{public}d OpenSo spend %{public}" PRId64 " ms",
-            saProfile.saId, GetTickCount() - begin);
+        DlHandle handle = dlopen(realLibPath.c_str(), RTLD_NOW);
+        HILOGI("[PerformanceTest] SA:%{public}d OpenSo %{public}s spend %{public}" PRId64 " ms",
+            saProfile.saId, realLibPath.c_str(), GetTickCount() - begin);
         if (handle == nullptr) {
-            std::vector<string> libPathVec;
-            string fileName = "";
-            SplitStr(saProfile.libPath, "/", libPathVec);
-            if ((libPathVec.size() > 0)) {
-                fileName = libPathVec[libPathVec.size() - 1];
-            }
             ReportAddSystemAbilityFailed(saProfile.saId, fileName);
             HILOGE("dlopen %{public}s failed with errno:%{public}s!", fileName.c_str(), dlerror());
             return;
@@ -203,14 +208,12 @@ void ParseUtil::ParseSAProp(const string& nodeName, const string& nodeContent, S
     }
 }
 
-bool ParseUtil::ParseSystemAbility(const xmlNode& rootNode, const std::u16string& process)
+bool ParseUtil::ParseSystemAbility(SaProfile& saProfile, const xmlNode& rootNode)
 {
     auto currNodePtr = rootNode.xmlChildrenNode;
     if (currNodePtr == nullptr) {
         return false;
     }
-    SaProfile saProfile;
-    saProfile.process = process;
     for (; currNodePtr != nullptr; currNodePtr = currNodePtr->next) {
         if (currNodePtr->name == nullptr || currNodePtr->type == XML_COMMENT_NODE) {
             continue;
@@ -224,7 +227,6 @@ bool ParseUtil::ParseSystemAbility(const xmlNode& rootNode, const std::u16string
         ParseSAProp(nodeName, nodeContent, saProfile);
         xmlFree(contentPtr);
     }
-    saProfiles_.emplace_back(saProfile);
     return true;
 }
 
@@ -252,14 +254,70 @@ bool ParseUtil::ParseSaProfiles(const string& profilePath)
         return false;
     }
 
-    if (Endswith(realPath, ".xml")) {
-        return ParseXmlFile(realPath);
-    } else if (Endswith(realPath, ".json")) {
-        return ParseJsonFile(realPath);
+    std::u16string process = u"";
+    std::list<SaProfile> saProfiles;
+    if (!ParseSaProfileInternal(realPath, process, saProfiles)) {
+        HILOGE("parse profile failed!");
+        return false;
+    }
+    procName_ = process;
+    UpdateSaProfiles(saProfiles);
+    return true;
+}
+
+bool ParseUtil::ParseSaProfileInternal(const string& profilePath, std::u16string& process,
+    std::list<SaProfile>& saProfiles)
+{
+    if (Endswith(profilePath, ".xml")) {
+        return ParseXmlFile(profilePath, process, saProfiles);
+    } else if (Endswith(profilePath, ".json")) {
+        return ParseJsonFile(profilePath, process, saProfiles);
     } else {
         HILOGE("bad profile!");
         return false;
     }
+}
+
+void ParseUtil::UpdateSaProfiles(const std::list<SaProfile>& saProfiles)
+{
+    for (auto& saProfile : saProfiles) {
+        saProfiles_.emplace_back(GetUpdateSa(saProfile));
+    }
+}
+
+void ParseUtil::GetUpdateSa(const SaProfile& saProfile)
+{
+    string saIdStr = ToString(saProfile.saId);
+    string updateXml = "/module_update/" + saIdStr + "/etc/" + saIdStr + ".xml";
+    string updateJson = "/module_update/" + saIdStr + "/etc/" + saIdStr + ".json";
+    string updatePath = "";
+    if (CheckPathExist(updateXml)) {
+        updatePath = updateXml;
+    } else if (CheckPathExist(updateJson)) {
+        updatePath = updateJson;
+    } else {
+        return saProfile;
+    }
+    std::u16string process = u"";
+    std::list<SaProfile> tmpList;
+    if (!ParseSaProfileInternal(updatePath, process, tmpList)) {
+        HILOGW("parse update sa failed");
+        return saProfile;
+    }
+    if (process != procName_) {
+        HILOGW("invalid process name %{public}s", Str16ToStr8(process).c_str());
+        return saProfile;
+    }
+    if (tmpList.size() != 1) {
+        HILOGW("invalid update sa number");
+        return saProfile;
+    }
+    SaProfile updateSa = tmpList.front();
+    if (updateSa.saId != saProfile.saId) {
+        HILOGW("wrong saId %{public}d", updateSa.saId);
+        return saProfile;
+    }
+    return updateSa;
 }
 
 bool ParseUtil::Endswith(const std::string& src, const std::string& sub)
@@ -323,7 +381,8 @@ bool ParseUtil::CheckRootTag(const xmlNodePtr& rootNodePtr)
     return true;
 }
 
-bool ParseUtil::ParseXmlFile(const string& realPath)
+bool ParseUtil::ParseXmlFile(const string& realPath, std::u16string& process,
+    std::list<SaProfile>& saProfiles)
 {
     std::unique_ptr<xmlDoc, decltype(&xmlFreeDoc)> ptrDoc(
         xmlReadFile(realPath.c_str(), nullptr, XML_PARSE_NOBLANKS), xmlFreeDoc);
@@ -339,7 +398,6 @@ bool ParseUtil::ParseXmlFile(const string& realPath)
     }
     bool isParseCorrect = false;
     xmlNodePtr currNodePtr = rootNodePtr->xmlChildrenNode;
-    std::u16string process = u"";
     for (; currNodePtr != nullptr; currNodePtr = currNodePtr->next) {
         if (currNodePtr->name == nullptr || currNodePtr->type == XML_COMMENT_NODE) {
             continue;
@@ -354,18 +412,20 @@ bool ParseUtil::ParseXmlFile(const string& realPath)
             }
         }
         if (nodeName == SA_TAG_SYSTEM_ABILITY) {
-            if (!ParseSystemAbility(*currNodePtr, process)) {
+            SaProfile saProfile = { process };
+            if (!ParseSystemAbility(saProfiel, *currNodePtr)) {
                 HILOGW("profile %{public}s wrong tag!", currNodePtr->name);
                 return false;
             }
+            saProfiles.emplace_back(saProfile);
             isParseCorrect = true;
         }
     }
-    procName_ = process;
     return isParseCorrect;
 }
 
-bool ParseUtil::ParseJsonFile(const string& realPath)
+bool ParseUtil::ParseJsonFile(const string& realPath, std::u16string& procName,
+    std::list<SaProfile>& saProfiles)
 {
     nlohmann::json profileJson;
     bool result = ParseJsonObj(profileJson, realPath);
@@ -384,7 +444,7 @@ bool ParseUtil::ParseJsonFile(const string& realPath)
         HILOGE("profile format error: process is too long");
         return false;
     }
-    procName_ = Str8ToStr16(process);
+    procName = Str8ToStr16(process);
     if (profileJson.find(SA_TAG_SYSTEM_ABILITY) == profileJson.end()) {
         HILOGE("system ability parse error!");
         return false;
@@ -397,13 +457,13 @@ bool ParseUtil::ParseJsonFile(const string& realPath)
     }
     size_t size = systemAbilityJson.size();
     for (size_t i = 0; i < size; i++) {
-        SaProfile saProfile = { procName_ };
+        SaProfile saProfile = { procName };
         if (!ParseSystemAbility(saProfile, systemAbilityJson[i])) {
             continue;
         }
-        saProfiles_.emplace_back(saProfile);
+        saProfiles.emplace_back(saProfile);
     }
-    return !saProfiles_.empty();
+    return !saProfiles.empty();
 }
 
 bool ParseUtil::ParseSystemAbility(SaProfile& saProfile, nlohmann::json& systemAbilityJson)

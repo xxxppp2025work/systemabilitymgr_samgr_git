@@ -47,12 +47,14 @@ private:
     void CloseSo();
     void OpenSo(SaProfile& saProfile);
     void CloseHandle(SaProfile& saProfile);
-    bool ParseSystemAbility(const xmlNode& rootNode, const std::u16string& processName);
+    bool ParseSystemAbility(SaProfile& saProfile, const xmlNode& rootNode);
     bool ParseProcess(const xmlNodePtr& rootNode, std::u16string& processName);
     void ParseSAProp(const std::string& nodeName, const std::string& nodeContent, SaProfile& saProfile);
     bool CheckRootTag(const xmlNodePtr& rootNodePtr);
-    bool ParseXmlFile(const std::string& realPath);
-    bool ParseJsonFile(const std::string& realPath);
+    bool ParseXmlFile(const std::string& realPath, std::u16string& process,
+        std::list<SaProfile>& saProfiles);
+    bool ParseJsonFile(const std::string& realPath, std::u16string& process,
+        std::list<SaProfile>& saProfiles);
     bool ParseJsonObj(nlohmann::json& jsonObj, const std::string& jsonPath);
     bool ParseSystemAbility(SaProfile& saProfile, nlohmann::json& systemAbilityJson);
     void ParseOndemandTag(nlohmann::json& systemAbilityJson,
@@ -61,6 +63,10 @@ private:
         const std::string& key, std::vector<OnDemandEvent>& out);
     void GetOnDemandConditionsFromJson(const nlohmann::json& obj,
         const std::string& key, std::vector<OnDemandEvent>& out);
+    bool ParseSaProfileInternal(const std::string& profilePath, std::u16string& process,
+        std::list<SaProfile>& saProfiles);
+    void UpdateSaProfiles(const std::list<SaProfile>& saProfiles);
+    SaProfile GetUpdateSa(const SaProfile& saProfile);
 
     static inline void GetBoolFromJson(const nlohmann::json& obj, const std::string& key, bool& out)
     {
