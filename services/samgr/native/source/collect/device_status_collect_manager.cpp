@@ -16,6 +16,9 @@
 #include "device_status_collect_manager.h"
 
 #include "datetime_ex.h"
+
+#include "device_param_collect.h"
+
 #ifdef SUPPORT_DEVICE_MANAGER
 #include "device_networking_collect.h"
 #endif
@@ -32,6 +35,10 @@ void DeviceStatusCollectManager::Init(const std::list<SaProfile>& saProfiles)
     FilterOnDemandSaProfiles(saProfiles);
     auto runner = AppExecFwk::EventRunner::Create("collect");
     collectHandler_ = std::make_shared<AppExecFwk::EventHandler>(runner);
+
+    sptr<DeviceParamCollect> deviceParamCollect = new DeviceParamCollect(this);
+    deviceParamCollect->Init(saProfiles);
+    collectPluginMap_[PARAM] = deviceParamCollect;
 #ifdef SUPPORT_DEVICE_MANAGER
     sptr<ICollectPlugin> networkingCollect = new DeviceNetworkingCollect(this);
     collectPluginMap_[DEVICE_ONLINE] = networkingCollect;
