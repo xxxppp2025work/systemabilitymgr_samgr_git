@@ -29,6 +29,8 @@
 #include "sam_log.h"
 #include "string_ex.h"
 
+#include "local_abilitys.h"
+
 using namespace std;
 namespace OHOS {
 namespace {
@@ -102,6 +104,12 @@ sptr<IRemoteObject> SystemAbilityManagerProxy::CheckSystemAbility(int32_t system
         HILOGW("systemAbilityId:%{public}d invalid!", systemAbilityId);
         return nullptr;
     }
+
+    auto proxy = LocalAbilitys::GetInstance().GetAbility(systemAbilityId);
+    if (proxy != nullptr) {
+        return proxy;
+    }
+
     MessageParcel data;
     if (!data.WriteInterfaceToken(SAMANAGER_INTERFACE_TOKEN)) {
         return nullptr;
@@ -277,6 +285,8 @@ int32_t SystemAbilityManagerProxy::RemoveSystemAbility(int32_t systemAbilityId)
         HILOGW("systemAbilityId:%{public}d is invalid!", systemAbilityId);
         return ERR_INVALID_VALUE;
     }
+
+    LocalAbilitys::GetInstance().RemoveAbility(systemAbilityId);
 
     MessageParcel data;
     if (!data.WriteInterfaceToken(SAMANAGER_INTERFACE_TOKEN)) {
@@ -637,6 +647,8 @@ int32_t SystemAbilityManagerProxy::AddSystemAbility(int32_t systemAbilityId, con
         HILOGW("systemAbilityId:%{public}d invalid.", systemAbilityId);
         return ERR_INVALID_VALUE;
     }
+
+    LocalAbilitys::GetInstance().AddAbility(systemAbilityId, ability);
 
     MessageParcel data;
     if (!data.WriteInterfaceToken(SAMANAGER_INTERFACE_TOKEN)) {
