@@ -28,6 +28,7 @@ enum {
     FIRST_SYS_ABILITY_ID                             = 0x00000001,
     SUBSYS_COMMON_SYS_ABILITY_ID_BEGIN               = 1,
     RENDER_SERVICE                                   = 10,
+    RENDER_SERVICE_QOS                               = 11,
     SUBSYS_AAFWK_SYS_ABILITY_ID_BEGIN                = 100,
     ABILITY_TOOLS_SERVICE_ID                         = 116,
     ABILITY_TEST_SERVICE_ID                          = 179,
