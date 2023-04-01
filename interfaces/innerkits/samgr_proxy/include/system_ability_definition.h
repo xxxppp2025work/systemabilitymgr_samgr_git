@@ -282,6 +282,8 @@ enum {
     FILEMANAGEMENT_CLOUD_DAEMON_SERVICE_SA_ID        = 5205,
     SUBSYS_TESTPLATFORM_SYS_ABILITY_ID_BEGIN         = 5500,
     DEVICE_ATTEST_PROFILE_SA_ID                      = 5501,
+    SUBSYS_VIRTSERVICE_SYS_ABILITY_ID_BEGIN          = 5600,
+    LINUX_FUSION_SERVICE_SA_ID                       = 5601,
     DISTRIBUTED_DEVICE_PROFILE_SA_ID                 = 6001,
     SUBSYS_ACE_SYS_ABILITY_ID_BEGIN                  = 7001,
     ARKUI_UI_APPEARANCE_SERVICE_ID                   = 7002,
@@ -451,6 +453,7 @@ static const std::map<int, std::string> saNameMap_ = {
     { DEVICE_ATTEST_PROFILE_SA_ID, "devattest_service" },
     { AIDISPATCHER_ENGINE_SERVICE, "AIDispatcherEngineService" },
     { SECURITY_COMPONENT_SERVICE_ID, "SecurityComponentService" },
+    { LINUX_FUSION_SERVICE_SA_ID, "LinuxFusionService" },
 };
 } // namespace OHOS
 
