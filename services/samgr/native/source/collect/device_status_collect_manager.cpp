@@ -24,6 +24,7 @@
 #include "common_event_collect.h"
 #endif
 #include "device_param_collect.h"
+#include "device_switch_collect.h"
 #include "memory_guard.h"
 #include "sam_log.h"
 #include "system_ability_manager.h"
@@ -42,6 +43,9 @@ void DeviceStatusCollectManager::Init(const std::list<SaProfile>& saProfiles)
     sptr<DeviceParamCollect> deviceParamCollect = new DeviceParamCollect(this);
     deviceParamCollect->Init(saProfiles);
     collectPluginMap_[PARAM] = deviceParamCollect;
+    sptr<DeviceSwitchCollect> deviceSwitchCollect = new DeviceSwitchCollect(this);
+    deviceSwitchCollect->Init(saProfiles);
+    collectPluginMap_[SETTING_SWITCH] = deviceSwitchCollect;
 #ifdef SUPPORT_DEVICE_MANAGER
     sptr<ICollectPlugin> networkingCollect = new DeviceNetworkingCollect(this);
     collectPluginMap_[DEVICE_ONLINE] = networkingCollect;

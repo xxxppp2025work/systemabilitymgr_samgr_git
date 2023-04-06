@@ -44,6 +44,7 @@ ohos_executable("samgr") {
     "//foundation/systemabilitymgr/samgr/services/samgr/native/source/ability_death_recipient.cpp",
     "//foundation/systemabilitymgr/samgr/services/samgr/native/source/collect/device_param_collect.cpp",
     "//foundation/systemabilitymgr/samgr/services/samgr/native/source/collect/device_status_collect_manager.cpp",
+    "//foundation/systemabilitymgr/samgr/services/samgr/native/source/collect/device_switch_collect.cpp",
     "//foundation/systemabilitymgr/samgr/services/samgr/native/source/collect/device_timed_collect.cpp",
     "//foundation/systemabilitymgr/samgr/services/samgr/native/source/collect/icollect_plugin.cpp",
     "//foundation/systemabilitymgr/samgr/services/samgr/native/source/main.cpp",
@@ -61,6 +62,7 @@ ohos_executable("samgr") {
   ]
 
   deps = [
+    "//foundation/ability/ability_runtime/frameworks/native/ability/native:abilitykit_native",
     "//foundation/systemabilitymgr/samgr/interfaces/innerkits/common:samgr_common",
     "//foundation/systemabilitymgr/samgr/interfaces/innerkits/rust:rust_samgr",
     "//foundation/systemabilitymgr/samgr/interfaces/innerkits/samgr_proxy:samgr_proxy",
@@ -80,8 +82,12 @@ ohos_executable("samgr") {
   }
   if (is_standard_system) {
     external_deps = [
+      "ability_base:zuri",
       "access_token:libaccesstoken_sdk",
+      "bluetooth:btframework",
       "c_utils:utils",
+      "data_share:datashare_common",
+      "data_share:datashare_consumer",
       "eventhandler:libeventhandler",
       "hisysevent_native:libhisysevent",
       "hitrace_native:hitrace_meter",
@@ -90,6 +96,7 @@ ohos_executable("samgr") {
       "init:libbegetutil",
       "ipc:ipc_core",
       "ipc:libdbinder",
+      "wifi:wifi_sdk",
     ]
 
     if (build_selinux) {
