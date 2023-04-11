@@ -36,7 +36,7 @@ class SystemAbilityStateScheduler : public SystemAbilityStateListener,
 public:
     SystemAbilityStateScheduler() = default;
     virtual ~SystemAbilityStateScheduler() = default;
-    void Init(const std::list<SaProfile>& saProfiles);
+    void Init(const std::list<SaProfile>& saProfiles, const std::shared_ptr<AppExecFwk::EventRunner> &eventRunner);
     
     int32_t HandleLoadAbilityEvent(const LoadRequestInfo& loadRequestInfo);
     int32_t HandleLoadAbilityEvent(int32_t systemAbilityId, bool& isExist);

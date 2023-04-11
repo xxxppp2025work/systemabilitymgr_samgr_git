@@ -109,7 +109,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, GetSystemAbilityContext001, TestSize.L
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     systemAbilityStateScheduler->abilityContextMap_.clear();
     bool ret = systemAbilityStateScheduler->GetSystemAbilityContext(SAID, systemAbilityContext);
@@ -128,7 +129,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, GetSystemAbilityContext002, TestSize.L
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     systemAbilityStateScheduler->abilityContextMap_.clear();
     systemAbilityStateScheduler->abilityContextMap_[SAID] = nullptr;
@@ -148,7 +150,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, GetSystemAbilityContext003, TestSize.L
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     systemAbilityStateScheduler->abilityContextMap_.clear();
     systemAbilityStateScheduler->abilityContextMap_[SAID] = systemAbilityContext;
@@ -168,7 +171,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, GetSystemAbilityContext004, TestSize.L
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemAbilityStateScheduler->abilityContextMap_.clear();
@@ -190,7 +194,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, GetSystemProcessContext001, TestSize.L
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemAbilityStateScheduler->processContextMap_.clear();
     bool ret = systemAbilityStateScheduler->GetSystemProcessContext(process, systemProcessContext);
@@ -209,7 +214,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, GetSystemProcessContext002, TestSize.L
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemAbilityStateScheduler->processContextMap_.clear();
     systemAbilityStateScheduler->processContextMap_[process] = nullptr;
@@ -229,7 +235,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, GetSystemProcessContext003, TestSize.L
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemAbilityStateScheduler->processContextMap_.clear();
     systemAbilityStateScheduler->processContextMap_[process] = systemProcessContext;
@@ -249,7 +256,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, IsSystemAbilityUnloading001, TestSize.
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     systemAbilityStateScheduler->abilityContextMap_.clear();
     int32_t systemAbilityID = -1;
     bool ret = systemAbilityStateScheduler->IsSystemAbilityUnloading(systemAbilityID);
@@ -268,7 +276,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, IsSystemAbilityUnloading002, TestSize.
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemAbilityStateScheduler->abilityContextMap_.clear();
@@ -291,7 +300,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, IsSystemAbilityUnloading003, TestSize.
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemAbilityStateScheduler->abilityContextMap_.clear();
@@ -314,7 +324,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, IsSystemAbilityUnloading004, TestSize.
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemAbilityStateScheduler->abilityContextMap_.clear();
@@ -338,7 +349,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, HandleLoadAbilityEvent001, TestSize.Le
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     systemAbilityStateScheduler->abilityContextMap_.clear();
     bool isExist = false;
     int32_t ret = systemAbilityStateScheduler->HandleLoadAbilityEvent(SAID_INVALID, isExist);
@@ -357,7 +369,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, HandleLoadAbilityEvent002, TestSize.Le
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemAbilityStateScheduler->abilityContextMap_.clear();
@@ -381,7 +394,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, HandleLoadAbilityEvent003, TestSize.Le
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemAbilityStateScheduler->abilityContextMap_.clear();
@@ -405,7 +419,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, HandleLoadAbilityEvent004, TestSize.Le
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemAbilityStateScheduler->abilityContextMap_.clear();
@@ -430,7 +445,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, HandleLoadAbilityEvent005, TestSize.Le
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     LoadRequestInfo loadRequestInfo;
     loadRequestInfo.callback = new SystemAbilityLoadCallbackMock();
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
@@ -451,7 +467,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, HandleLoadAbilityEvent006, TestSize.Le
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemAbilityStateScheduler->abilityContextMap_.clear();
@@ -477,7 +494,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, HandleLoadAbilityEventLocked001, TestS
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
 
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
@@ -504,7 +522,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, HandleLoadAbilityEventLocked002, TestS
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemProcessContext->state = SystemProcessState::STOPPING;
@@ -532,7 +551,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, HandleLoadAbilityEventLocked003, TestS
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
@@ -559,7 +579,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, HandleUnloadAbilityEvent001, TestSize.
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     systemAbilityStateScheduler->abilityContextMap_.clear();
     OnDemandEvent onDemandEvent = {INTERFACE_CALL};
@@ -580,7 +601,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, HandleUnloadAbilityEvent002, TestSize.
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemAbilityStateScheduler->abilityContextMap_.clear();
@@ -605,7 +627,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, HandleUnloadAbilityEvent003, TestSize.
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemAbilityStateScheduler->abilityContextMap_.clear();
@@ -630,7 +653,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, HandleUnloadAbilityEvent004, TestSize.
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemAbilityStateScheduler->abilityContextMap_.clear();
@@ -654,7 +678,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, HandleUnloadAbilityEvent005, TestSize.
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     systemAbilityStateScheduler->unloadEventHandler_ = nullptr;
 
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
@@ -681,7 +706,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, HandleCancelUnloadAbilityEvent001, Tes
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     systemAbilityStateScheduler->abilityContextMap_.clear();
     int32_t ret = systemAbilityStateScheduler->HandleCancelUnloadAbilityEvent(SAID);
@@ -700,7 +726,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, HandleCancelUnloadAbilityEvent002, Tes
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemAbilityStateScheduler->abilityContextMap_.clear();
@@ -723,7 +750,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, HandleCancelUnloadAbilityEvent003, Tes
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemAbilityStateScheduler->abilityContextMap_.clear();
@@ -746,7 +774,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, SendDelayUnloadEventLocked001, TestSiz
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     systemAbilityStateScheduler->unloadEventHandler_ = nullptr;
     int32_t ret = systemAbilityStateScheduler->SendDelayUnloadEventLocked(SAID, DELAY_TIME);
     EXPECT_EQ(ret, ERR_INVALID_VALUE);
@@ -764,7 +793,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, SendDelayUnloadEventLocked002, TestSiz
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     systemAbilityStateScheduler->SendDelayUnloadEventLocked(SAID, DELAY_TIME);
     int32_t ret = systemAbilityStateScheduler->SendDelayUnloadEventLocked(SAID, DELAY_TIME);
     EXPECT_EQ(ret, ERR_OK);
@@ -783,7 +813,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, SendDelayUnloadEventLocked003, TestSiz
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     int32_t ret = systemAbilityStateScheduler->SendDelayUnloadEventLocked(SAID, DELAY_TIME);
     EXPECT_EQ(ret, ERR_OK);
     systemAbilityStateScheduler->RemoveDelayUnloadEventLocked(SAID);
@@ -801,7 +832,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, RemoveDelayUnloadEventLocked001, TestS
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     systemAbilityStateScheduler->unloadEventHandler_ = nullptr;
     int32_t ret = systemAbilityStateScheduler->RemoveDelayUnloadEventLocked(SAID);
     EXPECT_EQ(ret, ERR_INVALID_VALUE);
@@ -819,7 +851,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, RemoveDelayUnloadEventLocked002, TestS
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     systemAbilityStateScheduler->SendDelayUnloadEventLocked(SAID, DELAY_TIME);
     int32_t ret = systemAbilityStateScheduler->RemoveDelayUnloadEventLocked(SAID);
     EXPECT_EQ(ret, ERR_OK);
@@ -837,7 +870,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, RemoveDelayUnloadEventLocked003, TestS
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     int32_t ret = systemAbilityStateScheduler->RemoveDelayUnloadEventLocked(SAID);
     EXPECT_EQ(ret, ERR_OK);
 }
@@ -854,7 +888,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, PendLoadEventLocked001, TestSize.Level
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
 
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     LoadRequestInfo loadRequestInfo;
@@ -876,7 +911,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, PendLoadEventLocked002, TestSize.Level
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
 
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     LoadRequestInfo loadRequestInfo;
@@ -898,7 +934,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, PendLoadEventLocked003, TestSize.Level
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
 
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     LoadRequestInfo loadRequestInfo;
@@ -938,7 +975,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, SendAbilityStateEvent001, TestSize.Lev
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     systemAbilityStateScheduler->abilityContextMap_.clear();
     int32_t ret =
@@ -958,7 +996,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, SendProcessStateEvent001, TestSize.Lev
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemAbilityStateScheduler->processContextMap_.clear();
     ProcessInfo processInfo;
@@ -980,7 +1019,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, RemovePendingUnloadEventLocked001, Tes
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     systemAbilityContext->pendingEvent = PendingEvent::UNLOAD_ABILITY_EVENT;
     int32_t ret = systemAbilityStateScheduler->RemovePendingUnloadEventLocked(systemAbilityContext);
@@ -999,7 +1039,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, HandlePendingLoadEventLocked001, TestS
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     systemAbilityContext->pendingEvent = PendingEvent::NO_EVENT;
     int32_t ret = systemAbilityStateScheduler->HandlePendingLoadEventLocked(systemAbilityContext);
@@ -1018,7 +1059,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, HandlePendingLoadEventLocked002, TestS
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     systemAbilityContext->pendingEvent = PendingEvent::LOAD_ABILITY_EVENT;
     int32_t ret = systemAbilityStateScheduler->HandlePendingLoadEventLocked(systemAbilityContext);
@@ -1037,7 +1079,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, HandlePendingUnloadEventLocked001, Tes
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     systemAbilityContext->pendingEvent = PendingEvent::LOAD_ABILITY_EVENT;
     systemAbilityContext->state = SystemAbilityState::NOT_LOADED;
@@ -1057,7 +1100,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, HandlePendingUnloadEventLocked002, Tes
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     systemAbilityContext->pendingEvent = PendingEvent::UNLOAD_ABILITY_EVENT;
     systemAbilityContext->state = SystemAbilityState::NOT_LOADED;
@@ -1077,7 +1121,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, TryUnloadAllSystemAbility001, TestSize
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     int32_t ret = systemAbilityStateScheduler->TryUnloadAllSystemAbility(nullptr);
     EXPECT_EQ(ret, ERR_INVALID_VALUE);
 }
@@ -1094,7 +1139,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, TryUnloadAllSystemAbility002, TestSize
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemProcessContext->saList.push_back(SAID);
     systemProcessContext->abilityStateCountMap.clear();
@@ -1115,7 +1161,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, CanUnloadAllSystemAbility001, TestSize
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemProcessContext->abilityStateCountMap.clear();
     bool ret = systemAbilityStateScheduler->CanUnloadAllSystemAbility(systemProcessContext);
@@ -1134,7 +1181,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, CanUnloadAllSystemAbility002, TestSize
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemProcessContext->abilityStateCountMap.clear();
     systemProcessContext->abilityStateCountMap[SystemAbilityState::UNLOADABLE] = 1;
@@ -1154,7 +1202,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, CanUnloadAllSystemAbility003, TestSize
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemProcessContext->saList.push_back(SAID);
     systemProcessContext->abilityStateCountMap.clear();
@@ -1175,7 +1224,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, UnloadAllSystemAbilityLocked001, TestS
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemAbilityStateScheduler->processContextMap_.clear();
     systemProcessContext->saList.push_back(SAID);
@@ -1195,7 +1245,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, UnloadAllSystemAbilityLocked002, TestS
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemAbilityStateScheduler->abilityContextMap_.clear();
@@ -1219,7 +1270,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, UnloadAllSystemAbilityLocked003, TestS
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemAbilityStateScheduler->abilityContextMap_.clear();
@@ -1243,7 +1295,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, TryKillSystemProcess001, TestSize.Leve
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     int32_t ret = systemAbilityStateScheduler->TryKillSystemProcess(nullptr);
     EXPECT_EQ(ret, ERR_INVALID_VALUE);
 }
@@ -1260,7 +1313,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, TryKillSystemProcess002, TestSize.Leve
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     int32_t ret = systemAbilityStateScheduler->TryKillSystemProcess(systemProcessContext);
     EXPECT_EQ(ret, ERR_OK);
@@ -1278,7 +1332,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, TryKillSystemProcess003, TestSize.Leve
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemProcessContext->abilityStateCountMap.clear();
     systemProcessContext->abilityStateCountMap[SystemAbilityState::NOT_LOADED] = STATENUMS;
@@ -1298,7 +1353,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, CanKillSystemProcess001, TestSize.Leve
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemProcessContext->abilityStateCountMap.clear();
     int32_t ret = systemAbilityStateScheduler->CanKillSystemProcess(systemProcessContext);
@@ -1318,7 +1374,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, CanKillSystemProcess002, TestSize.Leve
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemProcessContext->abilityStateCountMap.clear();
     systemProcessContext->saList.push_back(SAID);
@@ -1338,7 +1395,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, OnProcessStartedLocked001, TestSize.Le
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemAbilityStateScheduler->processContextMap_.clear();
     systemAbilityStateScheduler->OnProcessStartedLocked(process);
@@ -1357,7 +1415,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, OnProcessStartedLocked002, TestSize.Le
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemAbilityStateScheduler->processContextMap_.clear();
     systemAbilityStateScheduler->processContextMap_[process] = systemProcessContext;
@@ -1377,7 +1436,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, OnProcessStartedLocked003, TestSize.Le
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     sptr<ISystemProcessStatusChange> listener = new SystemProcessStatusChange();
     systemAbilityStateScheduler->processListeners_.push_back(listener);
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
@@ -1399,7 +1459,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, OnProcessNotStartedLocked001, TestSize
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemAbilityStateScheduler->processContextMap_.clear();
     systemAbilityStateScheduler->OnProcessNotStartedLocked(process);
@@ -1418,7 +1479,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, OnProcessNotStartedLocked002, TestSize
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemProcessContext->saList.push_back(SAID);
@@ -1441,7 +1503,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, OnAbilityNotLoadedLocked001, TestSize.
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     systemAbilityStateScheduler->abilityContextMap_.clear();
     systemAbilityStateScheduler->OnAbilityNotLoadedLocked(SAID);
@@ -1460,7 +1523,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, OnAbilityNotLoadedLocked002, TestSize.
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemAbilityStateScheduler->abilityContextMap_.clear();
@@ -1483,7 +1547,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, OnAbilityLoadedLocked001, TestSize.Lev
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     systemAbilityStateScheduler->abilityContextMap_.clear();
     systemAbilityStateScheduler->abilityContextMap_[SAID] = systemAbilityContext;
@@ -1503,7 +1568,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, OnAbilityUnloadableLocked001, TestSize
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     systemAbilityStateScheduler->abilityContextMap_.clear();
     systemAbilityStateScheduler->abilityContextMap_[SAID] = systemAbilityContext;
@@ -1697,7 +1763,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, OnAbilityUnloadableLocked002, TestSize
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     systemAbilityStateScheduler->abilityContextMap_.clear();
     systemAbilityStateScheduler->abilityContextMap_[SAID] = systemAbilityContext;
@@ -1717,7 +1784,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, ProcessDelayUnloadEvent001, TestSize.L
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     systemAbilityStateScheduler->abilityContextMap_.clear();
     int32_t ret = systemAbilityStateScheduler->ProcessDelayUnloadEvent(SAID);
@@ -1736,7 +1804,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, ProcessDelayUnloadEvent002, TestSize.L
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemAbilityStateScheduler->abilityContextMap_.clear();
@@ -1759,7 +1828,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, ProcessDelayUnloadEvent003, TestSize.L
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemAbilityStateScheduler->abilityContextMap_.clear();
@@ -1781,7 +1851,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, ProcessEvent001, TestSize.Level3)
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     auto unloadRunner = AppExecFwk::EventRunner::Create("UnloadHandler");
     std::shared_ptr<SystemAbilityStateScheduler::UnloadEventHandler> unloadEventHandler =
         std::make_shared<SystemAbilityStateScheduler::UnloadEventHandler>(unloadRunner, systemAbilityStateScheduler);
@@ -1828,7 +1899,8 @@ HWTEST_F(SystemAbilityStateSchedulerTest, ProcessEvent003, TestSize.Level3)
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    systemAbilityStateScheduler->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    systemAbilityStateScheduler->Init(saProfiles, runner);
     auto unloadRunner = AppExecFwk::EventRunner::Create("UnloadHandler");
     std::shared_ptr<SystemAbilityStateScheduler::UnloadEventHandler> unloadEventHandler =
         std::make_shared<SystemAbilityStateScheduler::UnloadEventHandler>(unloadRunner, systemAbilityStateScheduler);

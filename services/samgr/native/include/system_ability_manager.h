@@ -210,6 +210,7 @@ private:
     void ConvertToOnDemandEvent(const SystemAbilityOnDemandEvent& from, OnDemandEvent& to);
     void ConvertToSystemAbilityOnDemandEvent(const OnDemandEvent& from, SystemAbilityOnDemandEvent& to);
 
+    bool isInit_ = false;
     std::u16string deviceName_;
     static sptr<SystemAbilityManager> instance;
     static std::mutex instanceLock;

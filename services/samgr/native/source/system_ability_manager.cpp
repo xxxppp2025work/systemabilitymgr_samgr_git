@@ -159,12 +159,13 @@ void SystemAbilityManager::InitSaProfile()
         }
         parser->ParseSaProfiles(file);
     }
+	auto runner = AppExecFwk::EventRunner::Create("UnloadHandler");
     std::list<SaProfile> saInfos = parser->GetAllSaProfiles();
     if (collectManager_ != nullptr) {
-        collectManager_->Init(saInfos);
+        collectManager_->Init(saInfos, runner);
     }
     if (abilityStateScheduler_ != nullptr) {
-        abilityStateScheduler_->Init(saInfos);
+        abilityStateScheduler_->Init(saInfos, runner);
     }
     lock_guard<mutex> autoLock(saProfileMapLock_);
     for (const auto& saInfo : saInfos) {
@@ -975,12 +976,6 @@ int32_t SystemAbilityManager::AddSystemAbility(int32_t systemAbilityId, const sp
         dBinderService_->RegisterRemoteProxy(strName, systemAbilityId);
         HILOGI("AddSystemAbility RegisterRemoteProxy, serviceId is %{public}d", systemAbilityId);
     }
-    if (systemAbilityId == SOFTBUS_SERVER_SA_ID) {
-        if (dBinderService_ != nullptr && rpcCallbackImp_ != nullptr) {
-            bool ret = dBinderService_->StartDBinderService(rpcCallbackImp_);
-            HILOGI("start result is %{public}s", ret ? "succeed" : "fail");
-        }
-    }
     if (abilityStateScheduler_ == nullptr) {
         HILOGE("abilityStateScheduler is nullptr");
         return ERR_INVALID_VALUE;
@@ -1599,6 +1594,11 @@ sptr<DBinderServiceStub> SystemAbilityManager::DoMakeRemoteBinder(int32_t system
     int32_t callingUid, const std::string& deviceId)
 {
     HILOGI("MakeRemoteBinder begin, said : %{public}d", systemAbilityId);
+    if (!isInit_ && dBinderService_ != nullptr && rpcCallbackImp_ != nullptr) {
+        bool ret = dBinderService_->StartDBinderService(rpcCallbackImp_);
+        HILOGI("start result is %{public}s", ret ? "succeed" : "fail");
+    }
+
     sptr<DBinderServiceStub> remoteBinder = nullptr;
     if (dBinderService_ != nullptr) {
         string strName = to_string(systemAbilityId);

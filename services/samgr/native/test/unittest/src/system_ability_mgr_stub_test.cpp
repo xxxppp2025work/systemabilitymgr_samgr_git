@@ -61,7 +61,8 @@ void SystemAbilityMgrStubTest::SetUpTestCase()
     EXPECT_TRUE(saMgr != nullptr);
     saMgr->abilityStateScheduler_ = std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
-    saMgr->abilityStateScheduler_->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    saMgr->abilityStateScheduler_->Init(saProfiles, runner);
     DTEST_LOG << "SetUpTestCase" << std::endl;
 }
 

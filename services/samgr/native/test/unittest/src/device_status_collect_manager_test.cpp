@@ -297,7 +297,8 @@ HWTEST_F(DeviceStatusCollectManagerTest, ReportEvent002, TestSize.Level3)
     DTEST_LOG << " ReportEvent002 BEGIN" << std::endl;
     sptr<DeviceStatusCollectManager> collect = new DeviceStatusCollectManager();
     std::list<SaProfile> saProfiles;
-    collect->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    collect->Init(saProfiles, runner);
     OnDemandEvent event;
     collect->ReportEvent(event);
     EXPECT_EQ(true, collect->collectHandler_ != nullptr);
@@ -315,7 +316,8 @@ HWTEST_F(DeviceStatusCollectManagerTest, ReportEvent003, TestSize.Level3)
     DTEST_LOG << " ReportEvent003 BEGIN" << std::endl;
     sptr<DeviceStatusCollectManager> collect = new DeviceStatusCollectManager();
     std::list<SaProfile> saProfiles;
-    collect->Init(saProfiles);
+    auto runner = AppExecFwk::EventRunner::Create("test");
+    collect->Init(saProfiles, runner);
     OnDemandEvent event = { DEVICE_ONLINE, SA_TAG_DEVICE_ON_LINE, "on" };
     std::list<SaControlInfo> saControlList;
     SaProfile saProfile;

@@ -30,7 +30,7 @@ class DeviceStatusCollectManager : public IReport {
 public:
     DeviceStatusCollectManager() = default;
     ~DeviceStatusCollectManager() = default;
-    void Init(const std::list<SaProfile>& saProfiles);
+    void Init(const std::list<SaProfile>& saProfiles, const std::shared_ptr<AppExecFwk::EventRunner> &eventRunner);
     void UnInit();
     void ReportEvent(const OnDemandEvent& event) override;
     void StartCollect();
