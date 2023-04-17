@@ -31,3 +31,30 @@ ohos_rust_shared_library("rust_samgr") {
   subsystem_name = "systemabilitymgr"
   part_name = "samgr"
 }
+
+ohos_shared_library("c_samgr") {
+  include_dirs = [
+    "c_wrapper/include",
+    "//foundation/communication/ipc/ipc/native/src/c_wrapper/include",
+    "//foundation/systemabilitymgr/safwk/services/safwk/include",
+    "//foundation/systemabilitymgr/samgr/interfaces/innerkits/samgr_proxy/include",
+  ]
+  sources = [
+    "c_wrapper/source/c_load_system_ability.cpp",
+  ]
+  deps = [
+    "../../../../../../base/hiviewdfx/hilog/interfaces/rust:hilog_rust",
+    "../../../../../communication/ipc/interfaces/innerkits/rust:ipc_rust",
+  ]
+
+  external_deps = [
+    "c_utils:utils",
+    "hiviewdfx_hilog_native:libhilog",
+    "ipc:ipc_single",
+  ]
+
+  output_extension = "so"
+  install_images = [ system_base_dir ]
+  subsystem_name = "systemabilitymgr"
+  part_name = "samgr"
+}

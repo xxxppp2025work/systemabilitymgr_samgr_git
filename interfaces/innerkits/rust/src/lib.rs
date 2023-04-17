@@ -14,7 +14,12 @@
 */
 
 //! Safe Rust interface to OHOS samgr
-mod rust_samgr;
 
+mod sa_binding;
+mod samgr;
+mod rust_samgr;
 // Export types of this crate
+pub use crate::samgr::{
+    ISystemAbility
+};
 pub use crate::rust_samgr::{SAExtraProp, get_systemability_manager, get_service_proxy};
