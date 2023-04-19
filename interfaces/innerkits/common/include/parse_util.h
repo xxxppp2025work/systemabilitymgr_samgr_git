@@ -34,6 +34,7 @@ public:
     bool GetProfile(int32_t saId, SaProfile& saProfile);
     void ClearResource();
     void OpenSo();
+    void OpenSo(const std::string& startType);
     void CloseSo(int32_t systemAbilityId);
     bool LoadSaLib(int32_t systemAbilityId);
     bool ParseTrustConfig(const std::string& profilePath, std::map<std::u16string, std::set<int32_t>>& values);

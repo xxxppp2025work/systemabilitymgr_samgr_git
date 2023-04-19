@@ -130,8 +130,21 @@ void ParseUtil::ClearResource()
     saProfiles_.clear();
 }
 
+void ParseUtil::OpenSo(const string& startType)
+{
+    HILOGI("OpenSo startType!");
+    for (auto& saProfile : saProfiles_) {
+        HILOGI("OpenSo %{public}s startType!", startType.c_str());
+        HILOGI("OpenSo %{public}s saProfile startType!", saProfile.bootPhase.c_str());
+        if (saProfile.runOnCreate && saProfile.bootPhase == startType) {
+            OpenSo(saProfile);
+        }
+    }
+}
+
 void ParseUtil::OpenSo()
 {
+    HILOGI("OpenSo");
     for (auto& saProfile : saProfiles_) {
         if (saProfile.runOnCreate) {
             OpenSo(saProfile);
@@ -141,6 +154,7 @@ void ParseUtil::OpenSo()
 
 void ParseUtil::OpenSo(SaProfile& saProfile)
 {
+    HILOGI("OpenSo saProfile");
     if (saProfile.handle == nullptr) {
         string fileName;
         string libDir;
@@ -168,13 +182,17 @@ void ParseUtil::OpenSo(SaProfile& saProfile)
         }
 
         string dlopenTag = ToString(saProfile.saId) + "_DLOPEN";
+        HILOGI("HITRACE_METER_NAME before");
         HITRACE_METER_NAME(HITRACE_TAG_SAMGR, dlopenTag);
+        HILOGI("HITRACE_METER_NAME After");
         int64_t begin = GetTickCount();
         DlHandle handle = nullptr;
         if (loadFromModuleUpdate) {
+            HILOGI("dlopen_ns");
             handle = dlopen_ns(&dlNs, updateLibPath.c_str(), RTLD_NOW);
         }
         if (handle == nullptr) {
+            HILOGI("dlopen");
             handle = dlopen(saProfile.libPath.c_str(), RTLD_NOW);
         }
         HILOGI("[PerformanceTest] SA:%{public}d OpenSo spend %{public}" PRId64 " ms",
