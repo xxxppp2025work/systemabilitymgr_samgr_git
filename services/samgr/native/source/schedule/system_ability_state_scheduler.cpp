@@ -566,6 +566,39 @@ int32_t SystemAbilityStateScheduler::KillSystemProcessLocked(
     return ERR_OK;
 }
 
+int32_t SystemAbilityStateScheduler::RestartAbnormallyDiedSystemAbilityLocked(const std::shared_ptr<SystemAbilityContext>& abilityContext)
+{
+    HILOGI("[SA Scheduler][sa: %{public}d] died abnormally", abilityContext->systemAbilityId);
+    switch (abilityContext->state) {
+        case SystemAbilityState::LOADING:
+        case SystemAbilityState::LOADED:
+        case SystemAbilityState::UNLOADABLE: {
+            HILOGI("[SA Scheduler][sa: %{public}d] restart abnormally died system ability locked", abilityContext->systemAbilityId);
+            int32_t res1 = stateMachine_->AbilityStateTransitionLocked(abilityContext, SystemAbilityState::NOT_LOADED);
+            if (res1 != ERR_OK) {
+                return ERR_INVALID_VALUE;
+            }
+            processHandler_->PostTask([this, abilityContext] () {
+                sptr<ISystemAbilityLoadCallback> callback(new SystemAbilityLoadCallbackStub());
+                OnDemandEvent onDemandEvent = {INTERFACE_CALL, "restart"};
+                LoadRequestInfo loadRequestInfo = {abilityContext->systemAbilityId, LOCAL_DEVICE, callback, -1, onDemandEvent};
+                HandleLoadAbilityEvent(loadRequestInfo);
+            }, 100);
+            break;
+        }
+        case SystemAbilityState::UNLOADING: {
+            int32_t res2 = stateMachine_->AbilityStateTransitionLocked(abilityContext, SystemAbilityState::NOT_LOADED);
+            if (res2 != ERR_OK) {
+                return ERR_INVALID_VALUE;
+            }
+            break;
+        }
+        default: 
+            break;
+    }
+    return ERR_OK;
+}
+
 void SystemAbilityStateScheduler::OnProcessStartedLocked(const std::u16string& processName)
 {
     HILOGI("[SA Scheduler][process: %{public}s] started", Str16ToStr8(processName).c_str());
@@ -589,24 +622,32 @@ void SystemAbilityStateScheduler::OnProcessNotStartedLocked(const std::u16string
     if (!GetSystemProcessContext(processName, processContext)) {
         return;
     }
+    {
+        std::shared_lock<std::shared_mutex> readLock(listenerSetLock_);
+        for (auto& listener : processListeners_) {
+            if (listener->AsObject() != nullptr) {
+                SystemProcessInfo systemProcessInfo = {Str16ToStr8(processContext->processName), processContext->pid};
+                listener->OnSystemProcessStopped(systemProcessInfo);
+            }
+        }
+    }
     for (auto& saId : processContext->saList) {
         std::shared_ptr<SystemAbilityContext> abilityContext;
         if (!GetSystemAbilityContext(saId, abilityContext)) {
-            return;
+            continue;
         }
-        int32_t result = ERR_OK;
-        result = stateMachine_->AbilityStateTransitionLocked(abilityContext, SystemAbilityState::NOT_LOADED);
-        if (result == ERR_OK) {
+        if (abilityContext->state == SystemAbilityState::NOT_LOADED) {
             HandlePendingLoadEventLocked(abilityContext);
+        } else {
+            RestartAbnormallyDiedSystemAbilityLocked(abilityContext);
         }
     }
-    std::shared_lock<std::shared_mutex> readLock(listenerSetLock_);
-    for (auto& listener : processListeners_) {
-        if (listener->AsObject() != nullptr) {
-            SystemProcessInfo systemProcessInfo = {Str16ToStr8(processContext->processName), processContext->pid};
-            listener->OnSystemProcessStopped(systemProcessInfo);
-        }
-    }
+}
+
+int32_t SystemAbilityStateScheduler::HandleAbilityDiedEvent(int32_t systemAbilityId)
+{
+    HILOGI("[SA Scheduler][SA: %{public}d] handle ability died event", systemAbilityId);
+    return ERR_OK;
 }
 
 void SystemAbilityStateScheduler::OnAbilityNotLoadedLocked(int32_t systemAbilityId)
