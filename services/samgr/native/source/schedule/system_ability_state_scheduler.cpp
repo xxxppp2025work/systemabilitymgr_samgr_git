@@ -28,6 +28,7 @@
 
 namespace OHOS {
 namespace {
+constexpr int32_t DELAYTIME_100 = 100;
 constexpr int32_t MAX_SUBSCRIBE_COUNT = 256;
 constexpr int32_t UNLOAD_TIMEOUT_TIME = 5 * 1000;
 const std::string LOCAL_DEVICE = "local";
@@ -563,6 +564,42 @@ int32_t SystemAbilityStateScheduler::KillSystemProcessLocked(
     payload["processName"] = Str16ToStr8(processContext->processName);
     ResourceSchedule::ResSchedClient::GetInstance().KillProcess(payload);
     #endif
+    return ERR_OK;
+}
+
+int32_t SystemAbilityStateScheduler::RestartAbnormallyDiedSystemAbilityLocked(
+const std::shared_ptr<SystemAbilityContext>& abilityContext)
+{
+    HILOGI("[SA Scheduler][sa: %{public}d] died abnormally", abilityContext->systemAbilityId);
+    switch (abilityContext->state) {
+        case SystemAbilityState::LOADING:
+        case SystemAbilityState::LOADED:
+        case SystemAbilityState::UNLOADABLE: {
+            HILOGI("[SA Scheduler][sa: %{public}d] restart abnormally died system ability locked",
+			abilityContext->systemAbilityId);
+            int32_t res1 = stateMachine_->AbilityStateTransitionLocked(abilityContext, SystemAbilityState::NOT_LOADED);
+            if (res1 != ERR_OK) {
+                return ERR_INVALID_VALUE;
+            }
+            processHandler_->PostTask([this, abilityContext] () {
+                sptr<ISystemAbilityLoadCallback> callback(new SystemAbilityLoadCallbackStub());
+                OnDemandEvent onDemandEvent = {INTERFACE_CALL, "restart"};
+                LoadRequestInfo loadRequestInfo = {abilityContext->systemAbilityId,
+				LOCAL_DEVICE, callback, -1, onDemandEvent};
+                HandleLoadAbilityEvent(loadRequestInfo);
+            }, DELAYTIME_100);
+            break;
+        }
+        case SystemAbilityState::UNLOADING: {
+            int32_t res2 = stateMachine_->AbilityStateTransitionLocked(abilityContext, SystemAbilityState::NOT_LOADED);
+            if (res2 != ERR_OK) {
+                return ERR_INVALID_VALUE;
+            }
+            break;
+        }
+        default:
+            break;
+    }
     return ERR_OK;
 }
 

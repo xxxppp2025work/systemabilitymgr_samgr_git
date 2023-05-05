@@ -38,10 +38,12 @@ public:
     virtual ~SystemAbilityStateScheduler() = default;
     void Init(const std::list<SaProfile>& saProfiles);
     
+    int32_t HandleAbilityDiedEvent(int32_t systemAbilityId);
     int32_t HandleLoadAbilityEvent(const LoadRequestInfo& loadRequestInfo);
     int32_t HandleLoadAbilityEvent(int32_t systemAbilityId, bool& isExist);
     int32_t HandleUnloadAbilityEvent(const UnloadRequestInfo& unloadRequestInfo);
     int32_t HandleCancelUnloadAbilityEvent(int32_t systemAbilityId);
+    
     int32_t SendAbilityStateEvent(int32_t systemAbilityId, AbilityStateEvent event);
     int32_t SendProcessStateEvent(const ProcessInfo& processInfo, ProcessStateEvent event);
     bool IsSystemAbilityUnloading(int32_t systemAbilityId);
