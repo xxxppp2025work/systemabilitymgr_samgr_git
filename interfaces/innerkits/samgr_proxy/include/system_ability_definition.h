@@ -203,6 +203,7 @@ enum {
     PRIVACY_MANAGER_SERVICE_ID                       = 3505,
     SECURITY_COMPONENT_SERVICE_ID                    = 3506,
     LOCAL_CODE_SIGN_SERVICE_ID                       = 3507,
+    SECURITY_AUDIT_SERVICE_ID                        = 3508,
     DEVICE_SECURITY_LEVEL_MANAGER_SA_ID              = 3511,
     CERT_MANAGER_SERVICE_SA_ID                       = 3512,
     DEVICE_THREAT_DETECTION_SERVICE_SA_ID            = 3513,
@@ -459,6 +460,7 @@ static const std::map<int, std::string> saNameMap_ = {
     { SECURITY_COMPONENT_SERVICE_ID, "SecurityComponentService" },
     { PUSH_MANAGER_SERVICE_SA_ID, "PushManagerService" },
     { LOCAL_CODE_SIGN_SERVICE_ID, "LocalCodeSignService" },
+    { SECURITY_AUDIT_SERVICE_ID, "SecurityAuditService" },
 };
 } // namespace OHOS
 
