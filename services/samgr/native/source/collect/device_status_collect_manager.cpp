@@ -35,12 +35,12 @@ namespace OHOS {
 namespace {
 constexpr int32_t SECOND = 1000;
 }
-void DeviceStatusCollectManager::Init(const std::list<SaProfile>& saProfiles)
+void DeviceStatusCollectManager::Init(const std::list<SaProfile>& saProfiles,
+    const std::shared_ptr<AppExecFwk::EventRunner> &eventRunner)
 {
     HILOGI("DeviceStatusCollectManager Init begin");
     FilterOnDemandSaProfiles(saProfiles);
-    auto runner = AppExecFwk::EventRunner::Create("collect");
-    collectHandler_ = std::make_shared<AppExecFwk::EventHandler>(runner);
+    collectHandler_ = std::make_shared<AppExecFwk::EventHandler>(eventRunner);
     collectHandler_->PostTask([]() { Samgr::MemoryGuard cacheGuard; });
     sptr<ICollectPlugin> deviceParamCollect = new DeviceParamCollect(this);
     deviceParamCollect->Init(saProfiles);

@@ -43,22 +43,19 @@ const std::string KEY_NAME = "name";
 const std::string KEY_VALUE = "value";
 const std::string KEY_EXTRA_DATA_ID = "extraDataId";
 }
-void SystemAbilityStateScheduler::Init(const std::list<SaProfile>& saProfiles)
+void SystemAbilityStateScheduler::Init(const std::list<SaProfile>& saProfiles,
+   const std::shared_ptr<AppExecFwk::EventRunner> &eventRunner)
 {
     HILOGI("[SA Scheduler] init start");
     InitStateContext(saProfiles);
     processListenerDeath_ = sptr<IRemoteObject::DeathRecipient>(new SystemProcessListenerDeathRecipient());
-    auto unloadRunner = AppExecFwk::EventRunner::Create("UnloadHandler");
-    unloadEventHandler_ = std::make_shared<UnloadEventHandler>(unloadRunner, weak_from_this());
-    unloadEventHandler_->PostTask([]() { Samgr::MemoryGuard cacheGuard; });
+    unloadEventHandler_ = std::make_shared<UnloadEventHandler>(eventRunner, weak_from_this());
 
     auto listener =  std::dynamic_pointer_cast<SystemAbilityStateListener>(shared_from_this());
     stateMachine_ = std::make_shared<SystemAbilityStateMachine>(listener);
     stateEventHandler_ = std::make_shared<SystemAbilityEventHandler>(stateMachine_);
 
-    auto processRunner = AppExecFwk::EventRunner::Create("ProcessHandler");
-    processHandler_ = std::make_shared<AppExecFwk::EventHandler>(processRunner);
-    processHandler_->PostTask([]() { Samgr::MemoryGuard cacheGuard; });
+    processHandler_ = std::make_shared<AppExecFwk::EventHandler>(eventRunner);
     HILOGI("[SA Scheduler] init end");
 }
 
