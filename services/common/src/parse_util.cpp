@@ -458,6 +458,10 @@ bool ParseUtil::ParseJsonFile(const string& realPath)
         HILOGE("system ability parse error!");
         return false;
     }
+    if (!profileJson.at(SA_TAG_SYSTEM_ABILITY).is_object()) {
+        HILOGE("system ability is not json object!");
+        return false;
+    }
     nlohmann::json& systemAbilityJson = profileJson.at(SA_TAG_SYSTEM_ABILITY);
     HILOGI("systemAbilityJson:%{private}s", systemAbilityJson.dump().c_str());
     if (!systemAbilityJson.is_array()) {
