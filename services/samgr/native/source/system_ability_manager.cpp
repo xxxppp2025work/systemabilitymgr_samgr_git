@@ -33,9 +33,8 @@
 #include "local_ability_manager_proxy.h"
 #include "memory_guard.h"
 #include "parse_util.h"
-#include "parameter.h"
-#include "parameters.h"
 #include "sam_log.h"
+#include "schedule/system_ability_ondemand_switch.h"
 #include "service_control.h"
 #include "string_ex.h"
 #include "tools.h"
@@ -54,8 +53,6 @@ const string EVENT_EXTRA_DATA_ID = "extraDataId";
 const string PKG_NAME = "Samgr_Networking";
 const string PREFIX = "/system/profile/";
 const string LOCAL_DEVICE = "local";
-const string ONDEMAND_PARAM = "persist.samgr.perf.ondemand";
-constexpr const char* ONDEMAND_PERF_PARAM = "persist.samgr.perf.ondemand";
 constexpr const char* ONDEMAND_WORKER = "OndemandLoader";
 
 constexpr uint32_t REPORT_GET_SA_INTERVAL = 24 * 60 * 60 * 1000; // ms and is one day
@@ -67,7 +64,7 @@ constexpr int32_t UID_SYSTEM = 1000;
 constexpr int32_t MAX_SUBSCRIBE_COUNT = 256;
 constexpr int32_t MAX_SA_FREQUENCY_COUNT = INT32_MAX - 1000000;
 constexpr int32_t SHFIT_BIT = 32;
-constexpr int64_t ONDEMAND_PERF_DELAY_TIME = 60 * 1000; // ms
+constexpr int64_t ONDEMAND_PERF_DELAY_TIME = 20 * 1000; // ms
 constexpr int64_t CHECK_LOADED_DELAY_TIME = 4 * 1000; // ms
 constexpr int32_t SOFTBUS_SERVER_SA_ID = 4700;
 }
@@ -106,7 +103,7 @@ void SystemAbilityManager::Init()
     InitSaProfile();
     WatchDogInit();
     reportEventTimer_ = std::make_unique<Utils::Timer>("DfxReporter");
-    OndemandLoadForPerf();
+    InitOndemandSwitch();
 }
 
 void SystemAbilityManager::WatchDogInit()
@@ -177,28 +174,16 @@ void SystemAbilityManager::InitSaProfile()
     HILOGI("[PerformanceTest] InitSaProfile spend %{public}" PRId64 " ms", GetTickCount() - begin);
 }
 
-void SystemAbilityManager::OndemandLoadForPerf()
+void SystemAbilityManager::InitOndemandSwitch()
 {
     if (workHandler_ == nullptr) {
-        HILOGE("LoadForPerf workHandler_ not init!");
+        HILOGE("InitOndemandSwitch workHandler_ not init!");
         return;
     }
     auto callback = [this] () {
-        OndemandLoad();
+        SystemAbilityOndemandSwitch::GetInstance().Init();
     };
     workHandler_->PostTask(callback, ONDEMAND_PERF_DELAY_TIME);
-}
-
-void SystemAbilityManager::OndemandLoad()
-{
-    auto bootEventCallback = [](const char *key, const char *value, void *context) {
-        int64_t begin = GetTickCount();
-        SystemAbilityManager::GetInstance()->DoLoadForPerf();
-        HILOGI("[PerformanceTest] DoLoadForPerf spend %{public}" PRId64 " ms", GetTickCount() - begin);
-    };
-
-    int ret = WatchParameter(ONDEMAND_PERF_PARAM, bootEventCallback, nullptr);
-    HILOGD("OndemandLoad ret %{public}d", ret);
 }
 
 std::list<int32_t> SystemAbilityManager::GetAllOndemandSa()
@@ -215,19 +200,6 @@ std::list<int32_t> SystemAbilityManager::GetAllOndemandSa()
         }
     }
     return ondemandSaids;
-}
-
-void SystemAbilityManager::DoLoadForPerf()
-{
-    bool value = system::GetBoolParameter(ONDEMAND_PARAM, false);
-    if (value) {
-        std::list<int32_t> saids = GetAllOndemandSa();
-        HILOGD("DoLoadForPerf ondemand size : %{public}zu.", saids.size());
-        sptr<ISystemAbilityLoadCallback> callback(new SystemAbilityLoadCallbackStub());
-        for (auto said : saids) {
-            LoadSystemAbility(said, callback);
-        }
-    }
 }
 
 bool SystemAbilityManager::GetSaProfile(int32_t saId, SaProfile& saProfile)

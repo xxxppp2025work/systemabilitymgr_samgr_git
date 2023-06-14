@@ -90,6 +90,7 @@ public:
     std::string GetLocalNodeId();
     void Init();
     void WatchDogInit();
+    std::list<int32_t> GetAllOndemandSa();
 
     int32_t AddSystemProcess(const std::u16string& procName, const sptr<IRemoteObject>& procObject) override;
     int32_t RemoveSystemProcess(const sptr<IRemoteObject>& procObject);
@@ -200,9 +201,7 @@ private:
     void UpdateSaFreMap(int32_t uid, int32_t saId);
     uint64_t GenerateFreKey(int32_t uid, int32_t saId) const;
     void ReportGetSAPeriodically();
-    void OndemandLoad();
-    void OndemandLoadForPerf();
-    std::list<int32_t> GetAllOndemandSa();
+    void InitOndemandSwitch();
     std::string EventToStr(const OnDemandEvent& event);
     bool CheckCallerProcess(SaProfile& saProfile);
     bool CheckAllowUpdate(OnDemandPolicyType type, SaProfile& saProfile);

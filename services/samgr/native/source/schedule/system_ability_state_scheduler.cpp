@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#include "schedule/system_ability_state_scheduler.h"
+
 #include <algorithm>
 
 #include "ability_death_recipient.h"
@@ -25,7 +27,7 @@
 #include "sam_log.h"
 #include "string_ex.h"
 #include "system_ability_manager.h"
-#include "schedule/system_ability_state_scheduler.h"
+#include "schedule/system_ability_ondemand_switch.h"
 
 namespace OHOS {
 namespace {
@@ -467,6 +469,12 @@ int32_t SystemAbilityStateScheduler::TryUnloadAllSystemAbility(
         HILOGE("[SA Scheduler] process context is nullptr");
         return ERR_INVALID_VALUE;
     }
+    if (!SystemAbilityOndemandSwitch::GetInstance().IsOndemandSwitchEnable()) {
+        HILOGI("[SA Scheduler][process: %{public}s] cannot unload all SA: ondemand switch is off",
+            Str16ToStr8(processContext->processName).c_str());
+        return ERR_OK;
+    }
+
     std::lock_guard<std::recursive_mutex> autoLock(processContext->processLock);
     if (CanUnloadAllSystemAbility(processContext)) {
         return UnloadAllSystemAbilityLocked(processContext);
