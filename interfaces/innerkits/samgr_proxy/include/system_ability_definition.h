@@ -468,6 +468,7 @@ static const std::map<int, std::string> saNameMap_ = {
     { PUSH_MANAGER_SERVICE_SA_ID, "PushManagerService" },
     { ADVERTISING_SA_ID, "Advertising" },
     { LOCAL_CODE_SIGN_SERVICE_ID, "LocalCodeSignService" },
+    { RADIO_BOOSTER_SERVICE_ABILITY_ID, "RadioBoosterService" },
 };
 } // namespace OHOS
 
