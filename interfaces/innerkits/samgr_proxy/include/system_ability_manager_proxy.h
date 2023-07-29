@@ -136,15 +136,6 @@ public:
      * @return ERR_OK indicates successful add.
      */
     int32_t AddSystemProcess(const std::u16string& procName, const sptr<IRemoteObject>& procObject) override;
-    
-    /**
-     * LoadSystemAbility, Load sa.
-     *
-     * @param systemAbilityId, Need to load the said of sa.
-     * @param timeout, OnLoadSystemAbilityFail and OnLoadSystemAbilitySuccess need be rewritten.
-     * @return return is not nullptr means that the load was successful.
-     */
-    sptr<IRemoteObject> LoadSystemAbility(int32_t systemAbilityId, int32_t timeout) override;
 
     /**
      * LoadSystemAbility, Load sa.

@@ -973,6 +973,9 @@ int32_t SystemAbilityManager::AddSystemAbility(int32_t systemAbilityId, const sp
         saInfo.isDistributed = extraProp.isDistributed;
         saInfo.capability = extraProp.capability;
         saInfo.permission = Str16ToStr8(extraProp.permission);
+        if (abilityMap_.count(systemAbilityId) > 0) {
+            HILOGW("systemAbility: %{public}d is being covered", systemAbilityId);
+        }
         abilityMap_[systemAbilityId] = std::move(saInfo);
         HILOGI("insert %{public}d. size : %{public}zu", systemAbilityId, abilityMap_.size());
     }
