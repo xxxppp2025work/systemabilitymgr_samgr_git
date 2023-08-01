@@ -299,6 +299,7 @@ enum {
 
     // reserved for vendor
     VENDOR_SYS_ABILITY_ID_BEGIN                      = 0x00010000,  // 65536
+    MIGRATE_SERVER_SA_ID                             = 0X00010100,  // 65792
     VENDOR_SYS_ABILITY_ID_END                        = 0x00020000,  // 131072
     LAST_SYS_ABILITY_ID                              = 0x00ffffff,  // 16777215
 };
