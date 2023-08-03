@@ -111,6 +111,13 @@ bool DeviceStatusCollectManager::IsSameEvent(const OnDemandEvent& ev1, const OnD
     return (ev1.eventId == ev2.eventId && ev1.name == ev2.name && (ev1.value == ev2.value || "" == ev2.value));
 }
 
+bool DeviceStatusCollectManager::IsSameEventName(const OnDemandEvent& ev1, const OnDemandEvent& ev2)
+{
+    return ((ev1.eventId == ev2.eventId && ev1.name == ev2.name && ev1.name != "loopevent")
+    || (ev1.eventId == ev2.eventId && ev1.name == ev2.name && ev1.name == "loopevent"
+    && ev1.value == ev2.value));
+}
+
 bool DeviceStatusCollectManager::CheckConditions(const OnDemandEvent& onDemandEvent)
 {
     if (onDemandEvent.conditions.empty()) {
@@ -250,29 +257,83 @@ int32_t DeviceStatusCollectManager::GetOnDemandEvents(int32_t systemAbilityId, O
     return ERR_OK;
 }
 
+int32_t DeviceStatusCollectManager::RemoveEventMap(const std::vector<OnDemandEvent>& events)
+{
+    HILOGI("DeviceStatusCollectManager RemoveEventMap start");
+    if (events.size() == 0) {
+        return ERR_OK;
+    }
+    for (auto& event : events) {
+        if (collectPluginMap_.count(event.eventId) == 0) {
+            HILOGE("not support eventId: %{public}d", event.eventId);
+            return ERR_INVALID_VALUE;
+        }
+        if (collectPluginMap_[event.eventId] == nullptr) {
+            HILOGE("not support eventId: %{public}d", event.eventId);
+            return ERR_INVALID_VALUE;
+        }
+        bool eventUsed = CheckEventUsedByName(event);
+        if (!eventUsed) {
+            HILOGI("DeviceStatusCollectManager RemoveEventMap name: %{public}s", event.name.c_str());
+            collectPluginMap_[event.eventId]->RemoveEventMap(event);
+        }
+    }
+    return ERR_OK;
+}
+
+bool DeviceStatusCollectManager::CheckEventUsedByName(const OnDemandEvent& event)
+{
+    std::shared_lock<std::shared_mutex> readLock(saProfilesLock_);
+    for (auto& profile : onDemandSaProfiles_) {
+        // start on demand
+        for (auto iterStart = profile.startOnDemand.onDemandEvents.begin();
+            iterStart != profile.startOnDemand.onDemandEvents.end(); iterStart++) {
+            if (IsSameEventName(event, *iterStart) && CheckConditions(*iterStart)) {
+                return true;
+            }
+        }
+        // stop on demand
+        for (auto iterStop = profile.stopOnDemand.onDemandEvents.begin();
+            iterStop != profile.stopOnDemand.onDemandEvents.end(); iterStop++) {
+            if (IsSameEventName(event, *iterStop) && CheckConditions(*iterStop)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 int32_t DeviceStatusCollectManager::UpdateOnDemandEvents(int32_t systemAbilityId, OnDemandPolicyType type,
     const std::vector<OnDemandEvent>& events)
 {
     HILOGI("DeviceStatusCollectManager UpdateOnDemandEvents begin");
-    std::unique_lock<std::shared_mutex> writeLock(saProfilesLock_);
-    auto iter = std::find_if(onDemandSaProfiles_.begin(), onDemandSaProfiles_.end(), [systemAbilityId](auto saProfile) {
-        return saProfile.saId == systemAbilityId;
-    });
-    if (iter == onDemandSaProfiles_.end()) {
-        HILOGI("DeviceStatusCollectManager UpdateOnDemandEvents invalid saId:%{public}d", systemAbilityId);
-        return ERR_INVALID_VALUE;
+    std::vector<OnDemandEvent> oldEvents;
+    {
+        std::unique_lock<std::shared_mutex> writeLock(saProfilesLock_);
+        auto iter = std::find_if(onDemandSaProfiles_.begin(), onDemandSaProfiles_.end(), [systemAbilityId](auto saProfile) {
+            return saProfile.saId == systemAbilityId;
+        });
+        if (iter == onDemandSaProfiles_.end()) {
+            HILOGI("DeviceStatusCollectManager UpdateOnDemandEvents invalid saId:%{public}d", systemAbilityId);
+            return ERR_INVALID_VALUE;
+        }
+        if (AddCollectEvents(events) != ERR_OK) {
+            HILOGE("DeviceStatusCollectManager AddCollectEvents failed saId:%{public}d", systemAbilityId);
+            return ERR_INVALID_VALUE;
+        }
+        if (type == OnDemandPolicyType::START_POLICY) {
+            oldEvents = (*iter).startOnDemand.onDemandEvents;
+            (*iter).startOnDemand.onDemandEvents = events;
+        } else if (type == OnDemandPolicyType::STOP_POLICY) {
+            oldEvents = (*iter).stopOnDemand.onDemandEvents;
+            (*iter).stopOnDemand.onDemandEvents = events;
+        } else {
+            HILOGE("DeviceStatusCollectManager UpdateOnDemandEvents policy types");
+            return ERR_INVALID_VALUE;
+        }
     }
-    if (AddCollectEvents(events) != ERR_OK) {
-        HILOGI("DeviceStatusCollectManager AddCollectEvents failed saId:%{public}d", systemAbilityId);
-        return ERR_INVALID_VALUE;
-    }
-
-    if (type == OnDemandPolicyType::START_POLICY) {
-        (*iter).startOnDemand.onDemandEvents = events;
-    } else if (type == OnDemandPolicyType::STOP_POLICY) {
-        (*iter).stopOnDemand.onDemandEvents = events;
-    } else {
-        HILOGE("DeviceStatusCollectManager UpdateOnDemandEvents policy types");
+    if (RemoveEventMap(oldEvents) != ERR_OK) {
+        HILOGE("DeviceStatusCollectManager RemoveEventMap failed saId:%{public}d", systemAbilityId);
         return ERR_INVALID_VALUE;
     }
     return ERR_OK;

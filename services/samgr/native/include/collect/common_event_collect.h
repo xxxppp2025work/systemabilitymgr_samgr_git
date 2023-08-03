@@ -34,6 +34,7 @@ public:
     void SaveAction(const std::string& action);
     bool CheckCondition(const OnDemandCondition& condition) override;
     int32_t AddCollectEvent(const OnDemandEvent& event) override;
+    int32_t RemoveEventMap(const OnDemandEvent& event) override;
     void Init(const std::list<SaProfile>& saProfiles) override;
     bool AddCommonListener();
     int64_t SaveOnDemandReasonExtraData(const EventFwk::CommonEventData& data);
