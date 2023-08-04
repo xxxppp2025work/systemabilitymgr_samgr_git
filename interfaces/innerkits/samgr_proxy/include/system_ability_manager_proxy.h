@@ -17,6 +17,8 @@
 #ifndef INTERFACES_INNERKITS_SAMGR_INCLUDE_SYSTEM_ABILITY_MANAGER_PROXY_H
 #define INTERFACES_INNERKITS_SAMGR_INCLUDE_SYSTEM_ABILITY_MANAGER_PROXY_H
 
+#include <condition_variable>
+#include <mutex>
 #include <string>
 #include "if_system_ability_manager.h"
 #include "system_ability_on_demand_event.h"
@@ -134,7 +136,7 @@ public:
      * @return ERR_OK indicates successful add.
      */
     int32_t AddSystemProcess(const std::u16string& procName, const sptr<IRemoteObject>& procObject) override;
-    
+
     /**
      * LoadSystemAbility, Load sa.
      *
