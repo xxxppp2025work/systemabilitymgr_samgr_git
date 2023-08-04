@@ -975,6 +975,23 @@ HWTEST_F(SystemAbilityMgrTest, LoadSystemAbilityFromRpc004, TestSize.Level2)
 }
 
 /**
+ * @tc.name: LoadSystemAbilityFromRpc005
+ * @tc.desc: load system ability with abilityStateScheduler_ is nullptr.
+ * @tc.type: FUNC
+ * @tc.require: I5KMF7
+ */
+HWTEST_F(SystemAbilityMgrTest, LoadSystemAbilityFromRpc005, TestSize.Level2)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    std::string deviceId = "123456789";
+    int32_t systemAbilityId = DISTRIBUTED_SCHED_TEST_SO_ID;
+    saMgr->abilityStateScheduler_ = nullptr;
+    sptr<SystemAbilityLoadCallbackMock> callback = new SystemAbilityLoadCallbackMock();
+    bool ret = saMgr->LoadSystemAbilityFromRpc(deviceId, systemAbilityId, callback);
+    EXPECT_FALSE(ret);
+}
+
+/**
  * @tc.name: DoMakeRemoteBinder001
  * @tc.desc: load system ability with invalid systemAbilityId.
  * @tc.type: FUNC
