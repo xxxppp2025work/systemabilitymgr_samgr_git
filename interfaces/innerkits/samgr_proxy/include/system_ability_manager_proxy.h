@@ -17,6 +17,8 @@
 #ifndef INTERFACES_INNERKITS_SAMGR_INCLUDE_SYSTEM_ABILITY_MANAGER_PROXY_H
 #define INTERFACES_INNERKITS_SAMGR_INCLUDE_SYSTEM_ABILITY_MANAGER_PROXY_H
 
+#include <condition_variable>
+#include <mutex>
 #include <string>
 #include "if_system_ability_manager.h"
 #include "system_ability_on_demand_event.h"
@@ -139,6 +141,15 @@ public:
      * LoadSystemAbility, Load sa.
      *
      * @param systemAbilityId, Need to load the said of sa.
+     * @param timeout, OnLoadSystemAbilityFail and OnLoadSystemAbilitySuccess need be rewritten.
+     * @return return is not nullptr means that the load was successful.
+     */
+    sptr<IRemoteObject> LoadSystemAbility(int32_t systemAbilityId, int32_t timeout) override;
+
+    /**
+     * LoadSystemAbility, Load sa.
+     *
+     * @param systemAbilityId, Need to load the said of sa.
      * @param callback, OnLoadSystemAbilityFail and OnLoadSystemAbilitySuccess need be rewritten.
      * @return ERR_OK It does not mean that the load was successful, but a callback function is.
      required to confirm whether it was successful.
@@ -200,6 +211,7 @@ public:
         std::vector<SystemAbilityOnDemandEvent>& abilityOnDemandEvents) override;
     int32_t UpdateOnDemandPolicy(int32_t systemAbilityId, OnDemandPolicyType type,
         const std::vector<SystemAbilityOnDemandEvent>& sabilityOnDemandEvents) override;
+    std::mutex proxyLock_;
 private:
     sptr<IRemoteObject> GetSystemAbilityWrapper(int32_t systemAbilityId, const std::string& deviceId = "");
     sptr<IRemoteObject> CheckSystemAbilityWrapper(int32_t code, MessageParcel& data);
