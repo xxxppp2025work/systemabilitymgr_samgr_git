@@ -174,6 +174,15 @@ public:
      */
     virtual int32_t AddSystemProcess(const std::u16string& procName, const sptr<IRemoteObject>& procObject) = 0;
     
+     /**
+     * LoadSystemAbility, Load sa.
+     *
+     * @param systemAbilityId, Need to load the said of sa.
+     * @param timeout, limited time to load sa.
+     * @return remote object means that the load was successful.
+     */
+    virtual sptr<IRemoteObject> LoadSystemAbility(int32_t systemAbilityId, int32_t timeout) = 0;
+    
     /**
      * LoadSystemAbility, Load sa.
      *
