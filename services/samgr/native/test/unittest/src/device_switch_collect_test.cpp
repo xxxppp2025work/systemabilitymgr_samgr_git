@@ -73,7 +73,7 @@ void DeviceSwitchCollectTest::TearDown()
  * @tc.name: InitCommonEventSubscriber001
  * @tc.desc: test InitCommonEventSubscriber, initialize deviceswitchcollect's CommonEventSubscriber_
  * @tc.type: FUNC
- * @tc.require: 
+ * @tc.require: I7RSCL
  */
 
 HWTEST_F(DeviceSwitchCollectTest, InitCommonEventSubscriber001, TestSize.Level3)
@@ -89,7 +89,7 @@ HWTEST_F(DeviceSwitchCollectTest, InitCommonEventSubscriber001, TestSize.Level3)
  * @tc.name: SetSwitchEvent001
  * @tc.desc: test SetSwitchEvent with ondemand event 
  * @tc.type: FUNC
- * @tc.require: 
+ * @tc.require: I7RSCL
  */
 
 HWTEST_F(DeviceSwitchCollectTest, SetSwitchEvent001, TestSize.Level3)
@@ -109,7 +109,7 @@ HWTEST_F(DeviceSwitchCollectTest, SetSwitchEvent001, TestSize.Level3)
  * @tc.name: DeviceSwitchCollectInit001
  * @tc.desc: test DeviceSwitchCollectInit, initialize deviceswitchcollect
  * @tc.type: FUNC
- * @tc.require: 
+ * @tc.require: I7RSCL
  */
 
 HWTEST_F(DeviceSwitchCollectTest, DeviceSwitchCollectInit001, TestSize.Level3)
@@ -130,7 +130,7 @@ HWTEST_F(DeviceSwitchCollectTest, DeviceSwitchCollectInit001, TestSize.Level3)
  * @tc.name: SubscribeCommonEventService001
  * @tc.desc: test SubscribeCommonEventService with cesStateListener_ is nullptr
  * @tc.type: FUNC
- * @tc.require: 
+ * @tc.require: I7RSCL
  */
 
 HWTEST_F(DeviceSwitchCollectTest, SubscribeCommonEventService001, TestSize.Level3)
@@ -147,7 +147,7 @@ HWTEST_F(DeviceSwitchCollectTest, SubscribeCommonEventService001, TestSize.Level
  * @tc.name: SubscribeCommonEventService002
  * @tc.desc: test SubscribeCommonEventService switches_ is empty
  * @tc.type: FUNC
- * @tc.require: 
+ * @tc.require: I7RSCL
  */
 
 HWTEST_F(DeviceSwitchCollectTest, SubscribeCommonEventService002, TestSize.Level3)
@@ -165,7 +165,7 @@ HWTEST_F(DeviceSwitchCollectTest, SubscribeCommonEventService002, TestSize.Level
  * @tc.name: SubscribeCommonEventService003
  * @tc.desc: test SubscribeCommonEventService with subscribesystemability successfully
  * @tc.type: FUNC
- * @tc.require: 
+ * @tc.require: I7RSCL
  */
 
 HWTEST_F(DeviceSwitchCollectTest, SubscribeCommonEventService003, TestSize.Level3)
@@ -188,7 +188,7 @@ HWTEST_F(DeviceSwitchCollectTest, SubscribeCommonEventService003, TestSize.Level
  * @tc.name: OnStart001
  * @tc.desc: test OnStart with cesStateListener_ is nullptr
  * @tc.type: FUNC
- * @tc.require: 
+ * @tc.require: I7RSCL
  */
 
 HWTEST_F(DeviceSwitchCollectTest, OnStart001, TestSize.Level3)
@@ -205,7 +205,7 @@ HWTEST_F(DeviceSwitchCollectTest, OnStart001, TestSize.Level3)
  * @tc.name: OnStop001
  * @tc.desc: test OnStop with both cesStateListener_ and switchEventSubscriber_ are nullptr
  * @tc.type: FUNC
- * @tc.require: 
+ * @tc.require: I7RSCL
  */
 
 HWTEST_F(DeviceSwitchCollectTest, OnStop001, TestSize.Level3)
@@ -221,7 +221,7 @@ HWTEST_F(DeviceSwitchCollectTest, OnStop001, TestSize.Level3)
  * @tc.name: OnStop002
  * @tc.desc: test OnStop with both cesStateListener_ is not nullptr
  * @tc.type: FUNC
- * @tc.require: 
+ * @tc.require: I7RSCL
  */
 
 HWTEST_F(DeviceSwitchCollectTest, OnStop002, TestSize.Level3)
@@ -239,7 +239,7 @@ HWTEST_F(DeviceSwitchCollectTest, OnStop002, TestSize.Level3)
  * @tc.name: OnStop003
  * @tc.desc: test OnStop with both switchEventSubscriber_ is not nullptr
  * @tc.type: FUNC
- * @tc.require: 
+ * @tc.require: I7RSCL
  */
 
 HWTEST_F(DeviceSwitchCollectTest, OnStop003, TestSize.Level3)
@@ -257,7 +257,7 @@ HWTEST_F(DeviceSwitchCollectTest, OnStop003, TestSize.Level3)
  * @tc.name: OnStop004
  * @tc.desc: test OnStop with both cesStateListener_ and switchEventSubscriber_ are not nullptr
  * @tc.type: FUNC
- * @tc.require: 
+ * @tc.require: I7RSCL
  */
 
 HWTEST_F(DeviceSwitchCollectTest, OnStop004, TestSize.Level3)
@@ -274,7 +274,7 @@ HWTEST_F(DeviceSwitchCollectTest, OnStop004, TestSize.Level3)
  * @tc.name: AddCollectEvent001
  * @tc.desc: test AddCollectEvent with ondemandevent's name is not SETTING_SWITCH
  * @tc.type: FUNC
- * @tc.require: 
+ * @tc.require: I7RSCL
  */
 
 HWTEST_F(DeviceSwitchCollectTest, AddCollectEvent001, TestSize.Level3)
@@ -291,7 +291,7 @@ HWTEST_F(DeviceSwitchCollectTest, AddCollectEvent001, TestSize.Level3)
  * @tc.name: AddCollectEvent002
  * @tc.desc: test AddCollectEvent with proper ondemandevent name
  * @tc.type: FUNC
- * @tc.require: 
+ * @tc.require: I7RSCL
  */
 
 HWTEST_F(DeviceSwitchCollectTest, AddCollectEvent002, TestSize.Level3)
@@ -311,7 +311,7 @@ HWTEST_F(DeviceSwitchCollectTest, AddCollectEvent002, TestSize.Level3)
  * @tc.name: OnAddSystemAbility001
  * @tc.desc: test OnAddSystemAbility with said is not COMMON_EVENT_SERVICE_ID
  * @tc.type: FUNC
- * @tc.require: 
+ * @tc.require: I7RSCL
  */
 
 HWTEST_F(DeviceSwitchCollectTest, OnAddSystemAbility001, TestSize.Level3)
@@ -333,7 +333,7 @@ HWTEST_F(DeviceSwitchCollectTest, OnAddSystemAbility001, TestSize.Level3)
  * @tc.name: OnAddSystemAbility002
  * @tc.desc: test OnAddSystemAbility with switchEventSubscriber_ is nullptr
  * @tc.type: FUNC
- * @tc.require: 
+ * @tc.require: I7RSCL
  */
 
 HWTEST_F(DeviceSwitchCollectTest, OnAddSystemAbility002, TestSize.Level3)
@@ -356,7 +356,7 @@ HWTEST_F(DeviceSwitchCollectTest, OnAddSystemAbility002, TestSize.Level3)
  * @tc.name: OnAddSystemAbility003
  * @tc.desc: test OnAddSystemAbility with said is valid and switchEventSubscriber_ is not nullptr
  * @tc.type: FUNC
- * @tc.require: 
+ * @tc.require: I7RSCL
  */
 
 HWTEST_F(DeviceSwitchCollectTest, OnAddSystemAbility003, TestSize.Level3)
@@ -379,7 +379,7 @@ HWTEST_F(DeviceSwitchCollectTest, OnAddSystemAbility003, TestSize.Level3)
  * @tc.name: SubscribeSwitchEvent001
  * @tc.desc: test SubscribeSwitchEvent with deviceswitchcollect is initialized
  * @tc.type: FUNC
- * @tc.require: 
+ * @tc.require: I7RSCL
  */
 
 HWTEST_F(DeviceSwitchCollectTest, SubscribeSwitchEvent001, TestSize.Level3)
@@ -401,7 +401,7 @@ HWTEST_F(DeviceSwitchCollectTest, SubscribeSwitchEvent001, TestSize.Level3)
  * @tc.name: UnSubscribeSwitchEvent001
  * @tc.desc: test UnSubscribeSwitchEvent with deviceswitchcollect is initialized
  * @tc.type: FUNC
- * @tc.require: 
+ * @tc.require: I7RSCL
  */
 
 HWTEST_F(DeviceSwitchCollectTest, UnSubscribeSwitchEvent001, TestSize.Level3)
@@ -424,7 +424,7 @@ HWTEST_F(DeviceSwitchCollectTest, UnSubscribeSwitchEvent001, TestSize.Level3)
  * @tc.name: ReportEvent001
  * @tc.desc: test ReportEvent with deviceswitchcollect is not nullptr
  * @tc.type: FUNC
- * @tc.require: 
+ * @tc.require: I7RSCL
  */
 
 HWTEST_F(DeviceSwitchCollectTest, ReportEvent001, TestSize.Level3)
@@ -442,7 +442,7 @@ HWTEST_F(DeviceSwitchCollectTest, ReportEvent001, TestSize.Level3)
  * @tc.name: OnReceiveWifiEvent001
  * @tc.desc: test OnReceiveWifiEvent with wifi is turn on
  * @tc.type: FUNC
- * @tc.require: 
+ * @tc.require: I7RSCL
  */
 
 HWTEST_F(DeviceSwitchCollectTest, OnReceiveWifiEvent001, TestSize.Level3)
@@ -464,7 +464,7 @@ HWTEST_F(DeviceSwitchCollectTest, OnReceiveWifiEvent001, TestSize.Level3)
  * @tc.name: OnReceiveWifiEvent002
  * @tc.desc: test OnReceiveWifiEvent with wifi is turn off
  * @tc.type: FUNC
- * @tc.require: 
+ * @tc.require: I7RSCL
  */
 
 HWTEST_F(DeviceSwitchCollectTest, OnReceiveWifiEvent002, TestSize.Level3)
@@ -486,7 +486,7 @@ HWTEST_F(DeviceSwitchCollectTest, OnReceiveWifiEvent002, TestSize.Level3)
  * @tc.name: OnReceiveWifiEvent003
  * @tc.desc: test OnReceiveWifiEvent with invalid action
  * @tc.type: FUNC
- * @tc.require: 
+ * @tc.require: I7RSCL
  */
 
 HWTEST_F(DeviceSwitchCollectTest, OnReceiveWifiEvent003, TestSize.Level3)
@@ -508,7 +508,7 @@ HWTEST_F(DeviceSwitchCollectTest, OnReceiveWifiEvent003, TestSize.Level3)
  * @tc.name: OnReceiveBluetoothEvent001
  * @tc.desc: test OnReceiveBluetoothEvent with bluetooth is turn on
  * @tc.type: FUNC
- * @tc.require: 
+ * @tc.require: I7RSCL
  */
 
 HWTEST_F(DeviceSwitchCollectTest, OnReceiveBluetoothEvent001, TestSize.Level3)
@@ -530,7 +530,7 @@ HWTEST_F(DeviceSwitchCollectTest, OnReceiveBluetoothEvent001, TestSize.Level3)
  * @tc.name: OnReceiveBluetoothEvent002
  * @tc.desc: test OnReceiveBluetoothEvent with bluetooth is turn off
  * @tc.type: FUNC
- * @tc.require: 
+ * @tc.require: I7RSCL
  */
 
 HWTEST_F(DeviceSwitchCollectTest, OnReceiveBluetoothEvent002, TestSize.Level3)
@@ -552,7 +552,7 @@ HWTEST_F(DeviceSwitchCollectTest, OnReceiveBluetoothEvent002, TestSize.Level3)
  * @tc.name: OnReceiveBluetoothEvent003
  * @tc.desc: test OnReceiveBluetoothEvent with invalid action
  * @tc.type: FUNC
- * @tc.require: 
+ * @tc.require: I7RSCL
  */
 
 HWTEST_F(DeviceSwitchCollectTest, OnReceiveBluetoothEvent003, TestSize.Level3)
@@ -574,7 +574,7 @@ HWTEST_F(DeviceSwitchCollectTest, OnReceiveBluetoothEvent003, TestSize.Level3)
  * @tc.name: OnReceiveEvent001
  * @tc.desc: test OnReceiveEvent with wifi event
  * @tc.type: FUNC
- * @tc.require: 
+ * @tc.require: I7RSCL
  */
 
 HWTEST_F(DeviceSwitchCollectTest, OnReceiveEvent001, TestSize.Level3)
@@ -596,7 +596,7 @@ HWTEST_F(DeviceSwitchCollectTest, OnReceiveEvent001, TestSize.Level3)
  * @tc.name: OnReceiveEvent002
  * @tc.desc: test OnReceiveEvent with bluetooth event
  * @tc.type: FUNC
- * @tc.require: 
+ * @tc.require: I7RSCL
  */
 
 HWTEST_F(DeviceSwitchCollectTest, OnReceiveEvent002, TestSize.Level3)
@@ -618,7 +618,7 @@ HWTEST_F(DeviceSwitchCollectTest, OnReceiveEvent002, TestSize.Level3)
  * @tc.name: OnReceiveEvent003
  * @tc.desc: test OnReceiveEvent with invalid action
  * @tc.type: FUNC
- * @tc.require: 
+ * @tc.require: I7RSCL
  */
 
 HWTEST_F(DeviceSwitchCollectTest, OnReceiveEvent003, TestSize.Level3)
