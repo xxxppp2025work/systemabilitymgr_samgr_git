@@ -41,9 +41,11 @@ public:
     bool GetOnDemandReasonExtraData(int64_t extraDataId, OnDemandReasonExtraData& extraData) override;
     bool CreateCommonEventSubscriber();
     bool SendEvent(uint32_t eventId);
+    void SetListenCes(bool isListenCes);
 private:
     int64_t GenerateExtraDataIdLocked();
     void AddSkillsEvent(EventFwk::MatchingSkills& skill);
+    void RemoveSkillsEvent(EventFwk::MatchingSkills& skill);
     std::mutex commomEventLock_;
     std::mutex commonEventSubscriberLock_;
     sptr<IRemoteObject::DeathRecipient> commonEventDeath_;
@@ -54,6 +56,7 @@ private:
     std::set<std::string> commonEventState_;
     std::mutex extraDataLock_;
     int64_t extraDataId_ = 0;
+    std::atomic<bool> isListenCes_ {false};
     std::map<int64_t, OnDemandReasonExtraData> extraDatas_;
 };
 

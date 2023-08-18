@@ -108,6 +108,15 @@ void CommonEventCollect::AddSkillsEvent(EventFwk::MatchingSkills& skill)
     }
 }
 
+void CommonEventCollect::RemoveSkillsEvent(EventFwk::MatchingSkills& skill)
+{
+    std::lock_guard<std::mutex> autoLock(commomEventLock_);
+    for (auto& commonEventName : commonEventNames_) {
+        HILOGD("CommonEventCollect remove event: %{puhlic}s", commonEventName.c_str());
+        skill.RemoveEvent(commonEventName);
+    }
+}
+
 bool CommonEventCollect::CreateCommonEventSubscriber()
 {
     std::lock_guard<std::mutex> autoLock(commonEventSubscriberLock_);
@@ -229,6 +238,10 @@ bool CommonEventCollect::GetOnDemandReasonExtraData(int64_t extraDataId, OnDeman
 
 int32_t CommonEventCollect::AddCollectEvent(const OnDemandEvent& event)
 {
+    if (!isListenCes_) {
+        HILOGE("ces is no ready");
+        return ERR_INVALID_VALUE;
+    }
     {
         std::lock_guard<std::mutex> autoLock(commomEventLock_);
         auto iter = commonEventNames_.find(event.name);
@@ -239,7 +252,11 @@ int32_t CommonEventCollect::AddCollectEvent(const OnDemandEvent& event)
         commonEventNames_.insert(event.name);
     }
     if (!CreateCommonEventSubscriber()) {
+        EventFwk::MatchingSkills skill = commonEventSubscriber_->GetSubscribeInfo().GetMatchingSkills();
+        RemoveSkillsEvent(skill);
+        commonEventNames_.erase(event.name);
         HILOGE("AddCollectEvent CreateCommonEventSubscriber failed!");
+        return ERR_INVALID_VALUE;
     }
     return ERR_OK;
 }
@@ -271,7 +288,10 @@ void CommonHandler::ProcessEvent(const InnerEvent::Pointer& event)
         return;
     }
     sptr<CommonEventListener> listener = new CommonEventListener(commonCollect);
-    SystemAbilityManager::GetInstance()->SubscribeSystemAbility(COMMON_EVENT_SERVICE_ID, listener);
+    int32_t result = SystemAbilityManager::GetInstance()->SubscribeSystemAbility(COMMON_EVENT_SERVICE_ID, listener);
+    if (result == ERR_OK) {
+        isListenCes_ = true;
+    }
 }
 
 CommonEventSubscriber::CommonEventSubscriber(const EventFwk::CommonEventSubscribeInfo& subscribeInfo,
