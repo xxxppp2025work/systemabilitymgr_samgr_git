@@ -24,6 +24,7 @@
 #include "datetime_ex.h"
 #include "directory_ex.h"
 #include "errors.h"
+#include "file_ex.h"
 #include "hicollie_helper.h"
 #include "hisysevent_adapter.h"
 #include "hitrace_meter.h"
@@ -37,6 +38,7 @@
 #include "sam_log.h"
 #include "service_control.h"
 #include "string_ex.h"
+#include "system_ability_manager_dumper.h"
 #include "tools.h"
 
 #ifdef SUPPORT_DEVICE_MANAGER
@@ -128,6 +130,39 @@ void SystemAbilityManager::WatchDogInit()
         HILOGE("Watchdog start failed");
     }
 }
+
+int32_t SystemAbilityManager::Dump(int32_t fd, const std::vector<std::u16string>& args)
+{
+    HILOGI("Dump begin");
+    std::vector<std::string> argsInStr8;
+    for (const auto& arg : args) {
+        HILOGI("arg is %{public}s", Str16ToStr8(arg).c_str());
+        argsInStr8.emplace_back(Str16ToStr8(arg));
+    }
+    std::string result;
+    SystemAbilityManagerDumper::Dump(argsInStr8, result);
+    if (!SaveStringToFd(fd, result)) {
+        HILOGE("save to fd failed");
+        return ERR_INVALID_VALUE;
+    }
+    HILOGI("Dump end");
+    return ERR_OK;
+}
+
+int32_t SystemAbilityManager::AddSamgrToAbilityMap()
+{
+    unique_lock<shared_mutex> writeLock(abilityMapLock_);
+    int32_t systemAbilityId = 2;
+    int32_t capability = 8;
+    SAInfo saInfo;
+    saInfo.remoteObj = this;
+    saInfo.isDistributed = false;
+    saInfo.capability = capability;
+    abilityMap_[systemAbilityId] = std::move(saInfo);
+    HILOGI("insert %{public}d. size : %{public}zu", systemAbilityId, abilityMap_.size());
+    return ERR_OK;
+}
+
 
 const sptr<DBinderService> SystemAbilityManager::GetDBinder() const
 {

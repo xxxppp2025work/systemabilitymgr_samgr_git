@@ -27,6 +27,7 @@ And for vendor, should be a number between VENDOR_SYS_ABILITY_ID_BEGIN and VENDO
 enum {
     FIRST_SYS_ABILITY_ID                             = 0x00000001,
     SUBSYS_COMMON_SYS_ABILITY_ID_BEGIN               = 1,
+    SAMGR_DUMP_SAID                                  = 2,
     RENDER_SERVICE                                   = 10,
     SUBSYS_AAFWK_SYS_ABILITY_ID_BEGIN                = 100,
     ABILITY_TOOLS_SERVICE_ID                         = 116,
@@ -304,6 +305,7 @@ enum {
 };
 
 inline const std::map<int, std::string> saNameMap_ = {
+    { 2, "SamgrDumpSaid" },
     { 200, "AccountMgr" },
     { 301, "AIEngine" },
     { ABILITY_MGR_SERVICE_ID, "AbilityManagerService" },
