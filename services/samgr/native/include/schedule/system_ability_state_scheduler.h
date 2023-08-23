@@ -46,8 +46,11 @@ public:
     int32_t SendAbilityStateEvent(int32_t systemAbilityId, AbilityStateEvent event);
     int32_t SendProcessStateEvent(const ProcessInfo& processInfo, ProcessStateEvent event);
     bool IsSystemAbilityUnloading(int32_t systemAbilityId);
-
     int32_t GetRunningSystemProcess(std::list<SystemProcessInfo>& systemProcessInfos);
+    void GetAllSystemAbilityInfo(std::string& result);
+    void GetSystemAbilityInfo(int32_t said, std::string& result);
+    void GetProcessInfo(std::string& processName, std::string& result);
+    void GetAllSystemAbilityInfoInState(std::string& state, std::string& result);
     int32_t SubscribeSystemProcess(const sptr<ISystemProcessStatusChange>& listener);
     int32_t UnSubscribeSystemProcess(const sptr<ISystemProcessStatusChange>& listener);
 private:

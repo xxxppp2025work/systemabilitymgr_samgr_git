@@ -21,13 +21,13 @@
 namespace OHOS {
 namespace {
 const std::string HIDUMPER_PROCESS_NAME = "hidumper_service";
-const std::string ARGS_QUERY_SA_STATUS = "-sa";
-const std::string ARGS_QUERY_PROCESS_STATUS = "-p";
-const std::string ARGS_QUERY_SA_IN_CURRENT_STATUS = "-sm";
+const std::string ARGS_QUERY_SA_STATE = "-sa";
+const std::string ARGS_QUERY_PROCESS_STATE = "-p";
+const std::string ARGS_QUERY_SA_IN_CURRENT_STATE = "-sm";
 const std::string ARGS_HELP = "-h";
-const std::string ARGS_QUERY_ALL_SA_STATUS = "-l";
-constexpr size_t ONE_ARGS_SIZE = 1;
-constexpr size_t TWO_ARGS_SIZE = 2;
+const std::string ARGS_QUERY_ALL_SA_STATE = "-l";
+constexpr size_t MIN_ARGS_SIZE = 1;
+constexpr size_t MAX_ARGS_SIZE = 2;
 }
 
 bool SystemAbilityManagerDumper::Dump(const std::vector<std::string>& args, std::string& result)
@@ -37,33 +37,36 @@ bool SystemAbilityManagerDumper::Dump(const std::vector<std::string>& args, std:
         result.append("Dump failed, not allowed");
         return false;
     }
-    if (args.size() < ONE_ARGS_SIZE) {
+    if (args.size() < MIN_ARGS_SIZE) {
         return DumpDefault(result);
-    } else if (args.size() == ONE_ARGS_SIZE) {
+    } else if (args.size() == MIN_ARGS_SIZE) {
         // -l
-        if (args[0] == ARGS_QUERY_ALL_SA_STATUS) {
-            result.append("-l");
+        if (args[0] == ARGS_QUERY_ALL_SA_STATE) {
+            ShowAllSystemAbilityInfo(result);
             return true;
         }
         // -h
         if (args[0] == ARGS_HELP) {
-            result.append("-h");
+            ShowHelp(result);
             return true;
         }
-    } else if (args.size() == TWO_ARGS_SIZE) {
-        // -sa
-        if (args[0] == ARGS_QUERY_SA_STATUS) {
-            result.append("-sa");
+    } else if (args.size() == MAX_ARGS_SIZE) {
+        // -sa said
+        if (args[0] == ARGS_QUERY_SA_STATE) {
+            int said = atoi(args[1].c_str());
+            ShowSystemAbilityInfo(said, result);
             return true;
         }
-        // -p
-        if (args[0] == ARGS_QUERY_PROCESS_STATUS) {
-            result.append("-p");
+        // -p processname
+        if (args[0] == ARGS_QUERY_PROCESS_STATE) {
+            std::string processName = args[1];
+            ShowProcessInfo(processName, result);
             return true;
         }
-        // -sm
-        if (args[0] == ARGS_QUERY_SA_IN_CURRENT_STATUS) {
-            result.append("-sm");
+        // -sm state
+        if (args[0] == ARGS_QUERY_SA_IN_CURRENT_STATE) {
+            std::string state = args[1];
+            ShowAllSystemAbilityInfoInState(state, result);
             return true;
         }
     }
@@ -88,6 +91,38 @@ bool SystemAbilityManagerDumper::DumpDefault(std::string& result)
         .append("\n");
     return true;
 }
+
+void SystemAbilityManagerDumper::ShowHelp(std::string& result)
+{
+    result.append("SystemAbilityManager Dump options:\n")
+        .append("  [-h] [cmd]...\n")
+        .append("cmd maybe one of:\n")
+        .append("  -sa said: query sa state infos.\n")
+        .append("  -p processname: query process state infos.\n")
+        .append("  -sm state: query all sa based on state infos.\n")
+        .append("  -l: query all sa state infos.\n");
+}
+
+void SystemAbilityManagerDumper::ShowAllSystemAbilityInfo(std::string& result)
+{
+    SystemAbilityManager::GetInstance()->DumpAllSystemAbilityInfo(result);
+}
+
+void SystemAbilityManagerDumper::ShowSystemAbilityInfo(int32_t said, std::string& result)
+{
+    SystemAbilityManager::GetInstance()->DumpSystemAbilityInfo(said, result);
+}
+
+void SystemAbilityManagerDumper::ShowProcessInfo(std::string& processName, std::string& result)
+{
+    SystemAbilityManager::GetInstance()->DumpProcessInfo(processName, result);
+}
+
+void SystemAbilityManagerDumper::ShowAllSystemAbilityInfoInState(std::string& state, std::string& result)
+{
+    SystemAbilityManager::GetInstance()->DumpAllSystemAbilityInfoInState(state, result);
+}
+
 
 void SystemAbilityManagerDumper::IllegalInput(std::string& result)
 {

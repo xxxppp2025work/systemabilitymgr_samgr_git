@@ -15,7 +15,6 @@
 
 #ifndef SERVICES_SAMGR_NATIVE_INCLUDE_SYSTEM_ABILITY_MANAGER_DUMPER_H
 #define SERVICES_SAMGR_NATIVE_INCLUDE_SYSTEM_ABILITY_MANAGER_DUMPER_H
-
 #include <string>
 #include <vector>
 
@@ -26,11 +25,13 @@ public:
 private:
     SystemAbilityManagerDumper() = default;
     ~SystemAbilityManagerDumper() = default;
-
     static bool CanDump();
     static bool DumpDefault(std::string& result);
-    // static void ShowAppRegisterInfo(std::string& result);
-    // static void ShowHelp(std::string& result);
+    static void ShowHelp(std::string& result);
+    static void ShowAllSystemAbilityInfo(std::string& result);
+    static void ShowSystemAbilityInfo(int32_t said, std::string& result);
+    static void ShowProcessInfo(std::string& processName, std::string& result);
+    static void ShowAllSystemAbilityInfoInState(std::string& state, std::string& result);
     static void IllegalInput(std::string& result);
 };
 } // namespace OHOS

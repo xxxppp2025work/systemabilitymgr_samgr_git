@@ -133,10 +133,8 @@ void SystemAbilityManager::WatchDogInit()
 
 int32_t SystemAbilityManager::Dump(int32_t fd, const std::vector<std::u16string>& args)
 {
-    HILOGI("Dump begin");
     std::vector<std::string> argsInStr8;
     for (const auto& arg : args) {
-        HILOGI("arg is %{public}s", Str16ToStr8(arg).c_str());
         argsInStr8.emplace_back(Str16ToStr8(arg));
     }
     std::string result;
@@ -145,8 +143,43 @@ int32_t SystemAbilityManager::Dump(int32_t fd, const std::vector<std::u16string>
         HILOGE("save to fd failed");
         return ERR_INVALID_VALUE;
     }
-    HILOGI("Dump end");
     return ERR_OK;
+}
+
+void SystemAbilityManager::DumpAllSystemAbilityInfo(std::string& result)
+{
+    if (abilityStateScheduler_ == nullptr) {
+        result.append("abilityStateScheduler is nullptr");
+        return;
+    }
+    abilityStateScheduler_->GetAllSystemAbilityInfo(result);
+}
+
+void SystemAbilityManager::DumpSystemAbilityInfo(int32_t said, std::string& result)
+{
+    if (abilityStateScheduler_ == nullptr) {
+        result.append("abilityStateScheduler is nullptr");
+        return;
+    }
+    abilityStateScheduler_->GetSystemAbilityInfo(said, result);
+}
+
+void SystemAbilityManager::DumpProcessInfo(std::string& processName, std::string& result)
+{
+    if (abilityStateScheduler_ == nullptr) {
+        result.append("abilityStateScheduler is nullptr");
+        return;
+    }
+    abilityStateScheduler_->GetProcessInfo(processName, result);
+}
+
+void SystemAbilityManager::DumpAllSystemAbilityInfoInState(std::string& state, std::string& result)
+{
+    if (abilityStateScheduler_ == nullptr) {
+        result.append("abilityStateScheduler is nullptr");
+        return;
+    }
+    abilityStateScheduler_->GetAllSystemAbilityInfoInState(state, result);
 }
 
 int32_t SystemAbilityManager::AddSamgrToAbilityMap()
