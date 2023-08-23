@@ -90,6 +90,12 @@ public:
     std::string GetLocalNodeId();
     void Init();
     void WatchDogInit();
+    int32_t Dump(int32_t fd, const std::vector<std::u16string>& args) override;
+    void DumpAllSystemAbilityInfo(std::string& result);
+    void DumpSystemAbilityInfo(int32_t said, std::string& result);
+    void DumpProcessInfo(std::string& processName, std::string& result);
+    void DumpAllSystemAbilityInfoInState(std::string& state, std::string& result);
+    int32_t AddSamgrToAbilityMap();
 
     int32_t AddSystemProcess(const std::u16string& procName, const sptr<IRemoteObject>& procObject) override;
     int32_t RemoveSystemProcess(const sptr<IRemoteObject>& procObject);
