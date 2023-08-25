@@ -34,6 +34,12 @@
 namespace OHOS {
 namespace {
 constexpr int32_t SECOND = 1000;
+
+enum {
+    BOOT_START = 1,
+    CORE_START = 2,
+    OTHER_START = 3,
+};
 }
 void DeviceStatusCollectManager::Init(const std::list<SaProfile>& saProfiles)
 {
@@ -87,7 +93,7 @@ void DeviceStatusCollectManager::GetSaControlListByEvent(const OnDemandEvent& ev
             iterStart != profile.startOnDemand.onDemandEvents.end(); iterStart++) {
             if (IsSameEvent(event, *iterStart) && CheckConditions(*iterStart)) {
                 // maybe the process is being killed, let samgr make decisions.
-                SaControlInfo control = { START_ON_DEMAND, profile.saId, iterStart->enableOnce };
+                SaControlInfo control = { START_ON_DEMAND, profile.saId, iterStart->enableOnce, profile.bootPhase };
                 saControlList.emplace_back(control);
                 break;
             }
@@ -97,13 +103,30 @@ void DeviceStatusCollectManager::GetSaControlListByEvent(const OnDemandEvent& ev
             iterStop != profile.stopOnDemand.onDemandEvents.end(); iterStop++) {
             if (IsSameEvent(event, *iterStop) && CheckConditions(*iterStop)) {
                 // maybe the process is starting, let samgr make decisions.
-                SaControlInfo control = { STOP_ON_DEMAND, profile.saId, iterStop->enableOnce };
+                SaControlInfo control = { STOP_ON_DEMAND, profile.saId, iterStop->enableOnce, profile.bootPhase };
                 saControlList.emplace_back(control);
                 break;
             }
         }
     }
     HILOGD("DeviceStatusCollectManager saControlList size %{public}zu", saControlList.size());
+}
+
+void DeviceStatusCollectManager::SortSaControlListByBootPhase(std::list<SaControlInfo>& saControlList)
+{
+    std::list<SaControlInfo> saControlListBeforeSort;
+    for (auto control : saControlList) {
+        saControlListBeforeSort.emplace_back(control);
+    }
+
+    saControlList.clear();
+    for (uint32_t bootPhase = BOOT_START; bootPhase <= OTHER_START; ++bootPhase) {
+        for (auto control : saControlListBeforeSort) {
+            if (control.bootPhase == bootPhase) {
+                saControlList.emplace_back(control);
+            }
+        }
+    }
 }
 
 bool DeviceStatusCollectManager::IsSameEvent(const OnDemandEvent& ev1, const OnDemandEvent& ev2)
@@ -170,6 +193,7 @@ void DeviceStatusCollectManager::ReportEvent(const OnDemandEvent& event)
     }
     std::list<SaControlInfo> saControlList;
     GetSaControlListByEvent(event, saControlList);
+    SortSaControlListByBootPhase(saControlList);
     if (saControlList.empty()) {
         HILOGW("DeviceStatusCollectManager no matched event");
         return;
