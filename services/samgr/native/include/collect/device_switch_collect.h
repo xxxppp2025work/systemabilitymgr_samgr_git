@@ -33,6 +33,7 @@ public:
     int32_t OnStop() override;
     void Init(const std::list<SaProfile>& saProfiles) override;
     int32_t AddCollectEvent(const OnDemandEvent& event) override;
+    int32_t RemoveEventMap(const OnDemandEvent& event) override;
     void SetSwitchEvent(const OnDemandEvent& onDemandEvent);
     bool isContainSwitch(const std::string& swithes);
 private:

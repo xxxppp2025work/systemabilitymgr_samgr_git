@@ -69,15 +69,12 @@ int32_t DeviceSwitchCollect::OnStart()
 {
     HILOGI("DeviceSwitchCollect OnStart called");
     sptr<SwitchStateListener> listener = new SwitchStateListener(this);
-    std::lock_guard<std::mutex> autoLock(switchEventLock_);
-    for (auto switchItem : switches_) {
-        if (switchItem == WIFI_NAME) {
-            SystemAbilityManager::GetInstance()->SubscribeSystemAbility(COMMON_EVENT_SERVICE_ID, listener);
-        } else if (switchItem == BLUETOOTH_NAME) {
-            SystemAbilityManager::GetInstance()->SubscribeSystemAbility(COMMON_EVENT_SERVICE_ID, listener);
-        } else {
-            HILOGI("invalid item!");
-        }
+    if (isContainSwitch(WIFI_NAME)) {
+        SystemAbilityManager::GetInstance()->SubscribeSystemAbility(COMMON_EVENT_SERVICE_ID, listener);
+    } else if (isContainSwitch(BLUETOOTH_NAME)) {
+        SystemAbilityManager::GetInstance()->SubscribeSystemAbility(COMMON_EVENT_SERVICE_ID, listener);
+    } else {
+        HILOGI("invalid item!");
     }
     return ERR_OK;
 }
@@ -90,9 +87,7 @@ int32_t DeviceSwitchCollect::OnStop()
 
 int32_t DeviceSwitchCollect::AddCollectEvent(const OnDemandEvent& event)
 {
-    std::lock_guard<std::mutex> autoLock(switchEventLock_);
-    auto iter = switches_.find(event.name);
-    if (iter != switches_.end()) {
+    if (isContainSwitch(event.name)) {
         return ERR_OK;
     }
     HILOGI("DeviceSwitchCollect add collect events: %{public}s", event.name.c_str());
@@ -109,7 +104,19 @@ int32_t DeviceSwitchCollect::AddCollectEvent(const OnDemandEvent& event)
     if (result != ERR_OK) {
         return result;
     }
+    std::lock_guard<std::mutex> autoLock(switchEventLock_);
     switches_.insert(event.name);
+    return ERR_OK;
+}
+
+int32_t DeviceSwitchCollect::RemoveEventMap(const OnDemandEvent& event)
+{
+    std::lock_guard<std::mutex> autoLock(switchEventLock_);
+    auto iter = switches_.find(event.name);
+    if (iter != switches_.end()) {
+        HILOGI("DeviceSwitchCollect remove event name: %{public}s", event.name.c_str());
+        switches_.erase(iter);
+    }
     return ERR_OK;
 }
 

@@ -106,6 +106,17 @@ int32_t DeviceParamCollect::AddCollectEvent(const OnDemandEvent& event)
     return ERR_OK;
 }
 
+int32_t DeviceParamCollect::RemoveEventMap(const OnDemandEvent& event)
+{
+    std::lock_guard<std::mutex> autoLock(paramLock_);
+    auto iter = params_.find(event.name);
+    if (iter != params_.end()) {
+        HILOGI("DeviceParamCollect remove event name: %{public}s", event.name.c_str());
+        params_.erase(iter);
+    }
+    return ERR_OK;
+}
+
 void SystemAbilityStatusChange::OnAddSystemAbility(int32_t systemAbilityId, const std::string& deviceId)
 {
     HILOGI("OnAddSystemAbility systemAbilityId:%{public}d", systemAbilityId);
