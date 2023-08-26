@@ -147,6 +147,38 @@ HWTEST_F(DeviceStatusCollectManagerTest, GetSaControlListByEvent001, TestSize.Le
 }
 
 /**
+ * @tc.name: SortSaControlListByBootPhase001
+ * @tc.desc: test SortSaControlListByBootPhase with saprofiles that have different boot phases
+ * @tc.type: FUNC
+ */
+HWTEST_F(DeviceStatusCollectManagerTest, SortSaControlListByBootPhase001, TestSize.Level3)
+{
+    DTEST_LOG << " SaControlListByEvent001 BEGIN" << std::endl;
+    sptr<DeviceStatusCollectManager> collect = new DeviceStatusCollectManager();
+    std::list<SaControlInfo> saControlList;
+    OnDemandEvent event = { DEVICE_ONLINE, SA_TAG_DEVICE_ON_LINE, "on" };
+
+    SaProfile saProfile1;
+    saProfile1.startOnDemand.onDemandEvents.emplace_back(event);
+    saProfile1.bootPhase = 2;
+    collect->onDemandSaProfiles_.emplace_back(saProfile1);
+
+    SaProfile saProfile2;
+    saProfile2.startOnDemand.onDemandEvents.emplace_back(event);
+    saProfile2.bootPhase = 1;
+    collect->onDemandSaProfiles_.emplace_back(saProfile2);
+
+    
+    collect->GetSaControlListByEvent(event, saControlList);
+    EXPECT_EQ(2, saControlList.front().bootPhase);
+    EXPECT_EQ(1, saControlList.back().bootPhase);
+
+    collect->SortSaControlListByBootPhase(saControlList);
+    EXPECT_EQ(1, saControlList.front().bootPhase);
+    EXPECT_EQ(2, saControlList.back().bootPhase);
+}
+
+/**
  * @tc.name: UnInit001
  * @tc.desc: test UnInit
  * @tc.type: FUNC
