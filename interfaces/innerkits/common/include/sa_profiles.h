@@ -66,6 +66,8 @@ struct SaControlInfo {
     int32_t ondemandId;
     int32_t saId;
     bool enableOnce = false;
+    // default OTHER_START
+    uint32_t bootPhase = 3;
 };
 
 struct StartOnDemand {
