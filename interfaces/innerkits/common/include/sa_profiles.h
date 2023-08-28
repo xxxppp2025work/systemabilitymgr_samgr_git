@@ -18,6 +18,7 @@
 
 #include <string>
 #include <vector>
+#include <map>
 
 namespace OHOS {
 using DlHandle = void*;
@@ -55,6 +56,7 @@ struct OnDemandEvent {
     int64_t extraDataId = -1;
     std::vector<OnDemandCondition> conditions;
     bool enableOnce = false;
+    std::map<std::string, std::string> extraMessages;
 
     bool operator==(const OnDemandEvent& event) const
     {

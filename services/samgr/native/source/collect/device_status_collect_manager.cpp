@@ -86,6 +86,9 @@ void DeviceStatusCollectManager::GetSaControlListByEvent(const OnDemandEvent& ev
         for (auto iterStart = profile.startOnDemand.onDemandEvents.begin();
             iterStart != profile.startOnDemand.onDemandEvents.end(); iterStart++) {
             if (IsSameEvent(event, *iterStart) && CheckConditions(*iterStart)) {
+                if (!CheckExtraMessages(event, *iterStart)) {
+                    HILOGI("CheckExtraMessage-false");
+                }
                 // maybe the process is being killed, let samgr make decisions.
                 SaControlInfo control = { START_ON_DEMAND, profile.saId, iterStart->enableOnce };
                 saControlList.emplace_back(control);
@@ -96,6 +99,9 @@ void DeviceStatusCollectManager::GetSaControlListByEvent(const OnDemandEvent& ev
         for (auto iterStop = profile.stopOnDemand.onDemandEvents.begin();
             iterStop != profile.stopOnDemand.onDemandEvents.end(); iterStop++) {
             if (IsSameEvent(event, *iterStop) && CheckConditions(*iterStop)) {
+                if (!CheckExtraMessages(event, *iterStop)) {
+                    HILOGI("CheckExtraMessage-false");
+                }
                 // maybe the process is starting, let samgr make decisions.
                 SaControlInfo control = { STOP_ON_DEMAND, profile.saId, iterStop->enableOnce };
                 saControlList.emplace_back(control);
@@ -108,11 +114,13 @@ void DeviceStatusCollectManager::GetSaControlListByEvent(const OnDemandEvent& ev
 
 bool DeviceStatusCollectManager::IsSameEvent(const OnDemandEvent& ev1, const OnDemandEvent& ev2)
 {
+    HILOGI("CheckSameEvent");
     return (ev1.eventId == ev2.eventId && ev1.name == ev2.name && (ev1.value == ev2.value || "" == ev2.value));
 }
 
 bool DeviceStatusCollectManager::CheckConditions(const OnDemandEvent& onDemandEvent)
 {
+    HILOGI("CheckConditions");
     if (onDemandEvent.conditions.empty()) {
         return true;
     }
@@ -131,6 +139,32 @@ bool DeviceStatusCollectManager::CheckConditions(const OnDemandEvent& onDemandEv
         if (!ret) {
             return false;
         }
+    }
+    return true;
+}
+
+bool DeviceStatusCollectManager::CheckExtraMessages(const OnDemandEvent& ev1, const OnDemandEvent& ev2)
+{
+    HILOGI("CheckExtraMessages");
+    OnDemandReasonExtraData extraData;
+    if (GetOnDemandReasonExtraData(ev1.extraDataId,extraData) != ERR_OK) {
+        HILOGI("ev1 No ExtraData");
+        if (ev2.extraMessages.empty()) return true;
+        for (auto Message2 : ev2.extraMessages)
+        {
+            HILOGI("message: %{public}s - %{public}s",Message2.first.c_str(),Message2.second.c_str());
+        }
+        return false;
+    } 
+    std::map<std::string,std::string> Message1 = extraData.GetWant();
+    for (auto pair : Message1)
+    {
+        HILOGI("want: %{public}s - %{public}s", pair.first.c_str(), pair.second.c_str());
+    }
+    for (auto Message2 : ev2.extraMessages) {
+        HILOGI("Check key- %{public}s || eventvalue- %{public}s || Saprofile- %{public}s",Message2.first.c_str(),Message1[Message2.first].c_str(),Message2.second.c_str());
+        if (Message1.count(Message2.first) == 0) return false;
+        if (Message1[Message2.first] != Message2.second && Message2.second != "") return false;
     }
     return true;
 }

@@ -90,12 +90,16 @@ void CommonEventCollect::Init(const std::list<SaProfile>& onDemandSaProfiles)
             iterStart != profile.startOnDemand.onDemandEvents.end(); iterStart++) {
             if (iterStart->eventId == COMMON_EVENT) {
                 commonEventNames_.insert(iterStart->name);
+                for (auto extraMessage : iterStart ->extraMessages)
+                    extraMessageKey.insert(extraMessage.first);
             }
         }
         for (auto iterStop = profile.stopOnDemand.onDemandEvents.begin();
             iterStop != profile.stopOnDemand.onDemandEvents.end(); iterStop++) {
             if (iterStop->eventId == COMMON_EVENT) {
                 commonEventNames_.insert(iterStop->name);
+                for (auto extraMessage : iterStop ->extraMessages)
+                    extraMessageKey.insert(extraMessage.first);
             }
         }
     }
@@ -181,8 +185,19 @@ int64_t CommonEventCollect::GenerateExtraDataIdLocked()
     return extraDataId_;
 }
 
-int64_t CommonEventCollect::SaveOnDemandReasonExtraData(const EventFwk::CommonEventData& data)
+int64_t CommonEventCollect::SaveOnDemandReasonExtraData(const EventFwk::CommonEventData& data2)
 {
+    const std::string l1 = "123";
+    const std::string l2 = "abc";
+    const std::string l3 = "xxx";
+    const std::string l4 = "yyy";
+    auto x = data2.GetWant();
+    x.SetParam(l1,l1);
+    x.SetParam(l2,l2);
+    x.SetParam(l3,l4);
+    EventFwk::CommonEventData data = data2;
+    data.SetWant(x);
+
     std::lock_guard<std::mutex> autoLock(extraDataLock_);
     HILOGD("CommonEventCollect extraData code: %{public}d, data: %{public}s", data.GetCode(),
         data.GetData().c_str());
@@ -191,7 +206,25 @@ int64_t CommonEventCollect::SaveOnDemandReasonExtraData(const EventFwk::CommonEv
     std::map<std::string, std::string> want;
     want[UID] = std::to_string(uid);
     want[NET_TYPE] = std::to_string(netType);
+
+    for (auto key : extraMessageKey) {
+        int32_t valueInt = data.GetWant().GetIntParam(key, -1);
+        std::string valueString;
+        if (valueInt != -1) {
+            valueString = std::to_string(valueInt);
+        } else {
+            valueString = data.GetWant().GetStringParam(key);
+        }
+        if (valueString != "") {
+            want[key] = valueString; 
+            HILOGI("extra-want: key- %{public}s || value- %{public}s", key.c_str(), want[key].c_str());
+        }
+    }
+
     OnDemandReasonExtraData extraData(data.GetCode(), data.GetData(), want);
+    for (auto pair : want){
+        HILOGI("want: %{public}s - %{public}s", pair.first.c_str(), pair.second.c_str());
+    }
     int64_t extraDataId = GenerateExtraDataIdLocked();
     extraDatas_[extraDataId] = extraData;
     HILOGD("CommonEventCollect save extraData %{public}d", static_cast<int32_t>(extraDataId));
@@ -280,6 +313,8 @@ void CommonEventSubscriber::OnReceiveEvent(const EventFwk::CommonEventData& data
     collect->SaveAction(action);
     int64_t extraDataId = collect->SaveOnDemandReasonExtraData(data);
     OnDemandEvent event = {COMMON_EVENT, action, std::to_string(code), extraDataId};
+    HILOGI("somethingelse for check - 1");
+    HILOGI("event.name - %{public}s",action.c_str());
     collect->ReportEvent(event);
 }
 

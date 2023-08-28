@@ -53,6 +53,7 @@ private:
     std::mutex extraDataLock_;
     int64_t extraDataId_ = 0;
     std::map<int64_t, OnDemandReasonExtraData> extraDatas_;
+    std::set<std::string> extraMessageKey;
 };
 
 class CommonHandler : public AppExecFwk::EventHandler {
