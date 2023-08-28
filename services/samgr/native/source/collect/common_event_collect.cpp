@@ -185,8 +185,9 @@ int64_t CommonEventCollect::GenerateExtraDataIdLocked()
     return extraDataId_;
 }
 
-int64_t CommonEventCollect::SaveOnDemandReasonExtraData(const EventFwk::CommonEventData& data2)
+int64_t CommonEventCollect::SaveOnDemandReasonExtraData(const EventFwk::CommonEventData& data)
 {
+    /*
     const std::string l1 = "123";
     const std::string l2 = "abc";
     const std::string l3 = "xxx";
@@ -197,6 +198,7 @@ int64_t CommonEventCollect::SaveOnDemandReasonExtraData(const EventFwk::CommonEv
     x.SetParam(l3,l4);
     EventFwk::CommonEventData data = data2;
     data.SetWant(x);
+    */
 
     std::lock_guard<std::mutex> autoLock(extraDataLock_);
     HILOGD("CommonEventCollect extraData code: %{public}d, data: %{public}s", data.GetCode(),
