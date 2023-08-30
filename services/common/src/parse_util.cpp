@@ -465,12 +465,28 @@ void ParseUtil::GetOnDemandArrayFromJson(int32_t eventId, const nlohmann::json& 
             HILOGD("conditions size: %{public}zu", conditions.size());
             bool enableOnce = false;
             GetBoolFromJson(item, "enable-once", enableOnce);
+            std::map<std::string, std::string> extraMessages;
+            GetOnDemandExtraMessagesFromJson(item, "extraMessages", extraMessages);
+            HILOGI("extraMessages size: %{public}zu", extraMessages.size());
             if (!name.empty() && name.length() <= MAX_JSON_STRING_LENGTH &&
                 value.length() <= MAX_JSON_STRING_LENGTH) {
-                OnDemandEvent event = {eventId, name, value, -1, conditions, enableOnce};
+                OnDemandEvent event = {eventId, name, value, -1, conditions, enableOnce, extraMessages};
                 out.emplace_back(event);
             }
         }
+    }
+}
+
+void ParseUtil::GetOnDemandExtraMessagesFromJson(const nlohmann::json& obj,
+    const std::string& key, std::map<std::string, std::string>& out)
+{
+    if (obj.find(key.c_str()) == obj.end() || !obj[key.c_str()].is_object()){
+        return;
+    }
+    for (auto &it: obj[key.c_str()].items()) {
+        if (it.value().is_string()) out[it.key()] = it.value();
+         else out[it.key()] = std::to_string((int)it.value());
+        HILOGI("extra-message: key- %{public}s  || value- %{public}s", (it.key()).c_str(),out[it.key()].c_str());
     }
 }
 

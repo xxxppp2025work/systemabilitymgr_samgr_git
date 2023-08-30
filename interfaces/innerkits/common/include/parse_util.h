@@ -62,6 +62,8 @@ private:
         const std::string& key, std::vector<OnDemandEvent>& out);
     void GetOnDemandConditionsFromJson(const nlohmann::json& obj,
         const std::string& key, std::vector<OnDemandCondition>& out);
+    void GetOnDemandExtraMessagesFromJson(const nlohmann::json& obj,
+        const std::string& key, std::map<std::string, std::string>& out);
 
     static inline void GetBoolFromJson(const nlohmann::json& obj, const std::string& key, bool& out)
     {
