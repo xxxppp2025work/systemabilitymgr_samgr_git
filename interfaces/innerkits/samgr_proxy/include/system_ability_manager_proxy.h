@@ -13,203 +13,250 @@
  * limitations under the License.
  */
 
+#ifndef SERVICES_SAMGR_NATIVE_INCLUDE_SYSTEM_ABILITY_MANAGER_H
+#define SERVICES_SAMGR_NATIVE_INCLUDE_SYSTEM_ABILITY_MANAGER_H
 
-#ifndef INTERFACES_INNERKITS_SAMGR_INCLUDE_SYSTEM_ABILITY_MANAGER_PROXY_H
-#define INTERFACES_INNERKITS_SAMGR_INCLUDE_SYSTEM_ABILITY_MANAGER_PROXY_H
-
+#include <map>
+#include <mutex>
+#include <set>
+#include <shared_mutex>
 #include <string>
-#include "if_system_ability_manager.h"
-#include "system_ability_on_demand_event.h"
+#include <utility>
+
+#include "event_handler.h"
+#include "dbinder_service.h"
+#include "dbinder_service_stub.h"
+#include "device_status_collect_manager.h"
+#include "rpc_callback_imp.h"
+#include "thread_pool.h"
+#include "timer.h"
+#include "sa_profiles.h"
+#include "system_ability_manager_stub.h"
+#include "schedule/system_ability_state_scheduler.h"
 
 namespace OHOS {
-class SystemAbilityManagerProxy : public IRemoteProxy<ISystemAbilityManager> {
-public:
-    explicit SystemAbilityManagerProxy(const sptr<IRemoteObject>& impl)
-        : IRemoteProxy<ISystemAbilityManager>(impl) {}
-    ~SystemAbilityManagerProxy() = default;
-    /**
-     * ListSystemAbilities, Return list of all existing abilities.
-     *
-     * @param dumpFlags, dump all
-     * @return Returns the sa where the current samgr exists.
-     */
-    std::vector<std::u16string> ListSystemAbilities(unsigned int dumpFlags) override;
+struct SAInfo {
+    sptr<IRemoteObject> remoteObj;
+    bool isDistributed = false;
+    std::u16string capability;
+    std::string permission;
+};
 
-    /**
-     * GetSystemAbility, Retrieve an existing ability, retrying and blocking for a few seconds if it doesn't exist.
-     *
-     * @param systemAbilityId, Need to obtain the said of sa.
-     * @return nullptr indicates acquisition failure.
-     */
+enum {
+    UUID = 0,
+    NODE_ID,
+    UNKNOWN,
+};
+
+class SystemAbilityManager : public SystemAbilityManagerStub {
+public:
+    virtual ~SystemAbilityManager();
+    static sptr<SystemAbilityManager> GetInstance();
+
+    int32_t RemoveSystemAbility(const sptr<IRemoteObject>& ability);
+    std::vector<std::u16string> ListSystemAbilities(uint32_t dumpFlags) override;
+
+    void SetDeviceName(const std::u16string &name);
+
+    const std::u16string& GetDeviceName() const;
+
+    const sptr<DBinderService> GetDBinder() const;
+
     sptr<IRemoteObject> GetSystemAbility(int32_t systemAbilityId) override;
 
-    /**
-     * CheckSystemAbility, Retrieve an existing ability, no-blocking.
-     *
-     * @param systemAbilityId, Need to obtain the said of sa.
-     * @return nullptr indicates acquisition failure.
-     */
     sptr<IRemoteObject> CheckSystemAbility(int32_t systemAbilityId) override;
 
-    /**
-     * RemoveSystemAbility, Remove an ability.
-     *
-     * @param systemAbilityId, Need to remove the said of sa.
-     * @return ERR_OK indicates remove success.
-     */
     int32_t RemoveSystemAbility(int32_t systemAbilityId) override;
 
-    /**
-     * SubscribeSystemAbility, Subscribe a system ability status, and inherit from ISystemAbilityStatusChange class.
-     *
-     * @param systemAbilityId, Need to subscribe the said of sa.
-     * @param listener, Need to implement OnAddSystemAbility, OnRemoveSystemAbility.
-     * @return ERR_OK indicates SubscribeSystemAbility success.
-     */
     int32_t SubscribeSystemAbility(int32_t systemAbilityId, const sptr<ISystemAbilityStatusChange>& listener) override;
-    
-    /**
-     * UnSubscribeSystemAbility, UnSubscribe a system ability status, and inherit from ISystemAbilityStatusChange class.
-     *
-     * @param systemAbilityId, Need to UnSubscribe the said of sa.
-     * @param listener, Need to implement OnAddSystemAbility, OnRemoveSystemAbility.
-     * @return ERR_OK indicates SubscribeSystemAbility success.
-     */
     int32_t UnSubscribeSystemAbility(int32_t systemAbilityId,
-        const sptr<ISystemAbilityStatusChange> &listener) override;
+        const sptr<ISystemAbilityStatusChange>& listener) override;
+    void UnSubscribeSystemAbility(const sptr<IRemoteObject>& remoteObject);
 
-    /**
-     * GetSystemAbility, Retrieve an existing ability, blocking for a few seconds if it doesn't exist.
-     *
-     * @param systemAbilityId, Need to get the said of sa.
-     * @param deviceId, If the device id is empty, it indicates that it is a local get.
-     * @return nullptr indicates acquisition failure.
-     */
     sptr<IRemoteObject> GetSystemAbility(int32_t systemAbilityId, const std::string& deviceId) override;
-    
-    /**
-     * CheckSystemAbility, Retrieve an existing ability, no-blocking.
-     *
-     * @param systemAbilityId, Need to get the said of sa.
-     * @param deviceId, If the device id is empty, it indicates that it is a local get.
-     * @return nullptr indicates acquisition failure.
-     */
+
     sptr<IRemoteObject> CheckSystemAbility(int32_t systemAbilityId, const std::string& deviceId) override;
-    
-    /**
-     * AddOnDemandSystemAbilityInfo, Add ondemand ability info.
-     *
-     * @param systemAbilityId, Need to add info the said of sa.
-     * @param localAbilityManagerName, Process Name.
-     * @return ERR_OK indicates AddOnDemandSystemAbilityInfo success.
-     */
-    int32_t AddOnDemandSystemAbilityInfo(int32_t systemAbilityId,
-        const std::u16string& localAbilityManagerName) override;
-    
-    /**
-     * CheckSystemAbility, Retrieve an ability, no-blocking.
-     *
-     * @param systemAbilityId, Need to check the said of sa.
-     * @param isExist, Issue parameters, and a result of true indicates success.
-     * @return nullptr indicates acquisition failure.
-     */
+
+    int32_t AddOnDemandSystemAbilityInfo(int32_t systemAbilityId, const std::u16string& procName) override;
+
     sptr<IRemoteObject> CheckSystemAbility(int32_t systemAbilityId, bool& isExist) override;
-    
-    /**
-     * AddSystemAbility, add an ability to samgr
-     *
-     * @param systemAbilityId, Need to add the said of sa.
-     * @param ability, SA to be added.
-     * @param extraProp, Additional parameters for sa, such as whether it is distributed.
-     * @return ERR_OK indicates successful add.
-     */
+    bool DoLoadOnDemandAbility(int32_t systemAbilityId, bool& isExist);
+
+    void NotifyRemoteSaDied(const std::u16string& name);
+    void NotifyRemoteDeviceOffline(const std::string& deviceId);
     int32_t AddSystemAbility(int32_t systemAbilityId, const sptr<IRemoteObject>& ability,
         const SAExtraProp& extraProp) override;
+    std::string TransformDeviceId(const std::string& deviceId, int32_t type, bool isPrivate);
+    std::string GetLocalNodeId();
+    void Init();
+    void WatchDogInit();
 
-    /**
-     * AddSystemProcess, add an process.
-     *
-     * @param procName, Need to add the procName of process.
-     * @param procObject, Remoteobject of procName.
-     * @return ERR_OK indicates successful add.
-     */
     int32_t AddSystemProcess(const std::u16string& procName, const sptr<IRemoteObject>& procObject) override;
-    
-    /**
-     * LoadSystemAbility, Load sa.
-     *
-     * @param systemAbilityId, Need to load the said of sa.
-     * @param callback, OnLoadSystemAbilityFail and OnLoadSystemAbilitySuccess need be rewritten.
-     * @return ERR_OK It does not mean that the load was successful, but a callback function is.
-     required to confirm whether it was successful.
-     */
-    int32_t LoadSystemAbility(int32_t systemAbilityId, const sptr<ISystemAbilityLoadCallback>& callback) override;
-    
-    /**
-     * LoadSystemAbility, Load sa.
-     *
-     * @param systemAbilityId, Need to load the said of sa.
-     * @param deviceId, if deviceId is empty, it indicates local load.
-     * @param callback, OnLoadSystemAbilityFail and OnLoadSystemAbilitySuccess need be rewritten.
-     * @return ERR_OK It does not mean that the load was successful
-     */
-    int32_t LoadSystemAbility(int32_t systemAbilityId, const std::string& deviceId,
-        const sptr<ISystemAbilityLoadCallback>& callback) override;
-    
-    /**
-     * UnloadSystemAbility, UnLoad sa.
-     *
-     * @param systemAbilityId, Need to UnLoad the said of sa.
-     * @return ERR_OK It does not mean that the unload was successful.
-     */
-    int32_t UnloadSystemAbility(int32_t systemAbilityId) override;
-    
-    /**
-     * CancelUnloadSystemAbility, CancelUnload sa.
-     *
-     * @param systemAbilityId, Need to CancelUnload the said of sa.
-     * @return ERR_OK indicates that the uninstall was canceled successfully.
-     */
-    int32_t CancelUnloadSystemAbility(int32_t systemAbilityId) override;
-    
-    /**
-     * GetRunningSystemProcess, Get all processes currently running.
-     *
-     * @param systemProcessInfos, Issue a parameter and return it as a result.
-     * @return ERR_OK indicates that the get successfully.
-     */
+    int32_t RemoveSystemProcess(const sptr<IRemoteObject>& procObject);
     int32_t GetRunningSystemProcess(std::list<SystemProcessInfo>& systemProcessInfos) override;
-    
-    /**
-     * SubscribeSystemProcess, Subscribe the status of process.
-     *
-     * @param listener, callback.
-     * @return ERR_OK indicates that the Subscribe successfully.
-     */
     int32_t SubscribeSystemProcess(const sptr<ISystemProcessStatusChange>& listener) override;
-    
-    /**
-     * UnSubscribeSystemProcess, UnSubscribe the status of process.
-     *
-     * @param listener, callback.
-     * @return ERR_OK indicates that the UnSubscribe successfully.
-     */
     int32_t UnSubscribeSystemProcess(const sptr<ISystemProcessStatusChange>& listener) override;
     int32_t GetOnDemandReasonExtraData(int64_t extraDataId, MessageParcel& extraDataParcel) override;
+    sptr<IRemoteObject> LoadSystemAbility(int32_t systemAbilityId, int32_t timeout) override { return nullptr; };
+    int32_t LoadSystemAbility(int32_t systemAbilityId, const sptr<ISystemAbilityLoadCallback>& callback) override;
+    int32_t DoLoadSystemAbility(int32_t systemAbilityId, const std::u16string& procName,
+        const sptr<ISystemAbilityLoadCallback>& callback, int32_t callingPid, const OnDemandEvent& event);
+    int32_t LoadSystemAbility(int32_t systemAbilityId, const std::string& deviceId,
+        const sptr<ISystemAbilityLoadCallback>& callback) override;
+    int32_t UnloadSystemAbility(int32_t systemAbilityId) override;
+    int32_t DoUnloadSystemAbility(int32_t systemAbilityId, const std::u16string& procName, const OnDemandEvent& event);
+    int32_t CancelUnloadSystemAbility(int32_t systemAbilityId) override;
+    int32_t DoUnloadSystemAbility(int32_t systemAbilityId, const std::u16string& procName);
+    bool IdleSystemAbility(int32_t systemAbilityId, const std::u16string& procName,
+        const nlohmann::json& idleReason, int32_t& delayTime);
+    bool ActiveSystemAbility(int32_t systemAbilityId, const std::u16string& procName,
+        const nlohmann::json& activeReason);
+    void OnAbilityCallbackDied(const sptr<IRemoteObject>& remoteObject);
+    void OnRemoteCallbackDied(const sptr<IRemoteObject>& remoteObject);
+    sptr<IRemoteObject> GetSystemAbilityFromRemote(int32_t systemAbilityId);
+    bool LoadSystemAbilityFromRpc(const std::string& srcDeviceId, int32_t systemAbilityId,
+        const sptr<ISystemAbilityLoadCallback>& callback);
+    int32_t DoLoadSystemAbilityFromRpc(const std::string& srcDeviceId, int32_t systemAbilityId,
+        const std::u16string& procName, const sptr<ISystemAbilityLoadCallback>& callback, const OnDemandEvent& event);
+    void NotifyRpcLoadCompleted(const std::string& srcDeviceId, int32_t systemAbilityId,
+        const sptr<IRemoteObject>& remoteObject);
+    void StartDfxTimer();
+    void DoLoadForPerf();
+    void ProcessOnDemandEvent(const OnDemandEvent& event, const std::list<SaControlInfo>& saControlList);
     int32_t GetOnDemandPolicy(int32_t systemAbilityId, OnDemandPolicyType type,
         std::vector<SystemAbilityOnDemandEvent>& abilityOnDemandEvents) override;
     int32_t UpdateOnDemandPolicy(int32_t systemAbilityId, OnDemandPolicyType type,
-        const std::vector<SystemAbilityOnDemandEvent>& sabilityOnDemandEvents) override;
+        const std::vector<SystemAbilityOnDemandEvent>& abilityOnDemandEvents) override;
 private:
-    sptr<IRemoteObject> GetSystemAbilityWrapper(int32_t systemAbilityId, const std::string& deviceId = "");
-    sptr<IRemoteObject> CheckSystemAbilityWrapper(int32_t code, MessageParcel& data);
-    int32_t MarshalSAExtraProp(const SAExtraProp& extraProp, MessageParcel& data) const;
-    int32_t AddSystemAbilityWrapper(int32_t code, MessageParcel& data);
-    int32_t RemoveSystemAbilityWrapper(int32_t code, MessageParcel& data);
-    int32_t ReadSystemProcessFromParcel(std::list<SystemProcessInfo>& systemProcessInfos, MessageParcel& reply);
-private:
-    static inline BrokerDelegator<SystemAbilityManagerProxy> delegator_;
+    enum class AbilityState {
+        INIT,
+        STARTING,
+        STARTED,
+    };
+
+    using CallbackList = std::list<std::pair<sptr<ISystemAbilityLoadCallback>, int32_t>>;
+
+    struct AbilityItem {
+        AbilityState state = AbilityState::INIT;
+        std::map<std::string, CallbackList> callbackMap; // key : networkid
+        OnDemandEvent event;
+    };
+
+    SystemAbilityManager();
+    std::string EventToJson(const OnDemandEvent& event);
+    void DoInsertSaData(const std::u16string& name, const sptr<IRemoteObject>& ability, const SAExtraProp& extraProp);
+    bool IsNameInValid(const std::u16string& name);
+    int32_t StartOnDemandAbility(int32_t systemAbilityId, bool& isExist);
+    void ParseRemoteSaName(const std::u16string& name, std::string& deviceId, std::u16string& saName);
+    bool IsLocalDeviceId(const std::string& deviceId);
+    bool CheckDistributedPermission();
+    int32_t AddSystemAbility(const std::u16string& name, const sptr<IRemoteObject>& ability,
+        const SAExtraProp& extraProp);
+    int32_t FindSystemAbilityNotify(int32_t systemAbilityId, int32_t code);
+    int32_t FindSystemAbilityNotify(int32_t systemAbilityId, const std::string& deviceId, int32_t code);
+
+    sptr<IRemoteObject> GetSystemProcess(const std::u16string& procName);
+
+    void InitSaProfile();
+    bool GetSaProfile(int32_t saId, SaProfile& saProfile);
+    void NotifySystemAbilityChanged(int32_t systemAbilityId, const std::string& deviceId, int32_t code,
+        const sptr<ISystemAbilityStatusChange>& listener);
+    void UnSubscribeSystemAbilityLocked(std::list<std::pair<sptr<ISystemAbilityStatusChange>, int32_t>>& listenerList,
+        const sptr<IRemoteObject>& listener);
+
+    void SendSystemAbilityAddedMsg(int32_t systemAbilityId, const sptr<IRemoteObject>& remoteObject);
+    void SendSystemAbilityRemovedMsg(int32_t systemAbilityId);
+
+    void NotifySystemAbilityLoaded(int32_t systemAbilityId, const sptr<IRemoteObject>& remoteObject);
+    void NotifySystemAbilityLoaded(int32_t systemAbilityId, const sptr<IRemoteObject>& remoteObject,
+        const sptr<ISystemAbilityLoadCallback>& callback);
+    void NotifySystemAbilityLoadFail(int32_t systemAbilityId, const sptr<ISystemAbilityLoadCallback>& callback);
+    int32_t StartingSystemProcess(const std::u16string& name, int32_t systemAbilityId, const OnDemandEvent& event);
+    void StartOnDemandAbility(const std::u16string& name, int32_t systemAbilityId);
+    int32_t StartOnDemandAbilityInner(const std::u16string& name, int32_t systemAbilityId, AbilityItem& abilityItem);
+    int32_t StartDynamicSystemProcess(const std::u16string& name, int32_t systemAbilityId, const OnDemandEvent& event);
+    bool StopOnDemandAbility(const std::u16string& name, int32_t systemAbilityId, const OnDemandEvent& event);
+    bool StopOnDemandAbilityInner(const std::u16string& name, int32_t systemAbilityId, const OnDemandEvent& event);
+    void RemoveStartingAbilityCallback(CallbackList& callbackList, const sptr<IRemoteObject>& remoteObject);
+    void RemoveStartingAbilityCallbackForDevice(AbilityItem& abilityItem, const sptr<IRemoteObject>& remoteObject);
+    void RemoveStartingAbilityCallbackLocked(std::pair<sptr<ISystemAbilityLoadCallback>, int32_t>& itemPair);
+    void SendCheckLoadedMsg(int32_t systemAbilityId, const std::u16string& name, const std::string& srcDeviceId,
+        const sptr<ISystemAbilityLoadCallback>& callback);
+    void RemoveCheckLoadedMsg(int32_t systemAbilityId);
+    void SendLoadedSystemAbilityMsg(int32_t systemAbilityId, const sptr<IRemoteObject>& remoteObject,
+        const sptr<ISystemAbilityLoadCallback>& callback);
+    void DoLoadRemoteSystemAbility(int32_t systemAbilityId, int32_t callingPid,
+        int32_t callingUid, const std::string& deviceId, const sptr<ISystemAbilityLoadCallback>& callback);
+    sptr<DBinderServiceStub> DoMakeRemoteBinder(int32_t systemAbilityId, int32_t callingPid, int32_t callingUid,
+        const std::string& deviceId);
+    void RemoveRemoteCallbackLocked(std::list<sptr<ISystemAbilityLoadCallback>>& callbacks,
+        const sptr<IRemoteObject>& remoteObject);
+    void CleanCallbackForLoadFailed(int32_t systemAbilityId, const std::u16string& name,
+        const std::string& srcDeviceId, const sptr<ISystemAbilityLoadCallback>& callback);
+    int32_t CheckStartEnableOnce(const OnDemandEvent& event, const SaControlInfo& saControl,
+        sptr<ISystemAbilityLoadCallback> callback);
+    int32_t CheckStopEnableOnce(const OnDemandEvent& event, const SaControlInfo& saControl);
+    bool IsSameEvent(const OnDemandEvent& event, std::list<OnDemandEvent>& enableOnceList);
+    void UpdateSaFreMap(int32_t uid, int32_t saId);
+    uint64_t GenerateFreKey(int32_t uid, int32_t saId) const;
+    void ReportGetSAPeriodically();
+    void OndemandLoad();
+    void OndemandLoadForPerf();
+    std::list<int32_t> GetAllOndemandSa();
+    std::string EventToStr(const OnDemandEvent& event);
+    bool CheckCallerProcess(SaProfile& saProfile);
+    bool CheckAllowUpdate(OnDemandPolicyType type, SaProfile& saProfile);
+    void ConvertToOnDemandEvent(const SystemAbilityOnDemandEvent& from, OnDemandEvent& to);
+    void ConvertToSystemAbilityOnDemandEvent(const OnDemandEvent& from, SystemAbilityOnDemandEvent& to);
+#ifdef SUPPORT_DEVICE_MANAGER
+    void DeviceIdToNetworkId(std::string& networkId);
+#endif
+
+    std::u16string deviceName_;
+    static sptr<SystemAbilityManager> instance;
+    static std::mutex instanceLock;
+    sptr<IRemoteObject::DeathRecipient> abilityDeath_;
+    sptr<IRemoteObject::DeathRecipient> systemProcessDeath_;
+    sptr<IRemoteObject::DeathRecipient> abilityStatusDeath_;
+    sptr<IRemoteObject::DeathRecipient> abilityCallbackDeath_;
+    sptr<IRemoteObject::DeathRecipient> remoteCallbackDeath_;
+    sptr<DBinderService> dBinderService_;
+    sptr<DeviceStatusCollectManager> collectManager_;
+    std::shared_ptr<RpcSystemAbilityCallback> rpcCallbackImp_;
+
+    // must hold abilityMapLock_ never access other locks
+    std::shared_mutex abilityMapLock_;
+    std::map<int32_t, SAInfo> abilityMap_;
+
+    // maybe hold listenerMapLock_ and then access onDemandLock_
+    std::recursive_mutex listenerMapLock_;
+    std::map<int32_t, std::list<std::pair<sptr<ISystemAbilityStatusChange>, int32_t>>> listenerMap_;
+    std::map<int32_t, int32_t> subscribeCountMap_;
+
+    std::recursive_mutex onDemandLock_;
+    std::map<int32_t, std::u16string> onDemandAbilityMap_;
+    std::map<int32_t, AbilityItem> startingAbilityMap_;
+    std::map<std::u16string, sptr<IRemoteObject>> systemProcessMap_;
+    std::map<std::u16string, int64_t> startingProcessMap_;
+    std::map<int32_t, int32_t> callbackCountMap_;
+    std::mutex startEnableOnceLock_;
+    std::map<int32_t, std::list<OnDemandEvent>> startEnableOnceMap_;
+    std::mutex stopEnableOnceLock_;
+    std::map<int32_t, std::list<OnDemandEvent>> stopEnableOnceMap_;
+
+    std::shared_ptr<AppExecFwk::EventHandler> workHandler_;
+
+    std::map<int32_t, SaProfile> saProfileMap_;
+    std::mutex saProfileMapLock_;
+    std::mutex loadRemoteLock_;
+    std::map<std::string, std::list<sptr<ISystemAbilityLoadCallback>>> remoteCallbacks_; // key : said_deviceId
+
+    std::mutex saFrequencyLock_;
+    std::map<uint64_t, int32_t> saFrequencyMap_; // {pid_said, count}
+
+    std::unique_ptr<Utils::Timer> reportEventTimer_;
+    std::shared_ptr<SystemAbilityStateScheduler> abilityStateScheduler_;
 };
 } // namespace OHOS
 
-#endif // !defined(INTERFACES_INNERKITS_SAMGR_INCLUDE_SYSTEM_ABILITY_MANAGER_PROXY_H)
+#endif // !defined(SERVICES_SAMGR_NATIVE_INCLUDE_SYSTEM_ABILITY_MANAGER_H)
