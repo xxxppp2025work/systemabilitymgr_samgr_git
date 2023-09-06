@@ -299,6 +299,7 @@ enum {
 
     // reserved for vendor
     VENDOR_SYS_ABILITY_ID_BEGIN                      = 0x00010000,  // 65536
+    THEME_MANAGER_SERVICE_ID                         = 0x00010136,  // 65846
     VENDOR_SYS_ABILITY_ID_END                        = 0x00020000,  // 131072
     LAST_SYS_ABILITY_ID                              = 0x00ffffff,  // 16777215
 };
@@ -472,6 +473,7 @@ inline const std::map<int, std::string> saNameMap_ = {
     { LOCAL_CODE_SIGN_SERVICE_ID, "LocalCodeSignService" },
     { INTELL_VOICE_SERVICE_ID, "IntellVoiceService" },
     { FILE_ACCESS_SERVICE_ID, "FileAccessService" },
+    { THEME_MANAGER_SERVICE_ID, "ThemeManagerService" },
 };
 } // namespace OHOS
 
