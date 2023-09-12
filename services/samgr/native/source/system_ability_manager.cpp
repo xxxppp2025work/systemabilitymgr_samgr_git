@@ -419,7 +419,8 @@ int32_t SystemAbilityManager::CheckStartEnableOnce(const OnDemandEvent& event,
             saControl.saId, event.eventId);
     }
     auto callingPid = IPCSkeleton::GetCallingPid();
-    LoadRequestInfo loadRequestInfo = {saControl.saId, LOCAL_DEVICE, callback, callingPid, event};
+    LoadRequestInfo loadRequestInfo = {saControl.saId, LOCAL_DEVICE, callback, callingPid,
+        event, saControl.alwaysNotify};
     result = abilityStateScheduler_->HandleLoadAbilityEvent(loadRequestInfo);
     if (saControl.enableOnce && result != ERR_OK) {
         lock_guard<mutex> autoLock(startEnableOnceLock_);

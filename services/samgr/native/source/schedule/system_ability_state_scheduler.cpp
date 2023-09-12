@@ -197,21 +197,22 @@ int32_t SystemAbilityStateScheduler::HandleLoadAbilityEventLocked(
         || abilityContext->ownProcessContext->state == SystemProcessState::STOPPING) {
         return PendLoadEventLocked(abilityContext, loadRequestInfo);
     }
-    nlohmann::json activeReason;
-    activeReason[KEY_EVENT_ID] = loadRequestInfo.loadEvent.eventId;
-    activeReason[KEY_NAME] = loadRequestInfo.loadEvent.name;
-    activeReason[KEY_VALUE] = loadRequestInfo.loadEvent.value;
-    activeReason[KEY_EXTRA_DATA_ID] = loadRequestInfo.loadEvent.extraDataId;
     int32_t result = ERR_INVALID_VALUE;
     switch (abilityContext->state) {
         case SystemAbilityState::LOADING:
-            result = RemovePendingUnloadEventLocked(abilityContext);
+            RemovePendingUnloadEventLocked(abilityContext);
+            if (loadRequestInfo.alwaysNotify) {
+                result = PendLoadEventLocked(abilityContext, loadRequestInfo);
+            }
             break;
         case SystemAbilityState::LOADED:
-            result = RemoveDelayUnloadEventLocked(abilityContext->systemAbilityId);
+            RemoveDelayUnloadEventLocked(abilityContext->systemAbilityId);
+            if (loadRequestInfo.alwaysNotify) {
+                result = ActiveSystemAbilityLocked(abilityContext, loadRequestInfo);
+            }
             break;
         case SystemAbilityState::UNLOADABLE:
-            result = ActiveSystemAbilityLocked(abilityContext, activeReason);
+            result = ActiveSystemAbilityLocked(abilityContext, loadRequestInfo);
             break;
         case SystemAbilityState::NOT_LOADED:
             result = ERR_OK;
@@ -271,16 +272,14 @@ int32_t SystemAbilityStateScheduler::HandleCancelUnloadAbilityEvent(int32_t syst
     if (!GetSystemAbilityContext(systemAbilityId, abilityContext)) {
         return ERR_INVALID_VALUE;
     }
-    nlohmann::json activeReason;
-    activeReason[KEY_EVENT_ID] = INTERFACE_CALL;
-    activeReason[KEY_NAME] = CANCEL_UNLOAD;
-    activeReason[KEY_VALUE] = "";
-    activeReason[KEY_EXTRA_DATA_ID] = -1;
+    LoadRequestInfo loadRequestInfo;
+    loadRequestInfo.loadEvent.eventId = INTERFACE_CALL;
+    loadRequestInfo.loadEvent.name = CANCEL_UNLOAD;
     int32_t result = ERR_INVALID_VALUE;
     std::lock_guard<std::recursive_mutex> autoLock(abilityContext->ownProcessContext->processLock);
     switch (abilityContext->state) {
         case SystemAbilityState::UNLOADABLE:
-            result = ActiveSystemAbilityLocked(abilityContext, activeReason);
+            result = ActiveSystemAbilityLocked(abilityContext, loadRequestInfo);
             break;
         default:
             result = ERR_OK;
@@ -293,8 +292,13 @@ int32_t SystemAbilityStateScheduler::HandleCancelUnloadAbilityEvent(int32_t syst
 
 int32_t SystemAbilityStateScheduler::ActiveSystemAbilityLocked(
     const std::shared_ptr<SystemAbilityContext>& abilityContext,
-    const nlohmann::json& activeReason)
+    const LoadRequestInfo& loadRequestInfo)
 {
+    nlohmann::json activeReason;
+    activeReason[KEY_EVENT_ID] = loadRequestInfo.loadEvent.eventId;
+    activeReason[KEY_NAME] = loadRequestInfo.loadEvent.name;
+    activeReason[KEY_VALUE] = loadRequestInfo.loadEvent.value;
+    activeReason[KEY_EXTRA_DATA_ID] = loadRequestInfo.loadEvent.extraDataId;
     bool result = SystemAbilityManager::GetInstance()->ActiveSystemAbility(abilityContext->systemAbilityId,
         abilityContext->ownProcessContext->processName, activeReason);
     if (!result) {
@@ -362,7 +366,8 @@ int32_t SystemAbilityStateScheduler::RemoveDelayUnloadEventLocked(uint32_t syste
 int32_t SystemAbilityStateScheduler::PendLoadEventLocked(const std::shared_ptr<SystemAbilityContext>& abilityContext,
     const LoadRequestInfo& loadRequestInfo)
 {
-    HILOGI("[SA Scheduler][SA: %{public}d] save load event", abilityContext->systemAbilityId);
+    HILOGI("[SA Scheduler][SA: %{public}d] save load event in state %{public}d",
+        abilityContext->systemAbilityId, abilityContext->state);
     if (loadRequestInfo.callback == nullptr) {
         HILOGW("[SA Scheduler] callback invalid!");
         return ERR_INVALID_VALUE;
@@ -371,19 +376,18 @@ int32_t SystemAbilityStateScheduler::PendLoadEventLocked(const std::shared_ptr<S
         abilityContext->pendingLoadEventList.end(), [&loadRequestInfo](const auto& loadEventItem) {
             return loadRequestInfo.callback->AsObject() == loadEventItem.callback->AsObject();
         });
-    if (isExist) {
+    if (isExist && loadRequestInfo.loadEvent.eventId == INTERFACE_CALL) {
         HILOGI("[SA Scheduler][SA: %{public}d] already existed callback object", abilityContext->systemAbilityId);
         return ERR_OK;
     }
     auto& count = abilityContext->pendingLoadEventCountMap[loadRequestInfo.callingPid];
     if (count >= MAX_SUBSCRIBE_COUNT) {
-        HILOGE("[SA Scheduler][SA: %{public}d] pid:%{public}d overflow max callback count!",
+        HILOGE("[SA Scheduler][SA: %{public}d] pid:%{public}d overflow max request count!",
             abilityContext->systemAbilityId, loadRequestInfo.callingPid);
         return ERR_PERMISSION_DENIED;
     }
     ++count;
     abilityContext->pendingLoadEventList.emplace_back(loadRequestInfo);
-    abilityContext->pendingEvent = PendingEvent::LOAD_ABILITY_EVENT;
     return ERR_OK;
 }
 
@@ -409,21 +413,21 @@ int32_t SystemAbilityStateScheduler::RemovePendingUnloadEventLocked(
 int32_t SystemAbilityStateScheduler::HandlePendingLoadEventLocked(
     const std::shared_ptr<SystemAbilityContext>& abilityContext)
 {
-    if (abilityContext->pendingEvent != PendingEvent::LOAD_ABILITY_EVENT) {
+    if (abilityContext->pendingLoadEventList.empty()) {
         HILOGD("[SA Scheduler][SA: %{public}d] no pending load event", abilityContext->systemAbilityId);
         return ERR_OK;
     }
     HILOGI("[SA Scheduler][SA: %{public}d] handle pending load event start", abilityContext->systemAbilityId);
-    abilityContext->pendingEvent = PendingEvent::NO_EVENT;
-    for (auto& loadRequestInfo : abilityContext->pendingLoadEventList) {
+    std::list<LoadRequestInfo> pendingLoadEventList = abilityContext->pendingLoadEventList;
+    abilityContext->pendingLoadEventList.clear();
+    abilityContext->pendingLoadEventCountMap.clear();
+    for (auto& loadRequestInfo : pendingLoadEventList) {
         int32_t result = HandleLoadAbilityEventLocked(abilityContext, loadRequestInfo);
         if (result != ERR_OK) {
             HILOGE("[SA Scheduler][SA: %{public}d] handle pending load event failed, callingPid: %{public}d",
                 abilityContext->systemAbilityId, loadRequestInfo.callingPid);
         }
     }
-    abilityContext->pendingLoadEventList.clear();
-    abilityContext->pendingLoadEventCountMap.clear();
     return ERR_OK;
 }
 
@@ -789,6 +793,7 @@ void SystemAbilityStateScheduler::OnAbilityLoadedLocked(int32_t systemAbilityId)
     if (!GetSystemAbilityContext(systemAbilityId, abilityContext)) {
         return;
     }
+    HandlePendingLoadEventLocked(abilityContext);
     HandlePendingUnloadEventLocked(abilityContext);
 }
 

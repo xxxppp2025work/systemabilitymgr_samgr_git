@@ -87,7 +87,8 @@ void DeviceStatusCollectManager::GetSaControlListByEvent(const OnDemandEvent& ev
             iterStart != profile.startOnDemand.onDemandEvents.end(); iterStart++) {
             if (IsSameEvent(event, *iterStart) && CheckConditions(*iterStart)) {
                 // maybe the process is being killed, let samgr make decisions.
-                SaControlInfo control = { START_ON_DEMAND, profile.saId, iterStart->enableOnce };
+                SaControlInfo control = { START_ON_DEMAND, profile.saId,
+                    iterStart->enableOnce, iterStart->alwaysNotify};
                 saControlList.emplace_back(control);
                 break;
             }
@@ -97,7 +98,8 @@ void DeviceStatusCollectManager::GetSaControlListByEvent(const OnDemandEvent& ev
             iterStop != profile.stopOnDemand.onDemandEvents.end(); iterStop++) {
             if (IsSameEvent(event, *iterStop) && CheckConditions(*iterStop)) {
                 // maybe the process is starting, let samgr make decisions.
-                SaControlInfo control = { STOP_ON_DEMAND, profile.saId, iterStop->enableOnce };
+                SaControlInfo control = { STOP_ON_DEMAND, profile.saId,
+                    iterStop->enableOnce, iterStop->alwaysNotify};
                 saControlList.emplace_back(control);
                 break;
             }

@@ -465,9 +465,12 @@ void ParseUtil::GetOnDemandArrayFromJson(int32_t eventId, const nlohmann::json& 
             HILOGD("conditions size: %{public}zu", conditions.size());
             bool enableOnce = false;
             GetBoolFromJson(item, "enable-once", enableOnce);
+            bool alwaysNotify = false;
+            GetBoolFromJson(item, "always-notify", alwaysNotify);
             if (!name.empty() && name.length() <= MAX_JSON_STRING_LENGTH &&
                 value.length() <= MAX_JSON_STRING_LENGTH) {
-                OnDemandEvent event = {eventId, name, value, -1, conditions, enableOnce};
+                OnDemandEvent event = {eventId, name, value, -1, conditions,
+                    enableOnce, alwaysNotify};
                 out.emplace_back(event);
             }
         }
