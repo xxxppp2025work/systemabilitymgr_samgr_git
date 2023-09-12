@@ -55,6 +55,7 @@ struct OnDemandEvent {
     int64_t extraDataId = -1;
     std::vector<OnDemandCondition> conditions;
     bool enableOnce = false;
+    bool alwaysNotify = false;
 
     bool operator==(const OnDemandEvent& event) const
     {
@@ -66,6 +67,7 @@ struct SaControlInfo {
     int32_t ondemandId;
     int32_t saId;
     bool enableOnce = false;
+    bool alwaysNotify = false;
 };
 
 struct StartOnDemand {

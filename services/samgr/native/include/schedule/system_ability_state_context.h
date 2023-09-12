@@ -55,6 +55,7 @@ struct LoadRequestInfo {
     sptr<ISystemAbilityLoadCallback> callback;
     int32_t callingPid = -1;
     OnDemandEvent loadEvent;
+    bool alwaysNotify = false;
 };
 
 struct UnloadRequestInfo {

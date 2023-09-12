@@ -143,7 +143,7 @@ bool LocalAbilityManagerProxy::ActiveAbility(int32_t systemAbilityId,
     }
 
     MessageParcel reply;
-    MessageOption option;
+    MessageOption option(MessageOption::TF_ASYNC);
     int32_t status = iro->SendRequest(
         static_cast<uint32_t>(SafwkInterfaceCode::ACTIVE_ABILITY_TRANSACTION), data, reply, option);
     if (status != NO_ERROR) {

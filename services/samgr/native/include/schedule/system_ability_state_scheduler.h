@@ -108,7 +108,7 @@ private:
     void OnProcessStartedLocked(const std::u16string& processName) override;
 
     int32_t ActiveSystemAbilityLocked(const std::shared_ptr<SystemAbilityContext>& abilityContext,
-        const nlohmann::json& activeReason);
+        const LoadRequestInfo& loadRequestInfo);
 
     class UnloadEventHandler : public AppExecFwk::EventHandler {
     public:
