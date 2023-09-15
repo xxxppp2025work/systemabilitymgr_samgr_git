@@ -45,6 +45,7 @@ private:
     void GetSaControlListByEvent(const OnDemandEvent& event, std::list<SaControlInfo>& saControlList);
     void SortSaControlListByLoadPriority(std::list<SaControlInfo>& saControlList);
     static bool IsSameEvent(const OnDemandEvent& ev1, const OnDemandEvent& ev2);
+    bool CheckConditionExtraMessage(const OnDemandCondition& condition);
     bool CheckConditions(const OnDemandEvent& onDemandEvent);
     int32_t AddCollectEvents(const std::vector<OnDemandEvent>& events);
     std::map<int32_t, sptr<ICollectPlugin>> collectPluginMap_;

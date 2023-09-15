@@ -18,6 +18,7 @@
 #include "sa_profiles.h"
 #include "string_ex.h"
 #include "test_log.h"
+#include "common_event_support.h"
 
 #define private public
 #include "device_status_collect_manager.h"
@@ -305,6 +306,7 @@ HWTEST_F(DeviceStatusCollectManagerTest, CheckConditions005, TestSize.Level3)
     condition.eventId = MOCK_PLUGIN;
     OnDemandEvent event;
     event.conditions.push_back(condition);
+    DTEST_LOG << " CheckConditions005 log1" << std::endl;
     bool result = collect->CheckConditions(event);
     EXPECT_EQ(result, true);
     DTEST_LOG << " CheckConditions005 END" << std::endl;
@@ -673,5 +675,97 @@ HWTEST_F(DeviceStatusCollectManagerTest, AddCollectEvents005, TestSize.Level3)
     std::vector<OnDemandEvent> events {onDemandEvent};
     int32_t ret = collect->AddCollectEvents(events);
     EXPECT_EQ(ret, ERR_INVALID_VALUE);
+}
+
+
+/**
+ * @tc.name: CheckConditions006
+ * @tc.desc: test CheckConditions, with condition.name not pass.
+ * @tc.type: FUNC
+ * @tc.require: I6JE38
+ */
+HWTEST_F(DeviceStatusCollectManagerTest, CheckConditions006, TestSize.Level3)
+{
+    DTEST_LOG << " CheckConditions006 BEGIN" << std::endl;
+    sptr<DeviceStatusCollectManager> collect = new DeviceStatusCollectManager();
+    std::list<SaProfile> saProfiles;
+    sptr<MockCollectPlugin> mockCollectPlugin = new MockCollectPlugin(collect);
+    collect->collectPluginMap_[MOCK_PLUGIN] = mockCollectPlugin;
+    OnDemandCondition condition;
+    condition.eventId = MOCK_PLUGIN;
+    condition.name = EventFwk::CommonEventSupport::COMMON_EVENT_POWER_DISCONNECTED;
+    OnDemandEvent event;
+    event.conditions.push_back(condition);
+    for (auto& condition : event.conditions) {
+        
+        bool ret = collect->collectPluginMap_[condition.eventId]->CheckCondition(condition);
+        DTEST_LOG << " CheckConditions006 Ret"  << ret << std::endl;
+    }
+    bool result = collect->CheckConditions(event);
+    EXPECT_EQ(result, false);
+    DTEST_LOG << " CheckConditions006 END" << std::endl;
+}
+
+/**
+ * @tc.name: CheckConditionExtraMessage001
+ * @tc.desc: test CheckConditionExtraMessage, with empty extraMessages.
+ * @tc.type: FUNC
+ * @tc.require: ??
+ */
+HWTEST_F(DeviceStatusCollectManagerTest, CheckConditionExtraMessage001, TestSize.Level3)
+{
+    DTEST_LOG << " CheckConditionExtraMessage001 BEGIN" << std::endl;
+    sptr<DeviceStatusCollectManager> collect = new DeviceStatusCollectManager();
+    std::list<SaProfile> saProfiles;
+    OnDemandCondition condition;
+    std::map<std::string, std::string> extraMessages;
+    bool result = collect->CheckConditionExtraMessage(condition);
+    EXPECT_EQ(result, true);
+    DTEST_LOG << " CheckConditionExtraMessage001 END" << std::endl;
+}
+
+/**
+ * @tc.name: CheckConditionExtraMessage002
+ * @tc.desc: test CheckConditionExtraMessage, with value is  "" .
+ * @tc.type: FUNC
+ * @tc.require: I6JE38
+ */
+HWTEST_F(DeviceStatusCollectManagerTest, CheckConditionExtraMessage002, TestSize.Level3)
+{
+    DTEST_LOG << " CheckConditionExtraMessage002 BEGIN" << std::endl;
+    sptr<DeviceStatusCollectManager> collect = new DeviceStatusCollectManager();
+    std::list<SaProfile> saProfiles;
+    collect->collectPluginMap_[MOCK_PLUGIN] = new MockCollectPlugin(collect);
+    OnDemandCondition condition;
+    std::map<std::string, std::string> extraMessages;
+    extraMessages[EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON] = "";
+    condition.extraMessages = extraMessages;
+    condition.eventId = MOCK_PLUGIN;
+    bool result = collect->CheckConditionExtraMessage(condition);
+    EXPECT_EQ(result, true);
+    DTEST_LOG << " CheckConditionExtraMessage002 END" << std::endl;
+}
+
+/**
+ * @tc.name: CheckConditionExtraMessage003
+ * @tc.desc: test CheckConditionExtraMessage, with value not pass .
+ * @tc.type: FUNC
+ * @tc.require: I6JE38
+ */
+HWTEST_F(DeviceStatusCollectManagerTest, CheckConditionExtraMessage003, TestSize.Level3)
+{
+    DTEST_LOG << " CheckConditionExtraMessage003 BEGIN" << std::endl;
+    sptr<DeviceStatusCollectManager> collect = new DeviceStatusCollectManager();
+    std::list<SaProfile> saProfiles;
+    collect->collectPluginMap_[MOCK_PLUGIN] = new MockCollectPlugin(collect);
+    OnDemandCondition condition;
+    std::map<std::string, std::string> extraMessages;
+    extraMessages[EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON] = EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON;
+    extraMessages[EventFwk::CommonEventSupport::COMMON_EVENT_POWER_CONNECTED] = "";
+    condition.extraMessages = extraMessages;
+    condition.eventId = MOCK_PLUGIN;
+    bool result = collect->CheckConditionExtraMessage(condition);
+    EXPECT_EQ(result, false);
+    DTEST_LOG << " CheckConditionExtraMessage003 END" << std::endl;
 }
 } // namespace OHOS

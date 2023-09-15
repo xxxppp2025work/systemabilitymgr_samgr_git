@@ -34,6 +34,7 @@ public:
     int32_t OnStop() override;
     void SaveAction(const std::string& action);
     bool CheckCondition(const OnDemandCondition& condition) override;
+    bool CheckCommonEventState(const std::string& key, const std::string& value) override;
     int32_t AddCollectEvent(const OnDemandEvent& event) override;
     void Init(const std::list<SaProfile>& saProfiles) override;
     int64_t SaveOnDemandReasonExtraData(const EventFwk::CommonEventData& data);
@@ -53,7 +54,7 @@ private:
     std::shared_ptr<AppExecFwk::EventHandler> workHandler_;
     std::shared_ptr<EventFwk::CommonEventSubscriber> commonEventSubscriber_ = nullptr;
     std::mutex commonEventStateLock_;
-    std::set<std::string> commonEventState_;
+    std::map<std::string, std::string> commonEventState_;
     std::mutex extraDataLock_;
     int64_t extraDataId_ = 0;
     std::map<int64_t, OnDemandReasonExtraData> extraDatas_;

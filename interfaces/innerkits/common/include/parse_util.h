@@ -61,6 +61,8 @@ private:
         const std::string& jsonTag, StopOnDemand& stopOnDemand);
     void GetOnDemandArrayFromJson(int32_t eventId, const nlohmann::json& obj,
         const std::string& key, std::vector<OnDemandEvent>& out);
+    void GetOnDemandExtraMessagesFromJson(const nlohmann::json& obj,
+        const std::string& key, std::map<std::string, std::string>& out);
     void GetOnDemandConditionsFromJson(const nlohmann::json& obj,
         const std::string& key, std::vector<OnDemandCondition>& out);
 
