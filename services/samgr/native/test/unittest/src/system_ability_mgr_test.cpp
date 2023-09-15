@@ -1858,51 +1858,36 @@ HWTEST_F(SystemAbilityMgrTest, GetParamDebug001, TestSize.Level1)
 }
 
 /**
- * @tc.name: Test OndemandLoadForPerf
- * @tc.desc: OndemandLoadForPerf001
+ * @tc.name: Test InitOndemandSwitch
+ * @tc.desc: InitOndemandSwitch001
  * @tc.type: FUNC
  * @tc.require: I5KMF7
  */
-HWTEST_F(SystemAbilityMgrTest, OndemandLoadForPerf001, TestSize.Level3)
+HWTEST_F(SystemAbilityMgrTest, InitOndemandSwitch001, TestSize.Level3)
 {
-    DTEST_LOG << " OndemandLoadForPerf001 " << std::endl;
+    DTEST_LOG << " InitOndemandSwitch001 " << std::endl;
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    saMgr->OndemandLoadForPerf();
+    saMgr->InitOndemandSwitch();
     saMgr->Init();
-    saMgr->OndemandLoadForPerf();
+    saMgr->InitOndemandSwitch();
     usleep(ONDEMAND_SLEEP_TIME);
     bool value = system::GetBoolParameter(ONDEMAND_PARAM, false);
     ASSERT_FALSE(value);
 }
 
 /**
- * @tc.name: OndemandLoadForPerf002
- * @tc.desc: test OndemandLoadForPerf, workHandler_ is nullptr
+ * @tc.name: InitOndemandSwitch002
+ * @tc.desc: test InitOndemandSwitch, workHandler_ is nullptr
  * @tc.type: FUNC
  * @tc.require: I6MO6A
  */
-HWTEST_F(SystemAbilityMgrTest, OndemandLoadForPerf002, TestSize.Level3)
+HWTEST_F(SystemAbilityMgrTest, InitOndemandSwitch002, TestSize.Level3)
 {
     DTEST_LOG << " OndemandLoadForPerf002 " << std::endl;
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     saMgr->workHandler_ = nullptr;
-    saMgr->OndemandLoadForPerf();
+    saMgr->InitOndemandSwitch();
     EXPECT_NE(saMgr, nullptr);
-}
-
-/**
- * @tc.name: Test DoLoadForPerf
- * @tc.desc: DoLoadForPerf001
- * @tc.type: FUNC
- * @tc.require: I5KMF7
- */
-HWTEST_F(SystemAbilityMgrTest, DoLoadForPerf001, TestSize.Level1)
-{
-    DTEST_LOG << " DoLoadForPerf001 " << std::endl;
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    saMgr->DoLoadForPerf();
-    bool value = system::GetBoolParameter(ONDEMAND_PARAM, false);
-    ASSERT_FALSE(value);
 }
 
 /**
