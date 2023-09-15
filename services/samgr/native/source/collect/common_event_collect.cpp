@@ -72,9 +72,10 @@ void CommonEventCollect::Init(const std::list<SaProfile>& onDemandSaProfiles)
 {
     {
         std::lock_guard<std::mutex> autoLock(commonEventStateLock_);
-        commonEventState_.insert(EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON);
-        commonEventState_.insert(EventFwk::CommonEventSupport::COMMON_EVENT_DISCHARGING);
-        commonEventState_.insert(EventFwk::CommonEventSupport::COMMON_EVENT_POWER_DISCONNECTED);
+        std::map<std::string, std::string> extraMessages;
+        commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON] = extraMessages;
+        commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_DISCHARGING] = extraMessages;
+        commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_POWER_DISCONNECTED] = extraMessages;
     }
     std::lock_guard<std::mutex> autoLock(commomEventLock_);
     commonEventNames_.insert(EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON);
@@ -88,12 +89,38 @@ void CommonEventCollect::Init(const std::list<SaProfile>& onDemandSaProfiles)
             iterStart != profile.startOnDemand.onDemandEvents.end(); iterStart++) {
             if (iterStart->eventId == COMMON_EVENT) {
                 commonEventNames_.insert(iterStart->name);
+                if(!iterStart->conditions.empty()) {
+                    for(auto& condition : iterStart->conditions) {
+                        if("" != condition.name) {
+                            std::map<std::string, std::string> extraMessages;
+                            if(condition.extraMessages.size()>0) {
+                                for(auto extramessage : condition.extraMessages) {
+                                    extraMessages[extramessage.first] = "";
+                                }
+                            }
+                            commonEventState_[condition.name] = extraMessages;
+                        }
+                    }
+                }
             }
         }
         for (auto iterStop = profile.stopOnDemand.onDemandEvents.begin();
             iterStop != profile.stopOnDemand.onDemandEvents.end(); iterStop++) {
             if (iterStop->eventId == COMMON_EVENT) {
                 commonEventNames_.insert(iterStop->name);
+                if(!iterStop->conditions.empty()) {
+                    for(auto& condition : iterStop->conditions) {
+                        if("" != condition.name) {
+                            std::map<std::string, std::string> extraMessages;
+                            if(condition.extraMessages.size()>0) {
+                                for(auto extramessage : condition.extraMessages) {
+                                    extraMessages[extramessage.first] = "";
+                                }
+                            }
+                            commonEventState_[condition.name] = extraMessages;
+                        }
+                    }
+                }
             }
         }
     }
@@ -163,31 +190,59 @@ void CommonEventListener::OnRemoveSystemAbility(int32_t systemAblityId, const st
 void CommonEventCollect::SaveAction(const std::string& action)
 {
     std::lock_guard<std::mutex> autoLock(commonEventStateLock_);
+    std::map<std::string, std::string> extraMessages;
     if (action == EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON) {
-        commonEventState_.insert(EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON);
+        if(commonEventState_.count(EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON) == 0) {
+            commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON]=extraMessages;
+        }
         commonEventState_.erase(EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_OFF);
     } else if (action == EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_OFF) {
-        commonEventState_.insert(EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_OFF);
+        if(commonEventState_.count(EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_OFF) == 0) {
+            commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_OFF]=extraMessages;
+        }
         commonEventState_.erase(EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON);
     } else if (action == EventFwk::CommonEventSupport::COMMON_EVENT_CHARGING) {
-        commonEventState_.insert(EventFwk::CommonEventSupport::COMMON_EVENT_CHARGING);
+        if(commonEventState_.count(EventFwk::CommonEventSupport::COMMON_EVENT_CHARGING) == 0) {
+            commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_CHARGING]=extraMessages;
+        }
         commonEventState_.erase(EventFwk::CommonEventSupport::COMMON_EVENT_DISCHARGING);
     } else if (action == EventFwk::CommonEventSupport::COMMON_EVENT_DISCHARGING) {
-        commonEventState_.insert(EventFwk::CommonEventSupport::COMMON_EVENT_DISCHARGING);
+        if(commonEventState_.count(EventFwk::CommonEventSupport::COMMON_EVENT_DISCHARGING) == 0) {
+            commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_DISCHARGING]=extraMessages;
+        }
         commonEventState_.erase(EventFwk::CommonEventSupport::COMMON_EVENT_CHARGING);
     } else if (action == EventFwk::CommonEventSupport::COMMON_EVENT_POWER_CONNECTED) {
-        commonEventState_.insert(EventFwk::CommonEventSupport::COMMON_EVENT_POWER_CONNECTED);
+        if(commonEventState_.count(EventFwk::CommonEventSupport::COMMON_EVENT_POWER_CONNECTED) == 0) {
+            commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_POWER_CONNECTED]=extraMessages;
+        }
         commonEventState_.erase(EventFwk::CommonEventSupport::COMMON_EVENT_POWER_DISCONNECTED);
     } else if (action == EventFwk::CommonEventSupport::COMMON_EVENT_POWER_DISCONNECTED) {
-        commonEventState_.insert(EventFwk::CommonEventSupport::COMMON_EVENT_POWER_DISCONNECTED);
+        if(commonEventState_.count(EventFwk::CommonEventSupport::COMMON_EVENT_POWER_DISCONNECTED) == 0) {
+            commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_POWER_DISCONNECTED]=extraMessages;
+        }
         commonEventState_.erase(EventFwk::CommonEventSupport::COMMON_EVENT_POWER_CONNECTED);
     }
 }
 
 bool CommonEventCollect::CheckCondition(const OnDemandCondition& condition)
 {
+    if ("" == condition.name) {
+        return true;
+    }
     std::lock_guard<std::mutex> autoLock(commonEventStateLock_);
-    return commonEventState_.count(condition.name) > 0;
+    for(auto& message : condition.extraMessages) {
+        if(message.second  == "") {
+            continue;
+        }
+        
+        if(commonEventState_[condition.name].empty()) {
+            return false;
+        }
+        if(commonEventState_[condition.name][message.first] != message.second) {
+            return false;
+        }
+    }
+    return true;
 }
 
 int64_t CommonEventCollect::GenerateExtraDataIdLocked()
@@ -209,6 +264,22 @@ int64_t CommonEventCollect::SaveOnDemandReasonExtraData(const EventFwk::CommonEv
     std::map<std::string, std::string> want;
     want[UID] = std::to_string(uid);
     want[NET_TYPE] = std::to_string(netType);
+    for (auto& extraMessage : commonEventState_[data.GetWant().GetAction()]) {
+        std::string valueString;
+        int32_t valueInt = data.GetWant().GetIntParam(extraMessage.first, -1);
+        if (valueInt == -1) {
+            valueString = data.GetWant().GetStringParam(extraMessage.first);
+        } else {
+            valueString = std::to_string(valueInt);
+        }
+        if (data.GetWant().GetBoolParam(extraMessage.first, false)) {
+            valueString = "true";
+        }
+        if (!data.GetWant().GetBoolParam(extraMessage.first, true)) {
+            valueString = "false";
+        }
+        extraMessage.second = valueString;
+    }
     OnDemandReasonExtraData extraData(data.GetCode(), data.GetData(), want);
     int64_t extraDataId = GenerateExtraDataIdLocked();
     extraDatas_[extraDataId] = extraData;

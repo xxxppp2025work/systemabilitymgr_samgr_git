@@ -53,7 +53,7 @@ private:
     std::shared_ptr<AppExecFwk::EventHandler> workHandler_;
     std::shared_ptr<EventFwk::CommonEventSubscriber> commonEventSubscriber_ = nullptr;
     std::mutex commonEventStateLock_;
-    std::set<std::string> commonEventState_;
+    std::map<std::string, std::map<std::string, std::string>> commonEventState_;
     std::mutex extraDataLock_;
     int64_t extraDataId_ = 0;
     std::map<int64_t, OnDemandReasonExtraData> extraDatas_;

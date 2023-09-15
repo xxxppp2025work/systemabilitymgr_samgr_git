@@ -344,4 +344,165 @@ HWTEST_F(CommonEventCollectTest, GetOnDemandReasonExtraData002, TestSize.Level3)
     bool ret = commonEventCollect->GetOnDemandReasonExtraData(1, onDemandReasonExtraData);
     EXPECT_TRUE(ret);
 }
+
+/**
+ * @tc.name: SaveOnDemandReasonExtraData003
+ * @tc.desc: test SaveOnDemandReasonExtraData ,parse commonEventState_
+ * @tc.type: FUNC
+ */
+HWTEST_F(CommonEventCollectTest, SaveOnDemandReasonExtraData003, TestSize.Level3)
+{
+    DTEST_LOG << "SaveOnDemandReasonExtraData003 begin" << std::endl;
+    sptr<DeviceStatusCollectManager> collect = new DeviceStatusCollectManager();
+    sptr<CommonEventCollect> commonEventCollect = new CommonEventCollect(collect);
+    auto runner = AppExecFwk::EventRunner::Create("collect_test1");
+    commonEventCollect->workHandler_ = std::make_shared<AppExecFwk::EventHandler>(runner);
+    SaProfile saProfile;
+    std::map<std::string, std::string> extraMessages1;
+    extraMessages1["12"] = "56";
+    extraMessages1["34"] = "34";
+    extraMessages1["abc"] = "abc";
+    extraMessages1["xxx"] = "true";
+    extraMessages1["yyy"] = "false";
+    OnDemandCondition condition;
+    condition.name = EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON;
+    condition.extraMessages = extraMessages1;
+    std::vector<OnDemandCondition> conditions;
+    conditions.push_back(condition);
+    OnDemandEvent event = {COMMON_EVENT, "", "", -1, conditions, false};
+    saProfile.startOnDemand.onDemandEvents.push_back(event);
+    std::list<SaProfile> onDemandSaProfiles;
+    onDemandSaProfiles.push_back(saProfile);
+    commonEventCollect->Init(onDemandSaProfiles);
+
+    DTEST_LOG << "SaveOnDemandReasonExtraData003 commonEventState_ extra size " <<
+    commonEventCollect->commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON].size() << std::endl;
+
+    EventFwk::CommonEventData eventData;
+    auto want = eventData.GetWant();
+    want.SetAction(EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON);
+    want.SetParam((const std::string)"12", 56);
+    want.SetParam((const std::string)"34", (const std::string)"34");
+    want.SetParam((const std::string)"abc", (const std::string)"abc");
+    want.SetParam((const std::string)"xxx", true);
+    want.SetParam((const std::string)"yyy", false);
+    eventData.SetWant(want);
+    commonEventCollect->SaveOnDemandReasonExtraData(eventData);
+
+    bool ret = commonEventCollect->CheckCondition(condition);
+    EXPECT_EQ(ret, true);
+    DTEST_LOG << "SaveOnDemandReasonExtraData003 end" << std::endl;
+}
+
+/**
+ * @tc.name: CheckCondition001
+ * @tc.desc: test CheckCondition condition null && event null
+ * @tc.type: FUNC
+ * @tc.require: I6W735
+ */
+HWTEST_F(CommonEventCollectTest, CheckCondition001, TestSize.Level3)
+{
+    DTEST_LOG << " CheckCondition001 BEGIN" << std::endl;
+    sptr<CommonEventCollect> commonEventCollect = new CommonEventCollect(nullptr);
+    OnDemandCondition condition;
+    std::map<std::string, std::string> extraMessages1;
+    commonEventCollect->commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON] =extraMessages1;
+    bool ret = commonEventCollect->CheckCondition(condition);
+    EXPECT_EQ(ret, true);
+    DTEST_LOG << " CheckCondition001 END" << std::endl;
+}
+/**
+ * @tc.name: CheckCondition002
+ * @tc.desc: test CheckCondition condition is pass
+ * @tc.type: FUNC
+ * @tc.require: I6W735
+ */
+HWTEST_F(CommonEventCollectTest, CheckCondition002, TestSize.Level3)
+{
+    DTEST_LOG << " CheckCondition002 BEGIN" << std::endl;
+    sptr<CommonEventCollect> commonEventCollect = new CommonEventCollect(nullptr);
+    std::map<std::string, std::string> extraMessages1;
+    extraMessages1["12"] = "56";
+    extraMessages1["34"] = "34";
+    OnDemandCondition condition;
+    condition.name = EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON;
+    condition.extraMessages = extraMessages1;
+    commonEventCollect->commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON] =
+    extraMessages1;
+    bool ret = commonEventCollect->CheckCondition(condition);
+    EXPECT_EQ(ret, true);
+    DTEST_LOG << " CheckCondition002 END" << std::endl;
+}
+/**
+ * @tc.name: CheckCondition003
+ * @tc.desc: test CheckCondition condition not pass
+ * @tc.type: FUNC
+ * @tc.require: I6W735
+ */
+HWTEST_F(CommonEventCollectTest, CheckCondition003, TestSize.Level3)
+{
+    DTEST_LOG << " CheckCondition003 BEGIN" << std::endl;
+    sptr<CommonEventCollect> commonEventCollect = new CommonEventCollect(nullptr);
+    std::map<std::string, std::string> extraMessages1;
+    extraMessages1["12"] = "56";
+    extraMessages1["34"] = "34";
+    OnDemandCondition condition;
+    condition.name = EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON;
+    condition.extraMessages = extraMessages1;
+    std::map<std::string, std::string> extraMessages;
+    extraMessages["12"] = "56";
+    commonEventCollect->commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON] =
+    extraMessages;
+    bool ret = commonEventCollect->CheckCondition(condition);
+    EXPECT_EQ(ret, false);
+    DTEST_LOG << " CheckCondition003 END" << std::endl;
+}
+/**
+ * @tc.name: CheckCondition004
+ * @tc.desc: test CheckCondition event is null && condition not null
+ * @tc.type: FUNC
+ * @tc.require: I6W735
+ */
+HWTEST_F(CommonEventCollectTest, CheckCondition004, TestSize.Level3)
+{
+    DTEST_LOG << " CheckCondition004 BEGIN" << std::endl;
+    sptr<CommonEventCollect> commonEventCollect = new CommonEventCollect(nullptr);
+    std::map<std::string, std::string> extraMessages1;
+    extraMessages1["12"] = "56";
+    extraMessages1["34"] = "34";
+    OnDemandCondition condition;
+    condition.name = EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON;
+    condition.extraMessages = extraMessages1;
+    std::map<std::string, std::string> extraMessages;
+    commonEventCollect->commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON] =
+    extraMessages;
+    bool ret = commonEventCollect->CheckCondition(condition);
+    EXPECT_EQ(ret, false);
+    DTEST_LOG << " CheckCondition004 END" << std::endl;
+}
+/**
+ * @tc.name: CheckCondition005
+ * @tc.desc: test CheckCondition condition value  is ""
+ * @tc.type: FUNC
+ * @tc.require: I6W735
+ */
+HWTEST_F(CommonEventCollectTest, CheckCondition005, TestSize.Level3)
+{
+    DTEST_LOG << " CheckCondition005 BEGIN" << std::endl;
+    sptr<CommonEventCollect> commonEventCollect = new CommonEventCollect(nullptr);
+    std::map<std::string, std::string> extraMessages1;
+    extraMessages1["12"] = "56";
+    extraMessages1["34"] = "";
+    OnDemandCondition condition;
+    condition.name = EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON;
+    condition.extraMessages = extraMessages1;
+    std::map<std::string, std::string> extraMessages;
+    extraMessages["12"] = "56";
+    extraMessages["34"] = "34";
+    commonEventCollect->commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON] =
+    extraMessages;
+    bool ret = commonEventCollect->CheckCondition(condition);
+    EXPECT_EQ(ret, true);
+    DTEST_LOG << " CheckCondition005 END" << std::endl;
+}
 } // namespace OHOS
