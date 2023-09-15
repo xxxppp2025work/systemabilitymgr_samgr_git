@@ -473,6 +473,20 @@ void ParseUtil::GetOnDemandArrayFromJson(int32_t eventId, const nlohmann::json& 
         }
     }
 }
+void ParseUtil::GetOnDemandExtraMessagesFromJson(const nlohmann::json& obj,
+    const std::string& key, std::map<std::string, std::string>& out)
+{
+    if (obj.find(key.c_str()) == obj.end() || !obj[key.c_str()].is_object()) {
+        return;
+    }
+    for (auto &it: obj[key.c_str()].items()) {
+        if (it.value().is_string()) {
+            out[it.key()] = it.value();
+        } else {
+            HILOGW("extra-mesasge: not string type");
+        }
+    }
+}
 
 void ParseUtil::GetOnDemandConditionsFromJson(const nlohmann::json& obj,
     const std::string& key, std::vector<OnDemandCondition>& out)
@@ -504,7 +518,9 @@ void ParseUtil::GetOnDemandConditionsFromJson(const nlohmann::json& obj,
             HILOGW("invalid condition eventId: %{public}s", type.c_str());
             continue;
         }
-        OnDemandCondition conditionEvent = {eventId, name, value};
+        std::map<std::string,std::string> extraMessages;
+        GetOnDemandExtraMessagesFromJson(condition,"extra-message",extraMessages);
+        OnDemandCondition conditionEvent = {eventId, name, value,extraMessages};
         out.emplace_back(conditionEvent);
     }
 }

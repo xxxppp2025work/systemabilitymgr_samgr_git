@@ -16,6 +16,7 @@
 #ifndef SAMGR_INTERFACE_INNERKITS_COMMOM_INCLUDE_SAPROFILE_H
 #define SAMGR_INTERFACE_INNERKITS_COMMOM_INCLUDE_SAPROFILE_H
 
+#include <map>
 #include <string>
 #include <vector>
 
@@ -46,6 +47,7 @@ struct OnDemandCondition {
     int32_t eventId;
     std::string name;
     std::string value;
+    std::map<std::string,std::string> extraMessages;
 };
 
 struct OnDemandEvent {

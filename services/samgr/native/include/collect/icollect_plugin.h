@@ -34,6 +34,7 @@ public:
     virtual int32_t OnStop() = 0;
     virtual void Init(const std::list<SaProfile>& saProfiles) {};
     virtual bool CheckCondition(const OnDemandCondition& condition) { return false; };
+    virtual bool CheckCommonEventState(const std::string& key,const std::string& value) { return false; };
     virtual bool GetOnDemandReasonExtraData(int64_t extraDataId, OnDemandReasonExtraData& extraData) { return false; };
     virtual int32_t AddCollectEvent(const OnDemandEvent& event) { return ERR_OK; };
     void ReportEvent(const OnDemandEvent& event);
