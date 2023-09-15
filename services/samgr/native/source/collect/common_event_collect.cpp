@@ -72,9 +72,12 @@ void CommonEventCollect::Init(const std::list<SaProfile>& onDemandSaProfiles)
 {
     {
         std::lock_guard<std::mutex> autoLock(commonEventStateLock_);
-        commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON] = EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON;
-        commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_DISCHARGING] = EventFwk::CommonEventSupport::COMMON_EVENT_DISCHARGING;
-        commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_POWER_DISCONNECTED] = EventFwk::CommonEventSupport::COMMON_EVENT_POWER_DISCONNECTED;
+        commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON] =
+        EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON;
+        commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_DISCHARGING] =
+        EventFwk::CommonEventSupport::COMMON_EVENT_DISCHARGING;
+        commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_POWER_DISCONNECTED] =
+        EventFwk::CommonEventSupport::COMMON_EVENT_POWER_DISCONNECTED;
     }
     std::lock_guard<std::mutex> autoLock(commomEventLock_);
     commonEventNames_.insert(EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON);
@@ -164,38 +167,44 @@ void CommonEventCollect::SaveAction(const std::string& action)
 {
     std::lock_guard<std::mutex> autoLock(commonEventStateLock_);
     if (action == EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON) {
-        commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON]=EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON;
+        commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON]=
+        EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON;
         commonEventState_.erase(EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_OFF);
     } else if (action == EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_OFF) {
-        commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_OFF]=EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_OFF;
+        commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_OFF]=
+        EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_OFF;
         commonEventState_.erase(EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON);
     } else if (action == EventFwk::CommonEventSupport::COMMON_EVENT_CHARGING) {
-        commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_CHARGING]=EventFwk::CommonEventSupport::COMMON_EVENT_CHARGING;
+        commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_CHARGING]=
+        EventFwk::CommonEventSupport::COMMON_EVENT_CHARGING;
         commonEventState_.erase(EventFwk::CommonEventSupport::COMMON_EVENT_DISCHARGING);
     } else if (action == EventFwk::CommonEventSupport::COMMON_EVENT_DISCHARGING) {
-        commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_DISCHARGING] = EventFwk::CommonEventSupport::COMMON_EVENT_DISCHARGING;
+        commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_DISCHARGING]=
+        EventFwk::CommonEventSupport::COMMON_EVENT_DISCHARGING;
         commonEventState_.erase(EventFwk::CommonEventSupport::COMMON_EVENT_CHARGING);
     } else if (action == EventFwk::CommonEventSupport::COMMON_EVENT_POWER_CONNECTED) {
-        commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_POWER_CONNECTED]=EventFwk::CommonEventSupport::COMMON_EVENT_POWER_CONNECTED;
+        commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_POWER_CONNECTED]=
+        EventFwk::CommonEventSupport::COMMON_EVENT_POWER_CONNECTED;
         commonEventState_.erase(EventFwk::CommonEventSupport::COMMON_EVENT_POWER_DISCONNECTED);
     } else if (action == EventFwk::CommonEventSupport::COMMON_EVENT_POWER_DISCONNECTED) {
-        commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_POWER_DISCONNECTED]=EventFwk::CommonEventSupport::COMMON_EVENT_POWER_DISCONNECTED;
+        commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_POWER_DISCONNECTED]=
+        EventFwk::CommonEventSupport::COMMON_EVENT_POWER_DISCONNECTED;
         commonEventState_.erase(EventFwk::CommonEventSupport::COMMON_EVENT_POWER_CONNECTED);
     }
 }
 
 bool CommonEventCollect::CheckCondition(const OnDemandCondition& condition)
 {
-    if("" == condition.name){
+    if ("" == condition.name) {
         return true;
     }
     std::lock_guard<std::mutex> autoLock(commonEventStateLock_);
     return condition.name == commonEventState_[condition.name];
 }
 
-bool CommonEventCollect::CheckCommonEventState(const std::string& key,const std::string& value)
+bool CommonEventCollect::CheckCommonEventState(const std::string& key, const std::string& value)
 {
-    if("" == key){
+    if ("" == key) {
         return true;
     }
     std::lock_guard<std::mutex> autoLock(commonEventStateLock_);

@@ -111,16 +111,17 @@ bool DeviceStatusCollectManager::IsSameEvent(const OnDemandEvent& ev1, const OnD
     return (ev1.eventId == ev2.eventId && ev1.name == ev2.name && (ev1.value == ev2.value || "" == ev2.value));
 }
 
-bool DeviceStatusCollectManager::CheckConditionExtraMessage(const OnDemandCondition& condition){
+bool DeviceStatusCollectManager::CheckConditionExtraMessage(const OnDemandCondition& condition)
+{
     if (condition.extraMessages.empty()) {
         return true;
     }
-    for(auto extraMessage : condition.extraMessages){
-        if(extraMessage.second == ""){
+    for(auto extraMessage : condition.extraMessages) {
+        if(extraMessage.second == "") {
             continue;
         }
         
-        return collectPluginMap_[condition.eventId]->CheckCommonEventState(extraMessage.first,extraMessage.second);
+        return collectPluginMap_[condition.eventId]->CheckCommonEventState(extraMessage.first, extraMessage.second);
     }
     return true;
 }
@@ -148,7 +149,7 @@ bool DeviceStatusCollectManager::CheckConditions(const OnDemandEvent& onDemandEv
         if (!CheckConditionExtraMessage(condition)) {
             HILOGI("CheckCondition condition-extramessage: not pass");
             return false;
-        }else{
+        } else {
             HILOGI("CheckCondition condition-extramessage: pass");
         }
     }

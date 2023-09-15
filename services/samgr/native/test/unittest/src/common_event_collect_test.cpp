@@ -361,7 +361,7 @@ HWTEST_F(CommonEventCollectTest, CheckCommonEventState001, TestSize.Level3)
 }
 /**
  * @tc.name: CheckCommonEventState002
- * @tc.desc: test CheckCommonEventState commonEventState_ not key 
+ * @tc.desc: test CheckCommonEventState commonEventState_ not key
  * @tc.type: FUNC
  * @tc.require: I6W735
  */
@@ -369,7 +369,8 @@ HWTEST_F(CommonEventCollectTest, CheckCommonEventState002, TestSize.Level3)
 {
     DTEST_LOG << " CheckCommonEventState001 BEGIN" << std::endl;
     sptr<CommonEventCollect> commonEventCollect = new CommonEventCollect(nullptr);
-    bool ret = commonEventCollect->CheckCommonEventState(EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON, EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON);
+    bool ret = commonEventCollect->CheckCommonEventState(EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON,
+    EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON);
     EXPECT_EQ(ret, false);
     DTEST_LOG << " CheckCommonEventState002 END" << std::endl;
 }
@@ -383,8 +384,10 @@ HWTEST_F(CommonEventCollectTest, CheckCommonEventState003, TestSize.Level3)
 {
     DTEST_LOG << " CheckCommonEventState003 BEGIN" << std::endl;
     sptr<CommonEventCollect> commonEventCollect = new CommonEventCollect(nullptr);
-    commonEventCollect->commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON] = EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON;
-    bool ret = commonEventCollect->CheckCommonEventState(EventFwk::CommonEventSupport::COMMON_EVENT_DISCHARGING, EventFwk::CommonEventSupport::COMMON_EVENT_DISCHARGING);
+    commonEventCollect->commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON]=
+    EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON;
+    bool ret = commonEventCollect->CheckCommonEventState(EventFwk::CommonEventSupport::COMMON_EVENT_DISCHARGING,
+    EventFwk::CommonEventSupport::COMMON_EVENT_DISCHARGING);
     EXPECT_EQ(ret, false);
     DTEST_LOG << " CheckCommonEventState003 END" << std::endl;
 }
@@ -398,14 +401,16 @@ HWTEST_F(CommonEventCollectTest, CheckCommonEventState004, TestSize.Level3)
 {
     DTEST_LOG << " CheckCommonEventState004 BEGIN" << std::endl;
     sptr<CommonEventCollect> commonEventCollect = new CommonEventCollect(nullptr);
-    commonEventCollect->commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON] = EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON;
-    bool ret = commonEventCollect->CheckCommonEventState(EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON, EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON);
+    commonEventCollect->commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON] =
+    EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON;
+    bool ret = commonEventCollect->CheckCommonEventState(EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON,
+    EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON);
     EXPECT_EQ(ret, true);
     DTEST_LOG << " CheckCommonEventState004 END" << std::endl;
 }
 /**
  * @tc.name: CheckCondition001
- * @tc.desc: test CheckCondition condition 
+ * @tc.desc: test CheckCondition condition
  * @tc.type: FUNC
  * @tc.require: I6W735
  */
@@ -414,14 +419,15 @@ HWTEST_F(CommonEventCollectTest, CheckCondition001, TestSize.Level3)
     DTEST_LOG << " CheckCondition001 BEGIN" << std::endl;
     sptr<CommonEventCollect> commonEventCollect = new CommonEventCollect(nullptr);
     OnDemandCondition condition;
-    commonEventCollect->commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON] = EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON;
+    commonEventCollect->commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON] =
+    EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON;
     bool ret = commonEventCollect->CheckCondition(condition);
     EXPECT_EQ(ret, true);
     DTEST_LOG << " CheckCondition001 END" << std::endl;
 }
 /**
  * @tc.name: CheckCondition002
- * @tc.desc: test CheckCondition condition is pass 
+ * @tc.desc: test CheckCondition condition is pass
  * @tc.type: FUNC
  * @tc.require: I6W735
  */
@@ -431,14 +437,15 @@ HWTEST_F(CommonEventCollectTest, CheckCondition002, TestSize.Level3)
     sptr<CommonEventCollect> commonEventCollect = new CommonEventCollect(nullptr);
     OnDemandCondition condition;
     condition.name = EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON;
-    commonEventCollect->commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON] = EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON;
+    commonEventCollect->commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON] =
+    EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON;
     bool ret = commonEventCollect->CheckCondition(condition);
     EXPECT_EQ(ret, true);
     DTEST_LOG << " CheckCondition002 END" << std::endl;
 }
 /**
  * @tc.name: CheckCondition003
- * @tc.desc: test CheckCondition condition not pass 
+ * @tc.desc: test CheckCondition condition not pass
  * @tc.type: FUNC
  * @tc.require: I6W735
  */
@@ -448,14 +455,15 @@ HWTEST_F(CommonEventCollectTest, CheckCondition003, TestSize.Level3)
     sptr<CommonEventCollect> commonEventCollect = new CommonEventCollect(nullptr);
     OnDemandCondition condition;
     condition.name = EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_OFF;
-    commonEventCollect->commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON] = EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON;
+    commonEventCollect->commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON] =
+    EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON;
     bool ret = commonEventCollect->CheckCondition(condition);
     EXPECT_EQ(ret, false);
     DTEST_LOG << " CheckCondition003 END" << std::endl;
 }
 /**
  * @tc.name: CheckCondition004
- * @tc.desc: test CheckCondition commonEventState_  not pass 
+ * @tc.desc: test CheckCondition commonEventState_  not pass
  * @tc.type: FUNC
  * @tc.require: I6W735
  */
@@ -480,12 +488,8 @@ HWTEST_F(CommonEventCollectTest, CheckCondition005, TestSize.Level3)
     DTEST_LOG << " CheckCondition005 BEGIN" << std::endl;
     sptr<CommonEventCollect> commonEventCollect = new CommonEventCollect(nullptr);
     OnDemandCondition condition;
-    commonEventCollect->commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON] = "";
+    commonEventCollect->commonEventState_[EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON] = "" ;
     condition.name = EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_OFF;
-    DTEST_LOG << " CheckCondition005 COMMON_EVENT_DISCHARGING " << EventFwk::CommonEventSupport::COMMON_EVENT_DISCHARGING << std::endl;
-    DTEST_LOG << " CheckCondition005 COMMON_EVENT_POWER_DISCONNECTED " << EventFwk::CommonEventSupport::COMMON_EVENT_POWER_DISCONNECTED << std::endl;
-    DTEST_LOG << " CheckCondition005 COMMON_EVENT_POWER_CONNECTED " << EventFwk::CommonEventSupport::COMMON_EVENT_POWER_CONNECTED << std::endl;
-    DTEST_LOG << " CheckCondition005 COMMON_EVENT_CHARGING " << EventFwk::CommonEventSupport::COMMON_EVENT_CHARGING << std::endl;
     bool ret = commonEventCollect->CheckCondition(condition);
     EXPECT_EQ(ret, false);
     DTEST_LOG << " CheckCondition005 END" << std::endl;

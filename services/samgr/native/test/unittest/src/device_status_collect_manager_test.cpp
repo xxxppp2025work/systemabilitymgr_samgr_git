@@ -658,7 +658,6 @@ HWTEST_F(DeviceStatusCollectManagerTest, CheckConditions006, TestSize.Level3)
     sptr<DeviceStatusCollectManager> collect = new DeviceStatusCollectManager();
     std::list<SaProfile> saProfiles;
     sptr<MockCollectPlugin> mockCollectPlugin = new MockCollectPlugin(collect);
-    // mockCollectPlugin->mockCheckConditionResult_ = true;
     collect->collectPluginMap_[MOCK_PLUGIN] = mockCollectPlugin;
     OnDemandCondition condition;
     condition.eventId = MOCK_PLUGIN;
@@ -687,7 +686,7 @@ HWTEST_F(DeviceStatusCollectManagerTest, CheckConditionExtraMessage001, TestSize
     sptr<DeviceStatusCollectManager> collect = new DeviceStatusCollectManager();
     std::list<SaProfile> saProfiles;
     OnDemandCondition condition;
-    std::map<std::string,std::string> extraMessages;
+    std::map<std::string, std::string> extraMessages;
     bool result = collect->CheckConditionExtraMessage(condition);
     EXPECT_EQ(result, true);
     DTEST_LOG << " CheckConditionExtraMessage001 END" << std::endl;
@@ -706,7 +705,7 @@ HWTEST_F(DeviceStatusCollectManagerTest, CheckConditionExtraMessage002, TestSize
     std::list<SaProfile> saProfiles;
     collect->collectPluginMap_[MOCK_PLUGIN] = new MockCollectPlugin(collect);
     OnDemandCondition condition;
-    std::map<std::string,std::string> extraMessages;
+    std::map<std::string, std::string> extraMessages;
     extraMessages[EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON] = "";
     condition.extraMessages = extraMessages;
     condition.eventId = MOCK_PLUGIN;
@@ -728,7 +727,7 @@ HWTEST_F(DeviceStatusCollectManagerTest, CheckConditionExtraMessage003, TestSize
     std::list<SaProfile> saProfiles;
     collect->collectPluginMap_[MOCK_PLUGIN] = new MockCollectPlugin(collect);
     OnDemandCondition condition;
-    std::map<std::string,std::string> extraMessages;
+    std::map<std::string, std::string> extraMessages;
     extraMessages[EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON] = EventFwk::CommonEventSupport::COMMON_EVENT_SCREEN_ON;
     extraMessages[EventFwk::CommonEventSupport::COMMON_EVENT_POWER_CONNECTED] = "";
     condition.extraMessages = extraMessages;

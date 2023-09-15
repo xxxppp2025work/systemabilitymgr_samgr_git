@@ -47,7 +47,7 @@ struct OnDemandCondition {
     int32_t eventId;
     std::string name;
     std::string value;
-    std::map<std::string,std::string> extraMessages;
+    std::map<std::string, std::string> extraMessages;
 };
 
 struct OnDemandEvent {

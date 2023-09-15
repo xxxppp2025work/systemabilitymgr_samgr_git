@@ -518,9 +518,9 @@ void ParseUtil::GetOnDemandConditionsFromJson(const nlohmann::json& obj,
             HILOGW("invalid condition eventId: %{public}s", type.c_str());
             continue;
         }
-        std::map<std::string,std::string> extraMessages;
-        GetOnDemandExtraMessagesFromJson(condition,"extra-message",extraMessages);
-        OnDemandCondition conditionEvent = {eventId, name, value,extraMessages};
+        std::map<std::string, std::string> extraMessages;
+        GetOnDemandExtraMessagesFromJson(condition, "extra-message", extraMessages);
+        OnDemandCondition conditionEvent = {eventId, name, value, extraMessages};
         out.emplace_back(conditionEvent);
     }
 }
