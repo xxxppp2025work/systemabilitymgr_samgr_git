@@ -21,9 +21,11 @@
 
 #define private public
 #include "device_status_collect_manager.h"
+#include "common_event_collect.h"
 #ifdef SUPPORT_COMMON_EVENT
 #include "common_event_collect.h"
 #include "device_switch_collect.h"
+#include "common_event_manager.h"
 #endif
 
 using namespace std;
@@ -309,6 +311,162 @@ HWTEST_F(DeviceStatusCollectManagerTest, CheckConditions005, TestSize.Level3)
     EXPECT_EQ(result, true);
     DTEST_LOG << " CheckConditions005 END" << std::endl;
 }
+
+/**
+ * @tc.name: CheckExtraMessage001
+ * @tc.desc: test CheckExtraMessage, with empty SaProFile.
+ * @tc.type: FUNC
+ * @tc.require: I6JE38
+ */
+HWTEST_F(DeviceStatusCollectManagerTest, CheckExtraMessage001, TestSize.Level3)
+{
+    DTEST_LOG << " CheckExtraMessage001 BEGIN" << std::endl;
+    sptr<DeviceStatusCollectManager> collect = new DeviceStatusCollectManager();
+    OnDemandEvent event, profile;
+    bool result = collect->CheckExtraMessage(event, profile);
+    EXPECT_EQ(result, true);
+    DTEST_LOG << " CheckExtraMessage001 END" << std::endl;
+}
+
+/**
+ * @tc.name: CheckExtraMessage002
+ * @tc.desc: test CheckExtraMessage, with error extra data in event.
+ * @tc.type: FUNC
+ * @tc.require: I6JE38
+ */
+HWTEST_F(DeviceStatusCollectManagerTest, CheckExtraMessage002, TestSize.Level3)
+{
+    DTEST_LOG << " CheckExtraMessage002 BEGIN" << std::endl;
+    sptr<DeviceStatusCollectManager> collect = new DeviceStatusCollectManager();
+    OnDemandEvent event, profile;
+    event.eventId = -1;
+    profile.extraMessages["1"] = "1";
+    bool result = collect->CheckExtraMessage(event, profile);
+    EXPECT_EQ(result, false);
+    DTEST_LOG << " CheckExtraMessage002 END" << std::endl;
+}
+
+/**
+ * @tc.name: CheckExtraMessage003
+ * @tc.desc: test CheckExtraMessage, check pass
+ * @tc.type: FUNC
+ * @tc.require: I6JE38
+ */
+HWTEST_F(DeviceStatusCollectManagerTest, CheckExtraMessage003, TestSize.Level3)
+{
+    DTEST_LOG << " CheckExtraMessage003 BEGIN" << std::endl;
+    sptr<DeviceStatusCollectManager> collectManager = new DeviceStatusCollectManager();
+    sptr<CommonEventCollect> commonEventCollect = new CommonEventCollect(nullptr);
+    auto runner = AppExecFwk::EventRunner::Create("collect_test1");
+    commonEventCollect->workHandler_ = std::make_shared<AppExecFwk::EventHandler>(runner);
+
+    std::map<std::string, std::string> want;
+    want["1"] = "1";
+    OnDemandReasonExtraData extraData = OnDemandReasonExtraData(1, "", want);
+    commonEventCollect->extraDatas_[1] = extraData;
+    OnDemandEvent event, profile;
+    event.extraDataId = 1;
+    profile.extraMessages["1"] = "1";
+
+    collectManager->collectPluginMap_.clear();
+    collectManager->collectPluginMap_[COMMON_EVENT] = commonEventCollect;
+    OnDemandReasonExtraData onDemandReasonExtraData;
+    bool result = collectManager->CheckExtraMessage(event, profile);
+    EXPECT_EQ(result, true);
+    DTEST_LOG << " CheckExtraMessage003 END" << std::endl;
+}
+
+/**
+ * @tc.name: CheckExtraMessage004
+ * @tc.desc: test CheckExtraMessage, with empty value in SaProFile
+ * @tc.type: FUNC
+ * @tc.require: I6JE38
+ */
+HWTEST_F(DeviceStatusCollectManagerTest, CheckExtraMessage004, TestSize.Level3)
+{
+    DTEST_LOG << " CheckExtraMessage004 BEGIN" << std::endl;
+    sptr<DeviceStatusCollectManager> collectManager = new DeviceStatusCollectManager();
+    sptr<CommonEventCollect> commonEventCollect = new CommonEventCollect(nullptr);
+    auto runner = AppExecFwk::EventRunner::Create("collect_test1");
+    commonEventCollect->workHandler_ = std::make_shared<AppExecFwk::EventHandler>(runner);
+
+    std::map<std::string, std::string> want;
+    want["1"] = "1";
+    OnDemandReasonExtraData extraData = OnDemandReasonExtraData(1, "", want);
+    commonEventCollect->extraDatas_[1] = extraData;
+    OnDemandEvent event, profile;
+    event.extraDataId = 1;
+    profile.extraMessages["1"] = "";
+
+    collectManager->collectPluginMap_.clear();
+    collectManager->collectPluginMap_[COMMON_EVENT] = commonEventCollect;
+    OnDemandReasonExtraData onDemandReasonExtraData;
+    bool result = collectManager->CheckExtraMessage(event, profile);
+    EXPECT_EQ(result, true);
+    DTEST_LOG << " CheckExtraMessage004 END" << std::endl;
+}
+
+/**
+ * @tc.name: CheckExtraMessage005
+ * @tc.desc: test CheckExtraMessage, with unmatched key
+ * @tc.type: FUNC
+ * @tc.require: I6JE38
+ */
+HWTEST_F(DeviceStatusCollectManagerTest, CheckExtraMessage005, TestSize.Level3)
+{
+    DTEST_LOG << " CheckExtraMessage005 BEGIN" << std::endl;
+    sptr<DeviceStatusCollectManager> collectManager = new DeviceStatusCollectManager();
+    sptr<CommonEventCollect> commonEventCollect = new CommonEventCollect(nullptr);
+    auto runner = AppExecFwk::EventRunner::Create("collect_test1");
+    commonEventCollect->workHandler_ = std::make_shared<AppExecFwk::EventHandler>(runner);
+
+    std::map<std::string, std::string> want;
+    want["1"] = "1";
+    OnDemandReasonExtraData extraData = OnDemandReasonExtraData(1, "", want);
+    commonEventCollect->extraDatas_[1] = extraData;
+    OnDemandEvent event, profile;
+    event.extraDataId = 1;
+    profile.extraMessages["2"] = "1";
+
+    collectManager->collectPluginMap_.clear();
+    collectManager->collectPluginMap_[COMMON_EVENT] = commonEventCollect;
+    OnDemandReasonExtraData onDemandReasonExtraData;
+    bool result = collectManager->CheckExtraMessage(event, profile);
+    EXPECT_EQ(result, false);
+    DTEST_LOG << " CheckExtraMessage005 END" << std::endl;
+}
+
+
+/**
+ * @tc.name: CheckExtraMessage006
+ * @tc.desc: test CheckExtraMessage, with unmatched value
+ * @tc.type: FUNC
+ * @tc.require: I6JE38
+ */
+HWTEST_F(DeviceStatusCollectManagerTest, CheckExtraMessage006, TestSize.Level3)
+{
+    DTEST_LOG << " CheckExtraMessage006 BEGIN" << std::endl;
+    sptr<DeviceStatusCollectManager> collectManager = new DeviceStatusCollectManager();
+    sptr<CommonEventCollect> commonEventCollect = new CommonEventCollect(nullptr);
+    auto runner = AppExecFwk::EventRunner::Create("collect_test1");
+    commonEventCollect->workHandler_ = std::make_shared<AppExecFwk::EventHandler>(runner);
+
+    std::map<std::string, std::string> want;
+    want["1"] = "1";
+    OnDemandReasonExtraData extraData = OnDemandReasonExtraData(1, "", want);
+    commonEventCollect->extraDatas_[1] = extraData;
+    OnDemandEvent event, profile;
+    event.extraDataId = 1;
+    profile.extraMessages["1"] = "2";
+
+    collectManager->collectPluginMap_.clear();
+    collectManager->collectPluginMap_[COMMON_EVENT] = commonEventCollect;
+    OnDemandReasonExtraData onDemandReasonExtraData;
+    bool result = collectManager->CheckExtraMessage(event, profile);
+    EXPECT_EQ(result, false);
+    DTEST_LOG << " CheckExtraMessage006 END" << std::endl;
+}
+
 
 /**
  * @tc.name: ReportEvent001
