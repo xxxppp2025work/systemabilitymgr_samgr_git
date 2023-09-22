@@ -35,8 +35,8 @@
 #include "parse_util.h"
 #include "parameter.h"
 #include "parameters.h"
+#include "process/system_process_manager.h"
 #include "sam_log.h"
-#include "service_control.h"
 #include "string_ex.h"
 #include "system_ability_manager_dumper.h"
 #include "tools.h"
@@ -94,7 +94,6 @@ SystemAbilityManager::~SystemAbilityManager()
 void SystemAbilityManager::Init()
 {
     abilityDeath_ = sptr<IRemoteObject::DeathRecipient>(new AbilityDeathRecipient());
-    systemProcessDeath_ = sptr<IRemoteObject::DeathRecipient>(new SystemProcessDeathRecipient());
     abilityStatusDeath_ = sptr<IRemoteObject::DeathRecipient>(new AbilityStatusDeathRecipient());
     abilityCallbackDeath_ = sptr<IRemoteObject::DeathRecipient>(new AbilityCallbackDeathRecipient());
     remoteCallbackDeath_ = sptr<IRemoteObject::DeathRecipient>(new RemoteCallbackDeathRecipient());
@@ -105,9 +104,10 @@ void SystemAbilityManager::Init()
         workHandler_ = make_shared<AppExecFwk::EventHandler>(runner);
         workHandler_->PostTask([]() { Samgr::MemoryGuard cacheGuard; });
     }
-    collectManager_ = sptr<DeviceStatusCollectManager>(new DeviceStatusCollectManager());
     abilityStateScheduler_ = std::make_shared<SystemAbilityStateScheduler>();
+    collectManager_ = sptr<DeviceStatusCollectManager>(new DeviceStatusCollectManager(abilityStateScheduler_));
     InitSaProfile();
+    SystemProcessManager::GetInstance()->Init(abilityStateScheduler_);
     WatchDogInit();
     reportEventTimer_ = std::make_unique<Utils::Timer>("DfxReporter");
     OndemandLoadForPerf();
@@ -405,106 +405,6 @@ int32_t SystemAbilityManager::UpdateOnDemandPolicy(int32_t systemAbilityId, OnDe
     return ERR_OK;
 }
 
-void SystemAbilityManager::ProcessOnDemandEvent(const OnDemandEvent& event,
-    const std::list<SaControlInfo>& saControlList)
-{
-    HILOGI("SystemAbilityManager::ProcessEvent eventId:%{public}d name:%{public}s value:%{public}s",
-        event.eventId, event.name.c_str(), event.value.c_str());
-    sptr<ISystemAbilityLoadCallback> callback(new SystemAbilityLoadCallbackStub());
-    if (abilityStateScheduler_ == nullptr) {
-        HILOGE("abilityStateScheduler is nullptr");
-        return;
-    }
-    for (auto& saControl : saControlList) {
-        int32_t result = ERR_INVALID_VALUE;
-        if (saControl.ondemandId == START_ON_DEMAND) {
-            result = CheckStartEnableOnce(event, saControl, callback);
-        } else if (saControl.ondemandId == STOP_ON_DEMAND) {
-            result = CheckStopEnableOnce(event, saControl);
-        } else {
-            HILOGE("ondemandId error");
-        }
-        if (result != ERR_OK) {
-            HILOGE("process ondemand event failed, ondemandId:%{public}d, saId:%{public}d",
-                saControl.ondemandId, saControl.saId);
-        }
-    }
-}
-
-int32_t SystemAbilityManager::CheckStartEnableOnce(const OnDemandEvent& event,
-    const SaControlInfo& saControl, sptr<ISystemAbilityLoadCallback> callback)
-{
-    int32_t result = ERR_INVALID_VALUE;
-    if (saControl.enableOnce) {
-        lock_guard<mutex> autoLock(startEnableOnceLock_);
-        auto iter = startEnableOnceMap_.find(saControl.saId);
-        if (iter != startEnableOnceMap_.end() && IsSameEvent(event, startEnableOnceMap_[saControl.saId])) {
-            HILOGI("ondemand canceled for enable-once, ondemandId:%{public}d, saId:%{public}d",
-                saControl.ondemandId, saControl.saId);
-            return result;
-        }
-        startEnableOnceMap_[saControl.saId].emplace_back(event);
-        HILOGI("startEnableOnceMap_ add saId:%{public}d, eventId:%{public}d",
-            saControl.saId, event.eventId);
-    }
-    auto callingPid = IPCSkeleton::GetCallingPid();
-    LoadRequestInfo loadRequestInfo = {saControl.saId, LOCAL_DEVICE, callback, callingPid, event};
-    result = abilityStateScheduler_->HandleLoadAbilityEvent(loadRequestInfo);
-    if (saControl.enableOnce && result != ERR_OK) {
-        lock_guard<mutex> autoLock(startEnableOnceLock_);
-        auto& events = startEnableOnceMap_[saControl.saId];
-        events.remove(event);
-        if (events.empty()) {
-            startEnableOnceMap_.erase(saControl.saId);
-        }
-        HILOGI("startEnableOnceMap_remove saId:%{public}d, eventId:%{public}d",
-            saControl.saId, event.eventId);
-    }
-    return result;
-}
-
-int32_t SystemAbilityManager::CheckStopEnableOnce(const OnDemandEvent& event,
-    const SaControlInfo& saControl)
-{
-    int32_t result = ERR_INVALID_VALUE;
-    if (saControl.enableOnce) {
-        lock_guard<mutex> autoLock(stopEnableOnceLock_);
-        auto iter = stopEnableOnceMap_.find(saControl.saId);
-        if (iter != stopEnableOnceMap_.end() && IsSameEvent(event, stopEnableOnceMap_[saControl.saId])) {
-            HILOGI("ondemand canceled for enable-once, ondemandId:%{public}d, saId:%{public}d",
-                saControl.ondemandId, saControl.saId);
-            return result;
-        }
-        stopEnableOnceMap_[saControl.saId].emplace_back(event);
-        HILOGI("stopEnableOnceMap_ add saId:%{public}d, eventId:%{public}d",
-            saControl.saId, event.eventId);
-    }
-    UnloadRequestInfo unloadRequestInfo = {saControl.saId, event};
-    result = abilityStateScheduler_->HandleUnloadAbilityEvent(unloadRequestInfo);
-    if (saControl.enableOnce && result != ERR_OK) {
-        lock_guard<mutex> autoLock(stopEnableOnceLock_);
-        auto& events = stopEnableOnceMap_[saControl.saId];
-        events.remove(event);
-        if (events.empty()) {
-            stopEnableOnceMap_.erase(saControl.saId);
-        }
-        HILOGI("stopEnableOnceMap_ remove saId:%{public}d, eventId:%{public}d",
-            saControl.saId, event.eventId);
-    }
-    return result;
-}
-
-bool SystemAbilityManager::IsSameEvent(const OnDemandEvent& event, std::list<OnDemandEvent>& enableOnceList)
-{
-    for (auto iter = enableOnceList.begin(); iter != enableOnceList.end(); iter++) {
-        if (event.eventId == iter->eventId && event.name == iter->name && event.value == iter->value) {
-            HILOGI("event already exits in enable-once list");
-            return true;
-        }
-    }
-    return false;
-}
-
 sptr<IRemoteObject> SystemAbilityManager::GetSystemAbility(int32_t systemAbilityId)
 {
     return CheckSystemAbility(systemAbilityId);
@@ -643,7 +543,7 @@ int32_t SystemAbilityManager::StartOnDemandAbilityInner(const std::u16string& pr
         return ERR_INVALID_VALUE;
     }
     sptr<ILocalAbilityManager> procObject =
-        iface_cast<ILocalAbilityManager>(GetSystemProcess(procName));
+        iface_cast<ILocalAbilityManager>(SystemProcessManager::GetInstance()->GetSystemProcess(procName));
     if (procObject == nullptr) {
         HILOGI("get process:%{public}s fail", Str16ToStr8(procName).c_str());
         return ERR_INVALID_VALUE;
@@ -666,7 +566,7 @@ bool SystemAbilityManager::StopOnDemandAbilityInner(const std::u16string& procNa
     int32_t systemAbilityId, const OnDemandEvent& event)
 {
     sptr<ILocalAbilityManager> procObject =
-        iface_cast<ILocalAbilityManager>(GetSystemProcess(procName));
+        iface_cast<ILocalAbilityManager>(SystemProcessManager::GetInstance()->GetSystemProcess(procName));
     if (procObject == nullptr) {
         HILOGI("get process:%{public}s fail", Str16ToStr8(procName).c_str());
         return false;
@@ -691,12 +591,8 @@ int32_t SystemAbilityManager::AddOnDemandSystemAbilityInfo(int32_t systemAbility
             onDemandAbilityMap_.size());
         return ERR_INVALID_VALUE;
     }
-    {
-        lock_guard<mutex> autoLock(systemProcessMapLock_);
-        if (systemProcessMap_.count(procName) == 0) {
-            HILOGW("AddOnDemandSystemAbilityInfo procName:%{public}s not exist.", Str16ToStr8(procName).c_str());
-            return ERR_INVALID_VALUE;
-        }
+    if (SystemProcessManager::GetInstance()->GetSystemProcess(procName) == nullptr) {
+        return ERR_INVALID_VALUE;
     }
     onDemandAbilityMap_[systemAbilityId] = procName;
     HILOGI("insert onDemand systemAbilityId:%{public}d. size : %{public}zu", systemAbilityId,
@@ -1042,137 +938,32 @@ int32_t SystemAbilityManager::AddSystemAbility(int32_t systemAbilityId, const sp
 int32_t SystemAbilityManager::AddSystemProcess(const u16string& procName,
     const sptr<IRemoteObject>& procObject)
 {
-    if (procName.empty() || procObject == nullptr) {
-        HILOGE("AddSystemProcess empty name or null object!");
-        return ERR_INVALID_VALUE;
-    }
-    {
-        lock_guard<mutex> autoLock(systemProcessMapLock_);
-        size_t procNum = systemProcessMap_.size();
-        if (procNum >= MAX_SERVICES) {
-            HILOGE("AddSystemProcess map size reach MAX_SERVICES already");
-            return ERR_INVALID_VALUE;
-        }
-        systemProcessMap_[procName] = procObject;
-        HILOGI("AddSystemProcess insert %{public}s. size : %{public}zu", Str16ToStr8(procName).c_str(),
-            systemProcessMap_.size());
-    }
-    if (systemProcessDeath_ != nullptr) {
-        bool ret = procObject->AddDeathRecipient(systemProcessDeath_);
-        HILOGW("AddSystemProcess AddDeathRecipient %{public}s!", ret ? "succeed" : "failed");
-    }
-    {
-        lock_guard<mutex> autoLock(startingProcessMapLock_);
-        auto iterStarting = startingProcessMap_.find(procName);
-        if (iterStarting != startingProcessMap_.end()) {
-            int64_t end = GetTickCount();
-            HILOGI("[PerformanceTest] AddSystemProcess start process:%{public}s spend %{public}" PRId64 " ms",
-                Str16ToStr8(procName).c_str(), (end - iterStarting->second));
-            startingProcessMap_.erase(iterStarting);
-        }
-    }
-    if (abilityStateScheduler_ == nullptr) {
-        HILOGE("abilityStateScheduler is nullptr");
-        return ERR_INVALID_VALUE;
-    }
-    auto callingPid = IPCSkeleton::GetCallingPid();
-    auto callingUid = IPCSkeleton::GetCallingUid();
-    ProcessInfo processInfo = {procName, callingPid, callingUid};
-    abilityStateScheduler_->SendProcessStateEvent(processInfo, ProcessStateEvent::PROCESS_STARTED_EVENT);
-    return ERR_OK;
+    return SystemProcessManager::GetInstance()->AddSystemProcess(procName, procObject);
 }
 
 int32_t SystemAbilityManager::RemoveSystemProcess(const sptr<IRemoteObject>& procObject)
 {
-    if (procObject == nullptr) {
-        HILOGW("RemoveSystemProcess null object!");
-        return ERR_INVALID_VALUE;
-    }
-
-    int32_t result = ERR_INVALID_VALUE;
-    std::u16string processName;
-    if (systemProcessDeath_ != nullptr) {
-        procObject->RemoveDeathRecipient(systemProcessDeath_);
-    }
-    {
-        lock_guard<mutex> autoLock(systemProcessMapLock_);
-        for (const auto& [procName, object] : systemProcessMap_) {
-            if (object != procObject) {
-                continue;
-            }
-            std::string name = Str16ToStr8(procName);
-            processName = procName;
-            (void)systemProcessMap_.erase(procName);
-            HILOGI("RemoveSystemProcess process:%{public}s dead, size : %{public}zu", name.c_str(),
-                systemProcessMap_.size());
-            result = ERR_OK;
-            break;
-        }
-    }
-    if (result == ERR_OK) {
-        if (abilityStateScheduler_ == nullptr) {
-            HILOGE("abilityStateScheduler is nullptr");
-            return ERR_INVALID_VALUE;
-        }
-        ProcessInfo processInfo = {processName};
-        abilityStateScheduler_->SendProcessStateEvent(processInfo, ProcessStateEvent::PROCESS_STOPPED_EVENT);
-    } else {
-        HILOGW("RemoveSystemProcess called and not found process.");
-    }
-    return result;
-}
-
-sptr<IRemoteObject> SystemAbilityManager::GetSystemProcess(const u16string& procName)
-{
-    if (procName.empty()) {
-        HILOGE("GetSystemProcess empty name!");
-        return nullptr;
-    }
-
-    lock_guard<mutex> autoLock(systemProcessMapLock_);
-    auto iter = systemProcessMap_.find(procName);
-    if (iter != systemProcessMap_.end()) {
-        HILOGD("process:%{public}s found", Str16ToStr8(procName).c_str());
-        return iter->second;
-    }
-    HILOGE("process:%{public}s not exist", Str16ToStr8(procName).c_str());
-    return nullptr;
+    return SystemProcessManager::GetInstance()->RemoveSystemProcess(procObject);
 }
 
 int32_t SystemAbilityManager::GetSystemProcessInfo(int32_t systemAbilityId, SystemProcessInfo& systemProcessInfo)
 {
-    if (abilityStateScheduler_ == nullptr) {
-        HILOGE("abilityStateScheduler is nullptr");
-        return ERR_INVALID_VALUE;
-    }
-    return abilityStateScheduler_->GetSystemProcessInfo(systemAbilityId, systemProcessInfo);
+    return SystemProcessManager::GetInstance()->GetSystemProcessInfo(systemAbilityId, systemProcessInfo);
 }
 
 int32_t SystemAbilityManager::GetRunningSystemProcess(std::list<SystemProcessInfo>& systemProcessInfos)
 {
-    if (abilityStateScheduler_ == nullptr) {
-        HILOGE("abilityStateScheduler is nullptr");
-        return ERR_INVALID_VALUE;
-    }
-    return abilityStateScheduler_->GetRunningSystemProcess(systemProcessInfos);
+    return SystemProcessManager::GetInstance()->GetRunningSystemProcess(systemProcessInfos);
 }
 
 int32_t SystemAbilityManager::SubscribeSystemProcess(const sptr<ISystemProcessStatusChange>& listener)
 {
-    if (abilityStateScheduler_ == nullptr) {
-        HILOGE("abilityStateScheduler is nullptr");
-        return ERR_INVALID_VALUE;
-    }
-    return abilityStateScheduler_->SubscribeSystemProcess(listener);
+    return SystemProcessManager::GetInstance()->SubscribeSystemProcess(listener);
 }
 
 int32_t SystemAbilityManager::UnSubscribeSystemProcess(const sptr<ISystemProcessStatusChange>& listener)
 {
-    if (abilityStateScheduler_ == nullptr) {
-        HILOGE("abilityStateScheduler is nullptr");
-        return ERR_INVALID_VALUE;
-    }
-    return abilityStateScheduler_->UnSubscribeSystemProcess(listener);
+    return SystemProcessManager::GetInstance()->UnSubscribeSystemProcess(listener);
 }
 
 int32_t SystemAbilityManager::GetOnDemandReasonExtraData(int64_t extraDataId, MessageParcel& extraDataParcel)
@@ -1246,7 +1037,7 @@ void SystemAbilityManager::SendCheckLoadedMsg(int32_t systemAbilityId, const std
             return;
         }
         abilityStateScheduler_->SendAbilityStateEvent(systemAbilityId, AbilityStateEvent::ABILITY_LOAD_FAILED_EVENT);
-        (void)GetSystemProcess(name);
+        (void)SystemProcessManager::GetInstance()->GetSystemProcess(name);
     };
     bool ret = workHandler_->PostTask(delayTask, ToString(systemAbilityId), CHECK_LOADED_DELAY_TIME);
     HILOGI("SendCheckLoadedMsg PostTask name : %{public}d!, ret : %{public}s",
@@ -1256,14 +1047,7 @@ void SystemAbilityManager::SendCheckLoadedMsg(int32_t systemAbilityId, const std
 void SystemAbilityManager::CleanCallbackForLoadFailed(int32_t systemAbilityId, const std::u16string& name,
     const std::string& srcDeviceId, const sptr<ISystemAbilityLoadCallback>& callback)
 {
-    {
-        lock_guard<mutex> autoLock(startingProcessMapLock_);
-        auto iterStarting = startingProcessMap_.find(name);
-        if (iterStarting != startingProcessMap_.end()) {
-            HILOGI("CleanCallback clean process:%{public}s", Str16ToStr8(name).c_str());
-            startingProcessMap_.erase(iterStarting);
-        }
-    }
+    SystemProcessManager::GetInstance()->RemoveStartingSystemProcess(name);
     lock_guard<recursive_mutex> autoLock(onDemandLock_);
     auto iter = startingAbilityMap_.find(systemAbilityId);
     if (iter == startingAbilityMap_.end()) {
@@ -1354,26 +1138,10 @@ void SystemAbilityManager::NotifySystemAbilityLoadFail(int32_t systemAbilityId,
     callback->OnLoadSystemAbilityFail(systemAbilityId);
 }
 
-int32_t SystemAbilityManager::StartDynamicSystemProcess(const std::u16string& name,
-    int32_t systemAbilityId, const OnDemandEvent& event)
-{
-    std::string eventStr = std::to_string(systemAbilityId) + "#" + std::to_string(event.eventId) + "#"
-        + event.name + "#" + event.value + "#" + std::to_string(event.extraDataId) + "#";
-    auto extraArgv = eventStr.c_str();
-    auto result = ServiceControlWithExtra(Str16ToStr8(name).c_str(), ServiceAction::START, &extraArgv, 1);
-    HILOGI("StartDynamicSystemProcess call ServiceControlWithExtra result:%{public}d!", result);
-    return (result == 0) ? ERR_OK : ERR_INVALID_VALUE;
-}
-
 int32_t SystemAbilityManager::StartingSystemProcess(const std::u16string& procName,
     int32_t systemAbilityId, const OnDemandEvent& event)
 {
-    bool isProcessStarted = false;
-    {
-        lock_guard<mutex> autoLock(systemProcessMapLock_);
-        isProcessStarted = (systemProcessMap_.count(procName) != 0);
-    }
-    if (isProcessStarted) {
+    if (SystemProcessManager::GetInstance()->GetSystemProcess(procName) != nullptr) {
         bool isExist = false;
         StartOnDemandAbility(systemAbilityId, isExist);
         if (!isExist) {
@@ -1381,23 +1149,8 @@ int32_t SystemAbilityManager::StartingSystemProcess(const std::u16string& procNa
         }
         return ERR_OK;
     }
-    // call init start process
-    {
-        lock_guard<mutex> autoLock(startingProcessMapLock_);
-        if (startingProcessMap_.count(procName) != 0) {
-            HILOGI("StartingSystemProcess process:%{public}s already starting!", Str16ToStr8(procName).c_str());
-            return ERR_OK;
-        }
-    }
-    int64_t begin = GetTickCount();
-    int32_t result = StartDynamicSystemProcess(procName, systemAbilityId, event);
-    if (result == ERR_OK) {
-        lock_guard<mutex> autoLock(startingProcessMapLock_);
-        if (startingProcessMap_.count(procName) == 0) {
-            startingProcessMap_.emplace(procName, begin);
-        }
-    }
-    return result;
+    return SystemProcessManager::GetInstance()->StartSystemProcess(procName,
+        systemAbilityId, event);
 }
 
 int32_t SystemAbilityManager::DoLoadSystemAbility(int32_t systemAbilityId, const std::u16string& procName,
@@ -1572,7 +1325,7 @@ bool SystemAbilityManager::IdleSystemAbility(int32_t systemAbilityId, const std:
         return false;
     }
     sptr<ILocalAbilityManager> procObject =
-        iface_cast<ILocalAbilityManager>(GetSystemProcess(procName));
+        iface_cast<ILocalAbilityManager>(SystemProcessManager::GetInstance()->GetSystemProcess(procName));
     if (procObject == nullptr) {
         HILOGE("get process:%{public}s fail", Str16ToStr8(procName).c_str());
         return false;
@@ -1589,7 +1342,7 @@ bool SystemAbilityManager::ActiveSystemAbility(int32_t systemAbilityId, const st
         return false;
     }
     sptr<ILocalAbilityManager> procObject =
-        iface_cast<ILocalAbilityManager>(GetSystemProcess(procName));
+        iface_cast<ILocalAbilityManager>(SystemProcessManager::GetInstance()->GetSystemProcess(procName));
     if (procObject == nullptr) {
         HILOGE("get process:%{public}s fail", Str16ToStr8(procName).c_str());
         return false;

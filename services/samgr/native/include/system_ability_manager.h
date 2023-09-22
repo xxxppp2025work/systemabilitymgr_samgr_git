@@ -125,7 +125,6 @@ public:
         const sptr<IRemoteObject>& remoteObject);
     void StartDfxTimer();
     void DoLoadForPerf();
-    void ProcessOnDemandEvent(const OnDemandEvent& event, const std::list<SaControlInfo>& saControlList);
     int32_t GetOnDemandPolicy(int32_t systemAbilityId, OnDemandPolicyType type,
         std::vector<SystemAbilityOnDemandEvent>& abilityOnDemandEvents) override;
     int32_t UpdateOnDemandPolicy(int32_t systemAbilityId, OnDemandPolicyType type,
@@ -196,10 +195,6 @@ private:
         const sptr<IRemoteObject>& remoteObject);
     void CleanCallbackForLoadFailed(int32_t systemAbilityId, const std::u16string& name,
         const std::string& srcDeviceId, const sptr<ISystemAbilityLoadCallback>& callback);
-    int32_t CheckStartEnableOnce(const OnDemandEvent& event, const SaControlInfo& saControl,
-        sptr<ISystemAbilityLoadCallback> callback);
-    int32_t CheckStopEnableOnce(const OnDemandEvent& event, const SaControlInfo& saControl);
-    bool IsSameEvent(const OnDemandEvent& event, std::list<OnDemandEvent>& enableOnceList);
     void UpdateSaFreMap(int32_t uid, int32_t saId);
     uint64_t GenerateFreKey(int32_t uid, int32_t saId) const;
     void ReportGetSAPeriodically();
@@ -219,7 +214,6 @@ private:
     static sptr<SystemAbilityManager> instance;
     static std::mutex instanceLock;
     sptr<IRemoteObject::DeathRecipient> abilityDeath_;
-    sptr<IRemoteObject::DeathRecipient> systemProcessDeath_;
     sptr<IRemoteObject::DeathRecipient> abilityStatusDeath_;
     sptr<IRemoteObject::DeathRecipient> abilityCallbackDeath_;
     sptr<IRemoteObject::DeathRecipient> remoteCallbackDeath_;
@@ -239,15 +233,7 @@ private:
     std::recursive_mutex onDemandLock_;
     std::map<int32_t, std::u16string> onDemandAbilityMap_;
     std::map<int32_t, AbilityItem> startingAbilityMap_;
-    std::mutex systemProcessMapLock_;
-    std::map<std::u16string, sptr<IRemoteObject>> systemProcessMap_;
-    std::mutex startingProcessMapLock_;
-    std::map<std::u16string, int64_t> startingProcessMap_;
     std::map<int32_t, int32_t> callbackCountMap_;
-    std::mutex startEnableOnceLock_;
-    std::map<int32_t, std::list<OnDemandEvent>> startEnableOnceMap_;
-    std::mutex stopEnableOnceLock_;
-    std::map<int32_t, std::list<OnDemandEvent>> stopEnableOnceMap_;
 
     std::shared_ptr<AppExecFwk::EventHandler> workHandler_;
 
