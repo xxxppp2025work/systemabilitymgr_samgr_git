@@ -217,6 +217,7 @@ enum {
     RISK_ANALYSIS_MANAGER_SA_ID                      = 3523,
     DATA_COLLECT_MANAGER_SA_ID                       = 3524,
     DLP_CREDENTIAL_SERVICE_ID                        = 3553,
+    DEVICE_CERTIFICATE_MANAGER_SERVICE_SA_ID         = 3562,
     SUBSYS_SENSORS_SYS_ABILITY_ID_BEGIN              = 3600,
     SENSOR_SERVICE_ABILITY_ID                        = 3601,
     MISCDEVICE_SERVICE_ABILITY_ID                    = 3602,
