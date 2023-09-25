@@ -59,6 +59,7 @@ struct OnDemandEvent {
     std::string name;
     std::string value;
     int64_t extraDataId = -1;
+    bool persistence = false;
     std::vector<OnDemandCondition> conditions;
     bool enableOnce = false;
     uint32_t loadPriority = LOW_PRIORITY;

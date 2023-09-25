@@ -194,11 +194,11 @@ void SystemAbilityManager::InitSaProfile()
         parser->ParseSaProfiles(file);
     }
     std::list<SaProfile> saInfos = parser->GetAllSaProfiles();
-    if (collectManager_ != nullptr) {
-        collectManager_->Init(saInfos);
-    }
     if (abilityStateScheduler_ != nullptr) {
         abilityStateScheduler_->Init(saInfos);
+    }
+    if (collectManager_ != nullptr) {
+        collectManager_->Init(saInfos);
     }
     lock_guard<mutex> autoLock(saProfileMapLock_);
     for (const auto& saInfo : saInfos) {
