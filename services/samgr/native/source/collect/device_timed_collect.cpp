@@ -263,7 +263,7 @@ int32_t DeviceTimedCollect::OnStart()
     PostTimeSet();
     PostPersitenceTimeSet();
     orderTimePost();
-    persitenceOrderTimedSetPost;
+    persitenceOrderTimedSetPost();
     return ERR_OK;
 }
 
