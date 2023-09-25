@@ -45,6 +45,7 @@ ohos_executable("samgr") {
     "//foundation/systemabilitymgr/samgr/services/samgr/native/source/collect/device_param_collect.cpp",
     "//foundation/systemabilitymgr/samgr/services/samgr/native/source/collect/device_status_collect_manager.cpp",
     "//foundation/systemabilitymgr/samgr/services/samgr/native/source/collect/device_timed_collect.cpp",
+    "//foundation/systemabilitymgr/samgr/services/samgr/native/source/collect/device_timed_collect_tool.cpp",
     "//foundation/systemabilitymgr/samgr/services/samgr/native/source/collect/icollect_plugin.cpp",
     "//foundation/systemabilitymgr/samgr/services/samgr/native/source/main.cpp",
     "//foundation/systemabilitymgr/samgr/services/samgr/native/source/memory_guard.cpp",
@@ -91,6 +92,7 @@ ohos_executable("samgr") {
       "init:libbegetutil",
       "ipc:ipc_core",
       "ipc:libdbinder",
+      "preferences:native_preferences",
       "safwk:system_ability_fwk",
     ]
 
