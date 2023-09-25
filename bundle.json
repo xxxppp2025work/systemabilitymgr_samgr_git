@@ -40,7 +40,8 @@
                 "ipc",
                 "resource_schedule_service",
                 "safwk",
-                "selinux_adapter"
+                "selinux_adapter",
+                "preferences"
             ]
         },
         "build": {

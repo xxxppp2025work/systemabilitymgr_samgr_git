@@ -117,7 +117,8 @@ void DeviceStatusCollectManager::SortSaControlListByLoadPriority(std::list<SaCon
 
 bool DeviceStatusCollectManager::IsSameEvent(const OnDemandEvent& ev1, const OnDemandEvent& ev2)
 {
-    return (ev1.eventId == ev2.eventId && ev1.name == ev2.name && (ev1.value == ev2.value || "" == ev2.value));
+    return (ev1.eventId == ev2.eventId && ev1.name == ev2.name && (
+        ev1.value == ev2.value || "" == ev2.value) && ev2.persistence == ev1.persistence);
 }
 
 bool DeviceStatusCollectManager::IsSameEventName(const OnDemandEvent& ev1, const OnDemandEvent& ev2)
