@@ -505,8 +505,9 @@ static void CreateOnDemandStartPolicy(SystemAbilityOnDemandEvent& event)
         event.value = "";
     } else if (eventId == static_cast<int32_t>(OnDemandEventId::TIMED_EVENT)) {
         event.eventId = OnDemandEventId::TIMED_EVENT;
-        event.name = "loopevent";
-        event.value = "60";
+        event.name = "ordertimeevent";
+        event.value = "2017-8-10-10:06:00";
+        event.persistence = true;
     }
 }
 
