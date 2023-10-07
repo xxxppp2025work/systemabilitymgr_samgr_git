@@ -15,10 +15,10 @@
 
 #ifndef OHOS_SYSTEM_ABILITY_MANAGER_DEVICE_TIMED_COLLECT_H
 #define OHOS_SYSTEM_ABILITY_MANAGER_DEVICE_TIMED_COLLECT_H
+
+#include "device_timed_collect_tool.h"
 #include "icollect_plugin.h"
 
-#include <list>
-#include <map>
 #include <mutex>
 #include <set>
 
@@ -35,10 +35,32 @@ public:
     int32_t RemoveUnusedEvent(const OnDemandEvent& event) override;
 private:
     void SaveTimedEvent(const OnDemandEvent& onDemandEvent);
-    void PostLoopTaskLocked(int32_t interval);
+    void PostLoopTaskLocked(int32_t interval, bool persistence);
+    void PostPersistenceTimerLocked(int32_t interval);
+    void PostTimerLocked(int32_t interval);
+
+    void ProcessPersistenceTimer();
+    void PostTimeSet();
+    void PostPersitenceTimeSet();
+    void orderTimePost();
+    void persitenceOrderTimedSetPost();
+    void RemoveTimedSet(int32_t interval);
+    void RemovePersitenceTimedSet(int32_t interval);
+    int32_t ParseTime(const std::string& timeString);
+    void PostOrderTimeTaskLocked(const std::string& timeString, bool persistence);
     std::set<int32_t> timedSet_;
-    std::mutex taskLock_;
+    std::set<int32_t> persitenceTimedSet_;
+    std::set<std::string> orderTimedSet_;
+    std::set<std::string> persitenceOrderTimedSet_;
+    std::mutex timedSetLock_;
+    std::mutex persitenceTimedSetLock_;
+    std::mutex orderTimeSetLock_;
+    std::mutex persitenceOrderTimedSetLock_;
     std::map<int32_t, std::function<void()>> loopTasks_;
+    std::map<int32_t, std::function<void()>> persitenceTasks_;
+    std::map<int32_t, std::function<void()>> orderTimeTasks_;
+    std::map<int32_t, std::function<void()>> persitenceOrderTimedTasks_;
+    std::shared_ptr<PreferencesUtil> preferencesUtil_;
 };
 } // namespace OHOS
 #endif // OHOS_SYSTEM_ABILITY_MANAGER_DEVICE_TIMED_COLLECT_H
