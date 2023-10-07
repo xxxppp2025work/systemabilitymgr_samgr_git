@@ -442,7 +442,7 @@ ohos_executable("ondemand") {
     ":sam_test_config",
     "//foundation/systemabilitymgr/samgr/test/resource:coverage_flags",
   ]
-  deps = [ ":samgr_proxy_tdd" ]
+  deps = [ "//foundation/systemabilitymgr/samgr/interfaces/innerkits/samgr_proxy:samgr_proxy" ]
   if (is_standard_system) {
     external_deps = [ "hilog:libhilog_base" ]
   } else {
