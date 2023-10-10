@@ -194,11 +194,11 @@ void SystemAbilityManager::InitSaProfile()
         parser->ParseSaProfiles(file);
     }
     std::list<SaProfile> saInfos = parser->GetAllSaProfiles();
-    if (collectManager_ != nullptr) {
-        collectManager_->Init(saInfos);
-    }
     if (abilityStateScheduler_ != nullptr) {
         abilityStateScheduler_->Init(saInfos);
+    }
+    if (collectManager_ != nullptr) {
+        collectManager_->Init(saInfos);
     }
     lock_guard<mutex> autoLock(saProfileMapLock_);
     for (const auto& saInfo : saInfos) {
@@ -305,6 +305,7 @@ void SystemAbilityManager::ConvertToOnDemandEvent(const SystemAbilityOnDemandEve
     to.eventId = static_cast<int32_t>(from.eventId);
     to.name = from.name;
     to.value = from.value;
+    to.persistence = from.persistence;
     for (auto& item : from.conditions) {
         OnDemandCondition condition;
         condition.eventId = static_cast<int32_t>(item.eventId);
@@ -321,6 +322,7 @@ void SystemAbilityManager::ConvertToSystemAbilityOnDemandEvent(const OnDemandEve
     to.eventId = static_cast<OnDemandEventId>(from.eventId);
     to.name = from.name;
     to.value = from.value;
+    to.persistence = from.persistence;
     for (auto& item : from.conditions) {
         SystemAbilityOnDemandCondition condition;
         condition.eventId = static_cast<OnDemandEventId>(item.eventId);
@@ -1110,9 +1112,6 @@ int32_t SystemAbilityManager::RemoveSystemProcess(const sptr<IRemoteObject>& pro
         }
     }
     if (result == ERR_OK) {
-        // Waiting for the init subsystem to perceive process death
-        ServiceWaitForStatus(Str16ToStr8(processName).c_str(), ServiceStatus::SERVICE_STOPPED, 1);
-
         if (abilityStateScheduler_ == nullptr) {
             HILOGE("abilityStateScheduler is nullptr");
             return ERR_INVALID_VALUE;

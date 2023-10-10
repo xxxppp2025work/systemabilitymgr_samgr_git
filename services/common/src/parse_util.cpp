@@ -473,6 +473,8 @@ void ParseUtil::GetOnDemandArrayFromJson(int32_t eventId, const nlohmann::json& 
             GetStringFromJson(item, "name", name);
             std::string value;
             GetStringFromJson(item, "value", value);
+            bool persistence = false;
+            GetBoolFromJson(item, "persistence", persistence);
             std::vector<OnDemandCondition> conditions;
             GetOnDemandConditionsFromJson(item, "conditions", conditions);
             HILOGD("conditions size: %{public}zu", conditions.size());
@@ -486,7 +488,7 @@ void ParseUtil::GetOnDemandArrayFromJson(int32_t eventId, const nlohmann::json& 
             HILOGD("extraMessages size: %{public}zu", extraMessages.size());
             if (!name.empty() && name.length() <= MAX_JSON_STRING_LENGTH &&
                 value.length() <= MAX_JSON_STRING_LENGTH) {
-                OnDemandEvent event = {eventId, name, value, -1, conditions, enableOnce, loadPriority, extraMessages};
+                OnDemandEvent event = {eventId, name, value, -1, persistence, conditions, enableOnce, loadPriority, extraMessages};
                 out.emplace_back(event);
             }
         }
