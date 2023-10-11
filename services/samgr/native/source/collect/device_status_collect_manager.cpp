@@ -153,6 +153,17 @@ bool DeviceStatusCollectManager::IsSameEvent(const OnDemandEvent& ev1, const OnD
         ev1.persistence == ev2.persistence && (ev1.value == ev2.value || "" == ev2.value));
 }
 
+bool DeviceStatusCollectManager::IsSameEvent(const OnDemandEvent& event, std::list<OnDemandEvent>& enableOnceList)
+{
+    for (auto iter = enableOnceList.begin(); iter != enableOnceList.end(); iter++) {
+        if (event.eventId == iter->eventId && event.name == iter->name && event.value == iter->value) {
+            HILOGI("event already exits in enable-once list");
+            return true;
+        }
+    }
+    return false;
+}
+
 bool DeviceStatusCollectManager::IsSameEventName(const OnDemandEvent& ev1, const OnDemandEvent& ev2)
 {
     if (ev1.eventId != TIMED_EVENT) {
@@ -219,6 +230,95 @@ void DeviceStatusCollectManager::StartCollect()
     collectHandler_->PostTask(callback);
 }
 
+int32_t DeviceStatusCollectManager::CheckStartEnableOnce(const OnDemandEvent& event,
+    const SaControlInfo& saControl, sptr<ISystemAbilityLoadCallback> callback)
+{
+    int32_t result = ERR_INVALID_VALUE;
+    if (saControl.enableOnce) {
+        lock_guard<mutex> autoLock(startEnableOnceLock_);
+        auto iter = startEnableOnceMap_.find(saControl.saId);
+        if (iter != startEnableOnceMap_.end() && IsSameEvent(event, startEnableOnceMap_[saControl.saId])) {
+            HILOGI("ondemand canceled for enable-once, ondemandId:%{public}d, saId:%{public}d",
+                saControl.ondemandId, saControl.saId);
+            return result;
+        }
+        startEnableOnceMap_[saControl.saId].emplace_back(event);
+        HILOGI("startEnableOnceMap_ add saId:%{public}d, eventId:%{public}d",
+            saControl.saId, event.eventId);
+    }
+    auto callingPid = IPCSkeleton::GetCallingPid();
+    LoadRequestInfo loadRequestInfo = {saControl.saId, LOCAL_DEVICE, callback, callingPid, event};
+    result = abilityStateScheduler_->HandleLoadAbilityEvent(loadRequestInfo);
+    if (saControl.enableOnce && result != ERR_OK) {
+        lock_guard<mutex> autoLock(startEnableOnceLock_);
+        auto& events = startEnableOnceMap_[saControl.saId];
+        events.remove(event);
+        if (events.empty()) {
+            startEnableOnceMap_.erase(saControl.saId);
+        }
+        HILOGI("startEnableOnceMap_remove saId:%{public}d, eventId:%{public}d",
+            saControl.saId, event.eventId);
+    }
+    return result;
+}
+
+int32_t DeviceStatusCollectManager::CheckStopEnableOnce(const OnDemandEvent& event,
+    const SaControlInfo& saControl)
+{
+    int32_t result = ERR_INVALID_VALUE;
+    if (saControl.enableOnce) {
+        lock_guard<mutex> autoLock(stopEnableOnceLock_);
+        auto iter = stopEnableOnceMap_.find(saControl.saId);
+        if (iter != stopEnableOnceMap_.end() && IsSameEvent(event, stopEnableOnceMap_[saControl.saId])) {
+            HILOGI("ondemand canceled for enable-once, ondemandId:%{public}d, saId:%{public}d",
+                saControl.ondemandId, saControl.saId);
+            return result;
+        }
+        stopEnableOnceMap_[saControl.saId].emplace_back(event);
+        HILOGI("stopEnableOnceMap_ add saId:%{public}d, eventId:%{public}d",
+            saControl.saId, event.eventId);
+    }
+    UnloadRequestInfo unloadRequestInfo = {saControl.saId, event};
+    result = abilityStateScheduler_->HandleUnloadAbilityEvent(unloadRequestInfo);
+    if (saControl.enableOnce && result != ERR_OK) {
+        lock_guard<mutex> autoLock(stopEnableOnceLock_);
+        auto& events = stopEnableOnceMap_[saControl.saId];
+        events.remove(event);
+        if (events.empty()) {
+            stopEnableOnceMap_.erase(saControl.saId);
+        }
+        HILOGI("stopEnableOnceMap_ remove saId:%{public}d, eventId:%{public}d",
+            saControl.saId, event.eventId);
+    }
+    return result;
+}
+
+void DeviceStatusCollectManager::ProcessOnDemandEvent(const OnDemandEvent& event,
+    const std::list<SaControlInfo>& saControlList)
+{
+    HILOGI("DeviceStatusCollectManager::ProcessEvent eventId:%{public}d name:%{public}s value:%{public}s",
+        event.eventId, event.name.c_str(), event.value.c_str());
+    sptr<ISystemAbilityLoadCallback> callback(new SystemAbilityLoadCallbackStub());
+    if (abilityStateScheduler_ == nullptr) {
+        HILOGE("abilityStateScheduler is nullptr");
+        return;
+    }
+    for (auto& saControl : saControlList) {
+        int32_t result = ERR_INVALID_VALUE;
+        if (saControl.ondemandId == START_ON_DEMAND) {
+            result = CheckStartEnableOnce(event, saControl, callback);
+        } else if (saControl.ondemandId == STOP_ON_DEMAND) {
+            result = CheckStopEnableOnce(event, saControl);
+        } else {
+            HILOGE("ondemandId error");
+        }
+        if (result != ERR_OK) {
+            HILOGE("process ondemand event failed, ondemandId:%{public}d, saId:%{public}d",
+                saControl.ondemandId, saControl.saId);
+        }
+    }
+}
+
 void DeviceStatusCollectManager::ReportEvent(const OnDemandEvent& event)
 {
     if (collectHandler_ == nullptr) {
@@ -234,7 +334,7 @@ void DeviceStatusCollectManager::ReportEvent(const OnDemandEvent& event)
         return;
     }
     auto callback = [event, saControlList = std::move(saControlList)] () {
-        SystemAbilityManager::GetInstance()->ProcessOnDemandEvent(event, saControlList);
+        ProcessOnDemandEvent(event, saControlList);
     };
     collectHandler_->PostTask(callback);
 }

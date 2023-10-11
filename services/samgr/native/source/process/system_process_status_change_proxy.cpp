@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "system_process_status_change_proxy.h"
+#include "process/system_process_status_change_proxy.h"
 
 #include "ipc_types.h"
 #include "iremote_object.h"

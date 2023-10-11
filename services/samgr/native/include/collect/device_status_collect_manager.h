@@ -28,7 +28,8 @@
 namespace OHOS {
 class DeviceStatusCollectManager : public IReport {
 public:
-    DeviceStatusCollectManager() = default;
+    explicit DeviceStatusCollectManager(std::shared_ptr<SystemAbilityStateScheduler>& scheduler)
+        : abilityStateScheduler_(scheduler) {};
     ~DeviceStatusCollectManager() = default;
     void Init(const std::list<SaProfile>& saProfiles);
     void UnInit();
@@ -51,8 +52,13 @@ private:
         std::list<SaControlInfo>& saControlList);
     void GetSaControlListByEvent(const OnDemandEvent& event, std::list<SaControlInfo>& saControlList);
     void SortSaControlListByLoadPriority(std::list<SaControlInfo>& saControlList);
+    void ProcessOnDemandEvent(const OnDemandEvent& event, const std::list<SaControlInfo>& saControlList);
+    int32_t CheckStartEnableOnce(const OnDemandEvent& event, const SaControlInfo& saControl,
+        sptr<ISystemAbilityLoadCallback> callback);
+    int32_t CheckStopEnableOnce(const OnDemandEvent& event, const SaControlInfo& saControl);
     bool CheckEventUsedLocked(const OnDemandEvent& events);
     static bool IsSameEvent(const OnDemandEvent& ev1, const OnDemandEvent& ev2);
+    bool IsSameEvent(const OnDemandEvent& event, std::list<OnDemandEvent>& enableOnceList);
     bool IsSameEventName(const OnDemandEvent& ev1, const OnDemandEvent& ev2);
     bool CheckConditions(const OnDemandEvent& onDemandEvent);
     int32_t AddCollectEvents(const std::vector<OnDemandEvent>& events);
@@ -61,6 +67,12 @@ private:
     std::shared_ptr<AppExecFwk::EventHandler> collectHandler_;
     std::shared_mutex saProfilesLock_;
     std::list<SaProfile> onDemandSaProfiles_;
+    std::mutex startEnableOnceLock_;
+    std::map<int32_t, std::list<OnDemandEvent>> startEnableOnceMap_;
+    std::mutex stopEnableOnceLock_;
+    std::map<int32_t, std::list<OnDemandEvent>> stopEnableOnceMap_;
+
+    std::shared_ptr<SystemAbilityStateScheduler> abilityStateScheduler_;
 };
 } // namespace OHOS
 #endif // OHOS_SYSTEM_ABILITY_MANAGER_DEVICE_STATUS_COLLECT_MANAGER_H

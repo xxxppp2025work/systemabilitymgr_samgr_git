@@ -25,7 +25,7 @@
 #include "sa_status_change_mock.h"
 #include "string_ex.h"
 #include "system_ability_definition.h"
-#include "system_process_status_change_proxy.h"
+#include "process/system_process_status_change_proxy.h"
 #include "test_log.h"
 #define private public
 #include "system_ability_manager.h"
