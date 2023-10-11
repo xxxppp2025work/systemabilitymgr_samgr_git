@@ -58,6 +58,7 @@ private:
     std::mutex extraDataLock_;
     int64_t extraDataId_ = 0;
     std::map<int64_t, OnDemandReasonExtraData> extraDatas_;
+    std::map<std::string, std::set<std::string>> extraMessageKey_;
 };
 
 class CommonEventListener : public SystemAbilityStatusChangeStub {

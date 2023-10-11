@@ -18,6 +18,7 @@
 
 #include <string>
 #include <vector>
+#include <map>
 
 namespace OHOS {
 using DlHandle = void*;
@@ -63,6 +64,7 @@ struct OnDemandEvent {
     std::vector<OnDemandCondition> conditions;
     bool enableOnce = false;
     uint32_t loadPriority = LOW_PRIORITY;
+    std::map<std::string, std::string> extraMessages;
 
     bool operator==(const OnDemandEvent& event) const
     {

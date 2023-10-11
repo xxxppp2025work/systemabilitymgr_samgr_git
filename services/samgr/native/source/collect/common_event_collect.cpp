@@ -86,14 +86,22 @@ void CommonEventCollect::Init(const std::list<SaProfile>& onDemandSaProfiles)
     for (auto& profile : onDemandSaProfiles) {
         for (auto iterStart = profile.startOnDemand.onDemandEvents.begin();
             iterStart != profile.startOnDemand.onDemandEvents.end(); iterStart++) {
-            if (iterStart->eventId == COMMON_EVENT) {
-                commonEventNames_.insert(iterStart->name);
+            if (iterStart->eventId != COMMON_EVENT) {
+                continue;
+            }
+            commonEventNames_.insert(iterStart->name);
+            for (auto extraMessage : iterStart->extraMessages) {
+                extraMessageKey_[iterStart->name].insert(extraMessage.first);
             }
         }
         for (auto iterStop = profile.stopOnDemand.onDemandEvents.begin();
             iterStop != profile.stopOnDemand.onDemandEvents.end(); iterStop++) {
-            if (iterStop->eventId == COMMON_EVENT) {
-                commonEventNames_.insert(iterStop->name);
+            if (iterStop->eventId != COMMON_EVENT) {
+                continue;
+            }
+            commonEventNames_.insert(iterStop->name);
+            for (auto extraMessage : iterStop->extraMessages) {
+                extraMessageKey_[iterStop->name].insert(extraMessage.first);
             }
         }
     }
@@ -209,6 +217,22 @@ int64_t CommonEventCollect::SaveOnDemandReasonExtraData(const EventFwk::CommonEv
     std::map<std::string, std::string> want;
     want[UID] = std::to_string(uid);
     want[NET_TYPE] = std::to_string(netType);
+    for (auto key : extraMessageKey_[data.GetWant().GetAction()]) {
+        std::string valueString;
+        int32_t valueInt = data.GetWant().GetIntParam(key, -1);
+        if (valueInt == -1) {
+            valueString = data.GetWant().GetStringParam(key);
+        } else {
+            valueString = std::to_string(valueInt);
+        }
+        if (data.GetWant().GetBoolParam(key, false)) {
+            valueString = "true";
+        }
+        if (!data.GetWant().GetBoolParam(key, true)) {
+            valueString = "false";
+        }
+        want[key] = valueString;
+    }
     OnDemandReasonExtraData extraData(data.GetCode(), data.GetData(), want);
     int64_t extraDataId = GenerateExtraDataIdLocked();
     extraDatas_[extraDataId] = extraData;

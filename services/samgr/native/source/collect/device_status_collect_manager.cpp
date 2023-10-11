@@ -117,7 +117,7 @@ void DeviceStatusCollectManager::GetSaControlListByEvent(const OnDemandEvent& ev
         // start on demand
         for (auto iterStart = profile.startOnDemand.onDemandEvents.begin();
             iterStart != profile.startOnDemand.onDemandEvents.end(); iterStart++) {
-            if (IsSameEvent(event, *iterStart) && CheckConditions(*iterStart)) {
+            if (IsSameEvent(event, *iterStart) && CheckConditions(*iterStart) && CheckExtraMessage(event, *iterStart)) {
                 // maybe the process is being killed, let samgr make decisions.
                 SaControlInfo control = { START_ON_DEMAND, profile.saId, iterStart->enableOnce,
                     iterStart->loadPriority };
@@ -128,7 +128,7 @@ void DeviceStatusCollectManager::GetSaControlListByEvent(const OnDemandEvent& ev
         // stop on demand
         for (auto iterStop = profile.stopOnDemand.onDemandEvents.begin();
             iterStop != profile.stopOnDemand.onDemandEvents.end(); iterStop++) {
-            if (IsSameEvent(event, *iterStop) && CheckConditions(*iterStop)) {
+            if (IsSameEvent(event, *iterStop) && CheckConditions(*iterStop) && CheckExtraMessage(event, *iterStop)) {
                 // maybe the process is starting, let samgr make decisions.
                 SaControlInfo control = { STOP_ON_DEMAND, profile.saId, iterStop->enableOnce,
                     iterStop->loadPriority };
@@ -189,6 +189,35 @@ bool DeviceStatusCollectManager::CheckConditions(const OnDemandEvent& onDemandEv
             return false;
         }
     }
+    return true;
+}
+
+bool DeviceStatusCollectManager::CheckExtraMessage(const OnDemandEvent& ev1, const OnDemandEvent& ev2)
+{
+    if (ev2.extraMessages.empty()) {
+        return true;
+    }
+    OnDemandReasonExtraData extraData;
+    if (GetOnDemandReasonExtraData(ev1.extraDataId, extraData) == ERR_INVALID_VALUE) {
+        return false;
+    }
+    const std::map<std::string, std::string>& eventMessages = extraData.GetWant();
+    for (auto message2 : ev2.extraMessages) {
+        if (message2.second == "") {
+            continue;
+        }
+        auto message1 = eventMessages.find(message2.first);
+        if (message1 == eventMessages.end()) {
+            HILOGD("not find key-'%{public}s' in evnet", message2.first.c_str());
+            return false;
+        }
+        HILOGI("CheckExtraMessage key: %{public}s, eventValue: %{public}s, SaJsonValue: %{public}s",
+            message2.first.c_str(), message1->second.c_str(), message2.second.c_str());
+        if (message1->second != message2.second) {
+            return false;
+        }
+    }
+    HILOGD("CheckExtraMessage pass");
     return true;
 }
 
