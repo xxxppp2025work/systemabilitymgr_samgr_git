@@ -44,7 +44,7 @@ void ReportSamgrSaloadFail(int32_t said, const std::string& reason)
         SAID, said,
         REASON, reason);
     if (ret != 0) {
-        HILOGE("hisysevent report samgr sa load event failed! ret %{public}d.", ret);
+        HILOGE("hisysevent report samgr sa load fail event failed! ret %{public}d.", ret);
     }
 }
 
@@ -56,7 +56,7 @@ void ReportSamgrSaLoad(int32_t said, int32_t eventId)
         SAID, said,
         EVENT_ID, eventId);
     if (ret != 0) {
-        HILOGE("hisysevent report samgr sa load event ! ret %{public}d.", ret);
+        HILOGE("hisysevent report samgr sa load event failed! ret %{public}d.", ret);
     }
 }
 
@@ -68,7 +68,7 @@ void ReportSamgrSaUnload(int32_t said, int32_t eventId)
         SAID, said,
         EVENT_ID, eventId);
     if (ret != 0) {
-        HILOGE("hisysevent report samgr sa unload event ! ret %{public}d.", ret);
+        HILOGE("hisysevent report samgr sa unload event failed! ret %{public}d.", ret);
     }
 }
 
