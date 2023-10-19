@@ -31,20 +31,20 @@ const std::string FILE_NAME = "FILE_NAME";
 const std::string GETSA__TAG = "GETSA_FREQUENCY";
 
 const std::string REASON = "REASON";
-const std::string SAMGR_SA_LOAD_FAILED = "SAMGR_SA_LOAD_FAILED";
+const std::string SAMGR_SA_LOAD_FAIL = "SAMGR_SA_LOAD_FAIL";
 const std::string SAMGR_SA_LOAD = "SAMGR_SA_LOAD";
 const std::string EVENT_ID = "EVENT_ID";
 const std::string SAMGR_SA_UNLOAD = "SAMGR_SA_UNLOAD";
 }
-void ReportSamgrSaloadFailed(int32_t said, const std::string& reason)
+void ReportSamgrSaloadFail(int32_t said, const std::string& reason)
 {
     int ret = HiSysEventWrite(HiSysEvent::Domain::SAMGR,
-        SAMGR_SA_LOAD_FAILED,
+        SAMGR_SA_LOAD_FAIL,
         HiSysEvent::EventType::FAULT,
         SAID, said,
         REASON, reason);
     if (ret != 0) {
-        HILOGE("hisysevent report samgr sa load fail event failed! ret %{public}d.", ret);
+        HILOGE("hisysevent report samgr sa load event failed! ret %{public}d.", ret);
     }
 }
 
@@ -56,7 +56,7 @@ void ReportSamgrSaLoad(int32_t said, int32_t eventId)
         SAID, said,
         EVENT_ID, eventId);
     if (ret != 0) {
-        HILOGE("hisysevent report samgr sa load event failed! ret %{public}d.", ret);
+        HILOGE("hisysevent report samgr sa load event ! ret %{public}d.", ret);
     }
 }
 
@@ -68,7 +68,7 @@ void ReportSamgrSaUnload(int32_t said, int32_t eventId)
         SAID, said,
         EVENT_ID, eventId);
     if (ret != 0) {
-        HILOGE("hisysevent report samgr sa unload event failed! ret %{public}d.", ret);
+        HILOGE("hisysevent report samgr sa unload event ! ret %{public}d.", ret);
     }
 }
 
