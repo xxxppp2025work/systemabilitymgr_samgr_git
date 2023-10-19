@@ -19,12 +19,12 @@ SAMGR_SA_LOAD_FAIL:
   REASON: {type: STRING, desc: time reason}
 
 SAMGR_SA_LOAD:
-  __BASE: {type: FAULT, level: CRITICAL, desc: samgr sa load event}
+  __BASE: {type: BEHAVIOR, level: CRITICAL, desc: samgr sa load event}
   SAID: {type: INT32, desc: system ability id}
   EVENT: {type: INT32, desc: load event id}
 
 SAMGR_SA_UNLOAD:
-  __BASE: {type: FAULT, level: CRITICAL, desc: samgr sa unload event}
+  __BASE: {type: BEHAVIOR, level: CRITICAL, desc: samgr sa unload event}
   SAID: {type: INT32, desc: system ability id}
   EVENT: {type: INT32, desc: unload event id}
 
@@ -44,3 +44,4 @@ SERVICE_BLOCK:
   PID: {type: INT32, desc: caller pid}
   UID: {type: UINT32, desc: caller uid}
   MSG: {type: STRING, desc: time msg}
+

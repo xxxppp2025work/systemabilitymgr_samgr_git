@@ -31,15 +31,15 @@ const std::string FILE_NAME = "FILE_NAME";
 const std::string GETSA__TAG = "GETSA_FREQUENCY";
 
 const std::string REASON = "REASON";
-const std::string SAMGR_SA_LOAD_FAILED = "SAMGR_SA_LOAD_FAILED";
+const std::string SAMGR_SA_LOAD_FAIL = "SAMGR_SA_LOAD_FAIL";
 const std::string SAMGR_SA_LOAD = "SAMGR_SA_LOAD";
 const std::string EVENT_ID = "EVENT_ID";
 const std::string SAMGR_SA_UNLOAD = "SAMGR_SA_UNLOAD";
 }
-void ReportSamgrSaloadFailed(int32_t said, const std::string& reason)
+void ReportSamgrSaloadFail(int32_t said, const std::string& reason)
 {
     int ret = HiSysEventWrite(HiSysEvent::Domain::SAMGR,
-        SAMGR_SA_LOAD_FAILED,
+        SAMGR_SA_LOAD_FAIL,
         HiSysEvent::EventType::FAULT,
         SAID, said,
         REASON, reason);
