@@ -31,15 +31,15 @@ const std::string FILE_NAME = "FILE_NAME";
 const std::string GETSA__TAG = "GETSA_FREQUENCY";
 
 const std::string REASON = "REASON";
-const std::string SAMGR_SA_LOAD_FAIL = "SAMGR_SA_LOAD_FAIL";
-const std::string SAMGR_SA_LOAD = "SAMGR_SA_LOAD";
+const std::string ONDEMAND_SA_LOAD_FAIL = "ONDEMAND_SA_LOAD_FAIL";
+const std::string ONDEMAND_SA_LOAD = "ONDEMAND_SA_LOAD";
 const std::string EVENT_ID = "EVENT_ID";
-const std::string SAMGR_SA_UNLOAD = "SAMGR_SA_UNLOAD";
+const std::string ONDEMAND_SA_UNLOAD = "ONDEMAND_SA_UNLOAD";
 }
 void ReportSamgrSaloadFail(int32_t said, const std::string& reason)
 {
     int ret = HiSysEventWrite(HiSysEvent::Domain::SAMGR,
-        SAMGR_SA_LOAD_FAIL,
+        ONDEMAND_SA_LOAD_FAIL,
         HiSysEvent::EventType::FAULT,
         SAID, said,
         REASON, reason);
@@ -51,7 +51,7 @@ void ReportSamgrSaloadFail(int32_t said, const std::string& reason)
 void ReportSamgrSaLoad(int32_t said, int32_t eventId)
 {
     int ret = HiSysEventWrite(HiSysEvent::Domain::SAMGR,
-        SAMGR_SA_LOAD,
+        ONDEMAND_SA_LOAD,
         HiSysEvent::EventType::BEHAVIOR,
         SAID, said,
         EVENT_ID, eventId);
@@ -63,7 +63,7 @@ void ReportSamgrSaLoad(int32_t said, int32_t eventId)
 void ReportSamgrSaUnload(int32_t said, int32_t eventId)
 {
     int ret = HiSysEventWrite(HiSysEvent::Domain::SAMGR,
-        SAMGR_SA_UNLOAD,
+        ONDEMAND_SA_UNLOAD,
         HiSysEvent::EventType::BEHAVIOR,
         SAID, said,
         EVENT_ID, eventId);
