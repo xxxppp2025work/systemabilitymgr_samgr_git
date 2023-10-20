@@ -13,18 +13,18 @@
 
 domain: SAMGR
 
-SAMGR_SA_LOAD_FAIL:
+ONDEMAND_SA_LOAD_FAIL:
   __BASE: {type: FAULT, level: CRITICAL, desc: samgr sa load failed event}
   SAID: {type: INT32, desc: system ability id}
-  REASON: {type: STRING, desc: time reason}
+  REASON: {type: STRING, desc: fail reason}
 
-SAMGR_SA_LOAD:
-  __BASE: {type: BEHAVIOR, level: CRITICAL, desc: samgr sa load event}
+ONDEMAND_SA_LOAD:
+  __BASE: {type: BEHAVIOR, level: MINOR, desc: samgr sa load event}
   SAID: {type: INT32, desc: system ability id}
   EVENT: {type: INT32, desc: load event id}
 
-SAMGR_SA_UNLOAD:
-  __BASE: {type: BEHAVIOR, level: CRITICAL, desc: samgr sa unload event}
+ONDEMAND_SA_UNLOAD:
+  __BASE: {type: BEHAVIOR, level: MINOR, desc: samgr sa unload event}
   SAID: {type: INT32, desc: system ability id}
   EVENT: {type: INT32, desc: unload event id}
 

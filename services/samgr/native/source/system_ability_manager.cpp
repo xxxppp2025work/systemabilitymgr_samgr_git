@@ -1247,7 +1247,7 @@ void SystemAbilityManager::SendCheckLoadedMsg(int32_t systemAbilityId, const std
             HILOGE("abilityStateScheduler is nullptr");
             return;
         }
-        ReportSamgrSaloadFail(systemAbilityId, "time out");
+        ReportSamgrSaLoadFail(systemAbilityId, "time out");
         abilityStateScheduler_->SendAbilityStateEvent(systemAbilityId, AbilityStateEvent::ABILITY_LOAD_FAILED_EVENT);
         (void)GetSystemProcess(name);
     };
