@@ -115,7 +115,6 @@ bool SystemAbilityManagerProxy::IsOnDemandSystemAbility(int32_t systemAbilityId)
 
 sptr<IRemoteObject> SystemAbilityManagerProxy::Recompute(int32_t systemAbilityId, int32_t code)
 {
-    ClearCache();
     if (code == GET_SYSTEM_ABILITY_CODE) {
         return GetSystemAbilityWrapper(systemAbilityId);
     }
