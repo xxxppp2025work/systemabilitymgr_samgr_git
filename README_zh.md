@@ -16,7 +16,7 @@ samgr组件是OpenHarmony的核心组件，提供OpenHarmony系统服务启动�
 /foundation/systemabilitymgr
 ├── samgr
 │   ├── bundle.json  # 部件描述及编译文件
-│   ├── frameworks   # 框架实现存在目录
+│   ├── frameworks   # 框架实现存放目录
 │   ├── interfaces   # 接口目录
 │   ├── services     # 组件服务端目录
 │   ├── test         # 测试代码存放目录
