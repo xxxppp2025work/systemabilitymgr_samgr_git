@@ -18,11 +18,11 @@
 
 #include <string>
 namespace OHOS {
-void ReportAddSystemAbilityFailed(int32_t said, const std::string& filaName);
+void ReportAddSystemAbilityFailed(int32_t Said, const std::string& filaName);
 
-void ReportGetSAFrequency(uint32_t callerUid, uint32_t said, int32_t count);
+void ReportGetSAFrequency(uint32_t CallerUid, uint32_t said, int32_t count);
 
-void WatchDogSendEvent(int32_t pid, uint32_t uid, const std::string& sendMsg,
+void WatchDogSendEvent(int32_t Pid, uint32_t uid, const std::string& sendMsg,
     const std::string& eventName);
 
 void ReportSamgrSaLoadFail(int32_t said, const std::string& reason);
