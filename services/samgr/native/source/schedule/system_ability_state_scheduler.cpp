@@ -598,6 +598,45 @@ int32_t SystemAbilityStateScheduler::DoUnloadSystemAbilityLocked(
     return result;
 }
 
+int32_t SystemAbilityStateScheduler::UnloadAllIdleSystemAbility()
+{
+
+    return UnloadAllIdleSystemAbilityLocked();
+}
+
+int32_t SystemAbilityStateScheduler::UnloadAllIdleSystemAbilityLocked()
+{
+    int32_t result = ERR_OK;
+    std::shared_lock<std::shared_mutex> readLock(abiltyMapLock_);
+    for (auto it : abilityContextMap_) {
+        if (it.second == nullptr) {
+            continue;
+        }
+        std::shared_ptr<SystemAbilityContext> abilityContext = it.second;
+        if (abilityContext == nullptr) {
+            HILOGE("[SA Scheduler][SA: %{public}d] context is nullptr", it.first);
+            continue;
+        }
+        if (abilityContext->ownProcessContext == nullptr) {
+            HILOGE("[SA Scheduler][SA: %{public}d] not in any process", it.first);
+            continue;
+        }
+        if (abilityContext->state != SystemAbilityState::UNLOADABLE) {
+            continue;
+        }
+        int32_t ret = ERR_OK;
+        std::shared_lock<std::shared_mutex> sharedLock(abilityContext->ownProcessContext->stateCountLock);
+        if (CanUnloadAllSystemAbilityLocked(abilityContext->ownProcessContext)) {
+            ret = DoUnloadSystemAbilityLocked(abilityContext);
+        }
+        if (ret != ERR_OK) {
+            result = ret;
+            HILOGE("[SA Scheduler][SA: %{public}d] unload failed", it.first);
+        }
+    }
+    return result;
+}
+
 int32_t SystemAbilityStateScheduler::TryKillSystemProcess(
     const std::shared_ptr<SystemProcessContext>& processContext)
 {

@@ -219,6 +219,8 @@ public:
      */
     virtual int32_t CancelUnloadSystemAbility(int32_t systemAbilityId) = 0;
 
+    virtual int32_t UnloadAllIdleSystemAbility() = 0;
+
     /**
      * GetSystemProcessInfo, Get process info by said.
      *
