@@ -211,6 +211,7 @@ enum {
     PRIVACY_MANAGER_SERVICE_ID                       = 3505,
     SECURITY_COMPONENT_SERVICE_ID                    = 3506,
     LOCAL_CODE_SIGN_SERVICE_ID                       = 3507,
+    SECURITY_SANDBOX_MANAGER_SERVICE_ID              = 3508,
     DEVICE_SECURITY_LEVEL_MANAGER_SA_ID              = 3511,
     CERT_MANAGER_SERVICE_SA_ID                       = 3512,
     DEVICE_THREAT_DETECTION_SERVICE_SA_ID            = 3513,
@@ -478,6 +479,7 @@ inline const std::map<int, std::string> saNameMap_ = {
     { INTELL_VOICE_SERVICE_ID, "IntellVoiceService" },
     { FILE_ACCESS_SERVICE_ID, "FileAccessService" },
     { MSDP_USER_STATUS_SERVICE_ID, "UserStatusAwarenessService" },
+    { SECURITY_SANDBOX_MANAGER_SERVICE_ID, "SandboxManagerService"},
 };
 } // namespace OHOS
 
