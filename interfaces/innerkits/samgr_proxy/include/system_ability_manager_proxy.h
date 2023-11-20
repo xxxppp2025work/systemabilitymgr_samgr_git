@@ -183,7 +183,9 @@ public:
      * @return ERR_OK indicates that the uninstall was canceled successfully.
      */
     int32_t CancelUnloadSystemAbility(int32_t systemAbilityId) override;
-    
+
+    int32_t UnloadAllIdleSystemAbility() override;
+
     /**
      * GetSystemProcessInfo, Get process info by said.
      *
