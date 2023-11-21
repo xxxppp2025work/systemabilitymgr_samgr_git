@@ -27,6 +27,7 @@
 #include "system_ability_definition.h"
 #include "system_process_status_change_proxy.h"
 #include "test_log.h"
+#include "mock_local_ability_manager_stub.h"
 #define private public
 #include "system_ability_manager.h"
 #ifdef SUPPORT_COMMON_EVENT
@@ -3366,5 +3367,90 @@ HWTEST_F(SystemAbilityMgrTest, AddSamgrToAbilityMap001, TestSize.Level3)
     vector<std::u16string> args;
     int32_t result = saMgr->Dump(1, args);
     EXPECT_EQ(result, ERR_OK);
+}
+
+/**
+ * @tc.name: SendStrategy001
+ * @tc.desc: test SendStrategy, invalid permission
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, SendStrategy001, TestSize.Level3)
+{
+    DTEST_LOG << " SendStrategy001 " << std::endl;
+    SamMockPermission::MockProcess("mockProcess");
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    std::string action = "";
+    std::vector<int32_t> systemAbilityIds;
+    systemAbilityIds.push_back(DISTRIBUTED_SCHED_TEST_SO_ID);
+    int32_t ret = saMgr->SendStrategy(1, systemAbilityIds, 1, action);
+    EXPECT_EQ(ret, ERR_PERMISSION_DENIED);
+}
+
+/**
+ * @tc.name: SendStrategy002
+ * @tc.desc: test SendStrategy, not find SA
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, SendStrategy002, TestSize.Level3)
+{
+    DTEST_LOG << " SendStrategy002 " << std::endl;
+    SamMockPermission::MockProcess("resource_schedule_service");
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    std::string action = "";
+    std::vector<int32_t> systemAbilityIds;
+    systemAbilityIds.push_back(SAID);
+    std::map<int32_t, SaProfile> saMap;
+    saMgr->saProfileMap_ = saMap;
+    int32_t ret = saMgr->SendStrategy(1, systemAbilityIds, 1, action);
+    EXPECT_EQ(ret, ERR_INVALID_VALUE);
+    saMgr->saProfileMap_.clear();
+}
+
+/**
+ * @tc.name: SendStrategy003
+ * @tc.desc: test SendStrategy, get process fail
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, SendStrategy003, TestSize.Level3)
+{
+    DTEST_LOG << " SendStrategy003 " << std::endl;
+    SamMockPermission::MockProcess("resource_schedule_service");
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    std::string action = "";
+    std::vector<int32_t> systemAbilityIds;
+    systemAbilityIds.push_back(DISTRIBUTED_SCHED_TEST_SO_ID);
+    SaProfile saProfile;
+    saMgr->saProfileMap_[DISTRIBUTED_SCHED_TEST_SO_ID] = saProfile;
+    int32_t ret = saMgr->SendStrategy(1, systemAbilityIds, 1, action);
+    EXPECT_EQ(ret, ERR_INVALID_VALUE);
+    saMgr->saProfileMap_.clear();
+}
+
+/**
+ * @tc.name: SendStrategy004
+ * @tc.desc: test SendStrategy, send success
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, SendStrategy004, TestSize.Level3)
+{
+    DTEST_LOG << " SendStrategy004 " << std::endl;
+    SamMockPermission::MockProcess("resource_schedule_service");
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+
+    int32_t said = 1499;
+    u16string procName = u"proTest";
+    sptr<IRemoteObject> lam = new MockLocalAbilityManagerStub();
+    saMgr->systemProcessMap_[procName] = lam;
+    SaProfile saProfile;
+    saProfile.process = procName;
+    saMgr->saProfileMap_[said] = saProfile;
+    
+    std::vector<int32_t> systemAbilityIds;
+    systemAbilityIds.push_back(said);
+    std::string action = "";
+    int32_t ret = saMgr->SendStrategy(1, systemAbilityIds, 1, action);
+    EXPECT_EQ(ret, ERR_OK);
+    saMgr->systemProcessMap_.clear();
+    saMgr->saProfileMap_.clear();
 }
 } // namespace OHOS

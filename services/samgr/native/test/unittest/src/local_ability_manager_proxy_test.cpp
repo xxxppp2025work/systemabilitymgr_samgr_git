@@ -274,4 +274,52 @@ HWTEST_F(LocalAbilityManagerProxyTest, IdleAbility002, TestSize.Level3)
     bool ret = localAbility->IdleAbility(TEST_SAID_VAILD, idleReason, delayTime);
     EXPECT_FALSE(ret);
 }
+
+/**
+ * @tc.name: SendStrategyToSA001
+ * @tc.desc: test SendStrategyToSA with SaID is invalid
+ * @tc.type: FUNC
+ * @tc.require: I6NKWX
+ */
+HWTEST_F(LocalAbilityManagerProxyTest, SendStrategyToSA001, TestSize.Level3)
+{
+    sptr<MockIroSendrequesteStub> testAbility(new MockIroSendrequesteStub());
+    sptr<LocalAbilityManagerProxy> localAbility(new LocalAbilityManagerProxy(testAbility));
+    std::string action = "";
+    bool ret = localAbility->SendStrategyToSA(1, TEST_SAID_INVAILD, 1, action);
+    EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.name: SendStrategyToSA002
+ * @tc.desc: test SendStrategyToSA, SendRequest failed
+ * @tc.type: FUNC
+ * @tc.require: I6J4T7
+ */
+HWTEST_F(LocalAbilityManagerProxyTest, SendStrategyToSA002, TestSize.Level1)
+{
+    sptr<MockIroSendrequesteStub> testAbility(new MockIroSendrequesteStub());
+    testAbility->result_ = 1;
+    sptr<LocalAbilityManagerProxy> localAbility(new LocalAbilityManagerProxy(testAbility));
+    EXPECT_NE(localAbility, nullptr);
+    std::string action = "";
+    bool ret = localAbility->SendStrategyToSA(1, TEST_SAID_VAILD, 1, action);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.name: SendStrategyToSA003
+ * @tc.desc: test SendStrategyToSA, read result failed
+ * @tc.type: FUNC
+ * @tc.require: I6J4T7
+ */
+HWTEST_F(LocalAbilityManagerProxyTest, SendStrategyToSA003, TestSize.Level1)
+{
+    sptr<MockIroSendrequesteStub> testAbility(new MockIroSendrequesteStub());
+    sptr<LocalAbilityManagerProxy> localAbility(new LocalAbilityManagerProxy(testAbility));
+    EXPECT_NE(localAbility, nullptr);
+    std::string action = "";
+    bool ret = localAbility->SendStrategyToSA(1, TEST_SAID_VAILD, 1, action);
+    EXPECT_EQ(ret, false);
+}
 }
