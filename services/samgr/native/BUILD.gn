@@ -14,6 +14,7 @@
 import("//build/ohos.gni")
 import("//build/ohos_var.gni")
 import("../var.gni")
+import("../../../config.gni")
 
 config("distributed_store_config") {
   visibility = [ ":*" ]
@@ -82,7 +83,6 @@ ohos_executable("samgr") {
   }
   if (is_standard_system) {
     external_deps = [
-      "access_token:libaccesstoken_sdk",
       "c_utils:utils",
       "ffrt:libffrt",
       "hilog:libhilog",
@@ -108,6 +108,11 @@ ohos_executable("samgr") {
     if (ressched_able) {
       external_deps += [ "resource_schedule_service:ressched_client" ]
       defines += [ "RESSCHED_ENABLE" ]
+    }
+
+    if (samgr_feature_access_token_enable) {
+      external_deps += [ "access_token:libaccesstoken_sdk" ]
+      defines += [ "ACCESS_TOKEN_ENABLE" ]
     }
 
     if (support_device_manager) {
