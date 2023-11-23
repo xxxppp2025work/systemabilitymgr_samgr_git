@@ -13,8 +13,8 @@
 
 import("//build/ohos.gni")
 import("//build/ohos_var.gni")
-import("../var.gni")
 import("../../../config.gni")
+import("../var.gni")
 
 config("distributed_store_config") {
   visibility = [ ":*" ]
