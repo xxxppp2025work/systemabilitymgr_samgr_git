@@ -20,7 +20,6 @@
 #include <unistd.h>
 
 #include "ability_death_recipient.h"
-#include "accesstoken_kit.h"
 #include "datetime_ex.h"
 #include "directory_ex.h"
 #include "errors.h"
@@ -40,6 +39,9 @@
 #include "system_ability_manager_dumper.h"
 #include "tools.h"
 
+#ifdef ACCESS_TOKEN_ENABLE
+#include "accesstoken_kit.h"
+#endif
 #ifdef SUPPORT_DEVICE_MANAGER
 #include "device_manager.h"
 using namespace OHOS::DistributedHardware;
@@ -262,6 +264,7 @@ bool SystemAbilityManager::GetSaProfile(int32_t saId, SaProfile& saProfile)
 
 bool SystemAbilityManager::CheckCallerProcess(SaProfile& saProfile)
 {
+#ifdef ACCESS_TOKEN_ENABLE
     uint32_t accessToken = IPCSkeleton::GetCallingTokenID();
     Security::AccessToken::NativeTokenInfo nativeTokenInfo;
     int32_t tokenInfoResult = Security::AccessToken::AccessTokenKit::GetNativeTokenInfo(accessToken, nativeTokenInfo);
@@ -276,6 +279,9 @@ bool SystemAbilityManager::CheckCallerProcess(SaProfile& saProfile)
         return false;
     }
     return true;
+#else
+    return true;
+#endif
 }
 
 bool SystemAbilityManager::CheckAllowUpdate(OnDemandPolicyType type, SaProfile& saProfile)
@@ -1956,6 +1962,7 @@ int32_t SystemAbilityManager::SendStrategy(int32_t type, std::vector<int32_t>& s
     int32_t level, std::string& action)
 {
     HILOGD("SendStrategy begin");
+#ifdef ACCESS_TOKEN_ENABLE
     uint32_t accessToken = IPCSkeleton::GetCallingTokenID();
     Security::AccessToken::NativeTokenInfo nativeTokenInfo;
     int32_t result = Security::AccessToken::AccessTokenKit::GetNativeTokenInfo(accessToken, nativeTokenInfo);
@@ -1963,6 +1970,7 @@ int32_t SystemAbilityManager::SendStrategy(int32_t type, std::vector<int32_t>& s
         HILOGW("SendStrategy reject used by %{public}s", nativeTokenInfo.processName.c_str());
         return ERR_PERMISSION_DENIED;
     }
+#endif
 
     for (auto saId : systemAbilityIds) {
         SaProfile saProfile;

@@ -18,7 +18,6 @@
 #include <unistd.h>
 #include <cinttypes>
 
-#include "accesstoken_kit.h"
 #include "datetime_ex.h"
 #include "errors.h"
 #include "hitrace_meter.h"
@@ -31,6 +30,9 @@
 #include "system_ability_on_demand_event.h"
 #include "tools.h"
 
+#ifdef ACCESS_TOKEN_ENABLE
+#include "accesstoken_kit.h"
+#endif
 #ifdef WITH_SELINUX
 #include "service_checker.h"
 #endif
@@ -973,10 +975,14 @@ int32_t SystemAbilityManagerStub::GetOnDemandSystemAbilityIdsInner(MessageParcel
 
 bool SystemAbilityManagerStub::CanRequest()
 {
+#ifdef ACCESS_TOKEN_ENABLE
     auto accessTokenId = IPCSkeleton::GetCallingTokenID();
     AccessToken::ATokenTypeEnum tokenType = AccessToken::AccessTokenKit::GetTokenTypeFlag(accessTokenId);
     HILOGD("SystemAbilityManagerStub::CanRequest tokenId:%{private}u, tokenType:%{public}d",
         accessTokenId, tokenType);
     return (tokenType == AccessToken::ATokenTypeEnum::TOKEN_NATIVE);
+#else
+    return true;
+#endif
 }
 } // namespace OHOS
