@@ -101,7 +101,9 @@ namespace {
     }
 }
 
+#ifdef ACCESS_TOKEN_ENABLE
 using namespace OHOS::Security;
+#endif
 namespace OHOS {
 SystemAbilityManagerStub::SystemAbilityManagerStub()
 {
@@ -982,7 +984,7 @@ bool SystemAbilityManagerStub::CanRequest()
         accessTokenId, tokenType);
     return (tokenType == AccessToken::ATokenTypeEnum::TOKEN_NATIVE);
 #else
-    return true;
+    return true; // if not support access_token, not check access_token
 #endif
 }
 } // namespace OHOS

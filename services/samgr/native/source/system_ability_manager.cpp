@@ -278,10 +278,8 @@ bool SystemAbilityManager::CheckCallerProcess(SaProfile& saProfile)
             saProfile.saId, nativeTokenInfo.processName.c_str());
         return false;
     }
+#endif // if not support access_token, not check access_token
     return true;
-#else
-    return true;
-#endif
 }
 
 bool SystemAbilityManager::CheckAllowUpdate(OnDemandPolicyType type, SaProfile& saProfile)
@@ -1970,7 +1968,7 @@ int32_t SystemAbilityManager::SendStrategy(int32_t type, std::vector<int32_t>& s
         HILOGW("SendStrategy reject used by %{public}s", nativeTokenInfo.processName.c_str());
         return ERR_PERMISSION_DENIED;
     }
-#endif
+#endif // if not support access_token, not check access_token
 
     for (auto saId : systemAbilityIds) {
         SaProfile saProfile;

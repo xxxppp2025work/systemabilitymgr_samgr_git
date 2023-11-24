@@ -86,7 +86,7 @@ bool SystemAbilityManagerDumper::CanDump()
     }
     return false;
 #else
-    return true;
+    return true; // if not support access_token, not check access_token
 #endif
 }
 
