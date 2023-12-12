@@ -264,6 +264,16 @@ bool SystemAbilityManager::GetSaProfile(int32_t saId, SaProfile& saProfile)
 
 bool SystemAbilityManager::CheckCallerProcess(SaProfile& saProfile)
 {
+    if (!CheckCallerProcess(Str16ToStr8(saProfile.process))) {
+        HILOGE("cannot operate SA: %{public}d by process: %{public}s",
+            saProfile.saId, Str16ToStr8(saProfile.process).c_str());
+        return false;
+    }
+    return true;
+}
+
+bool SystemAbilityManager::CheckCallerProcess(const std::string& callProcess)
+{
 #ifdef ACCESS_TOKEN_ENABLE
     uint32_t accessToken = IPCSkeleton::GetCallingTokenID();
     Security::AccessToken::NativeTokenInfo nativeTokenInfo;
@@ -272,10 +282,9 @@ bool SystemAbilityManager::CheckCallerProcess(SaProfile& saProfile)
         HILOGE("get token info failed");
         return false;
     }
-    std::string callProcess = Str16ToStr8(saProfile.process);
-    if (nativeTokenInfo.processName!= callProcess) {
-        HILOGE("cannot operate SA: %{public}d by process: %{public}s",
-            saProfile.saId, nativeTokenInfo.processName.c_str());
+
+    if (nativeTokenInfo.processName != callProcess) {
+        HILOGE("cannot operate by process: %{public}s", nativeTokenInfo.processName.c_str());
         return false;
     }
 #endif // if not support access_token, not check access_token
@@ -623,7 +632,7 @@ bool SystemAbilityManager::IsNameInValid(const std::u16string& name)
 void SystemAbilityManager::StartOnDemandAbility(const std::u16string& procName, int32_t systemAbilityId)
 {
     lock_guard<mutex> autoLock(onDemandLock_);
-	StartOnDemandAbilityLocked(procName, systemAbilityId);
+    StartOnDemandAbilityLocked(procName, systemAbilityId);
 }
 
 void SystemAbilityManager::StartOnDemandAbilityLocked(const std::u16string& procName, int32_t systemAbilityId)
@@ -718,7 +727,7 @@ int32_t SystemAbilityManager::AddOnDemandSystemAbilityInfo(int32_t systemAbility
 int32_t SystemAbilityManager::StartOnDemandAbility(int32_t systemAbilityId, bool& isExist)
 {
     lock_guard<mutex> onDemandAbilityLock(onDemandLock_);
-	return StartOnDemandAbilityLocked(systemAbilityId, isExist);
+    return StartOnDemandAbilityLocked(systemAbilityId, isExist);
 }
 
 int32_t SystemAbilityManager::StartOnDemandAbilityLocked(int32_t systemAbilityId, bool& isExist)
@@ -1426,19 +1435,23 @@ int32_t SystemAbilityManager::StartingSystemProcessLocked(const std::u16string& 
         return ERR_OK;
     }
     // call init start process
+    int64_t begin = 0;
     {
         lock_guard<mutex> autoLock(startingProcessMapLock_);
         if (startingProcessMap_.count(procName) != 0) {
             HILOGI("StartingSystemProcess process:%{public}s already starting!", Str16ToStr8(procName).c_str());
             return ERR_OK;
+        } else {
+            begin = GetTickCount();
+            startingProcessMap_.emplace(procName, begin);
         }
     }
-    int64_t begin = GetTickCount();
     int32_t result = StartDynamicSystemProcess(procName, systemAbilityId, event);
-    if (result == ERR_OK) {
+    if (result != ERR_OK) {
         lock_guard<mutex> autoLock(startingProcessMapLock_);
-        if (startingProcessMap_.count(procName) == 0) {
-            startingProcessMap_.emplace(procName, begin);
+        auto iterStarting = startingProcessMap_.find(procName);
+        if (iterStarting != startingProcessMap_.end()) {
+            startingProcessMap_.erase(iterStarting);
         }
     }
     return result;
@@ -1461,19 +1474,23 @@ int32_t SystemAbilityManager::StartingSystemProcess(const std::u16string& procNa
         return ERR_OK;
     }
     // call init start process
+    int64_t begin = 0;
     {
         lock_guard<mutex> autoLock(startingProcessMapLock_);
         if (startingProcessMap_.count(procName) != 0) {
             HILOGI("StartingSystemProcess process:%{public}s already starting!", Str16ToStr8(procName).c_str());
             return ERR_OK;
+        } else {
+            begin = GetTickCount();
+            startingProcessMap_.emplace(procName, begin);
         }
     }
-    int64_t begin = GetTickCount();
     int32_t result = StartDynamicSystemProcess(procName, systemAbilityId, event);
-    if (result == ERR_OK) {
+    if (result != ERR_OK) {
         lock_guard<mutex> autoLock(startingProcessMapLock_);
-        if (startingProcessMap_.count(procName) == 0) {
-            startingProcessMap_.emplace(procName, begin);
+        auto iterStarting = startingProcessMap_.find(procName);
+        if (iterStarting != startingProcessMap_.end()) {
+            startingProcessMap_.erase(iterStarting);
         }
     }
     return result;
@@ -1510,11 +1527,11 @@ int32_t SystemAbilityManager::DoLoadSystemAbility(int32_t systemAbilityId, const
             HILOGI("LoadSystemAbility systemAbilityId:%{public}d AddDeathRecipient %{public}s",
                 systemAbilityId, ret ? "succeed" : "failed");
         }
-        result = StartingSystemProcessLocked(procName, systemAbilityId, event);
         ReportSamgrSaLoad(systemAbilityId, event.eventId);
         HILOGI("LoadSystemAbility systemAbilityId:%{public}d size : %{public}zu",
             systemAbilityId, abilityItem.callbackMap[LOCAL_DEVICE].size());
     }
+    result = StartingSystemProcess(procName, systemAbilityId, event);
     SendCheckLoadedMsg(systemAbilityId, procName, LOCAL_DEVICE, callback);
     return result;
 }
@@ -1604,6 +1621,17 @@ int32_t SystemAbilityManager::UnloadSystemAbility(int32_t systemAbilityId)
     return abilityStateScheduler_->HandleUnloadAbilityEvent(unloadRequestInfo);
 }
 
+bool SystemAbilityManager::CheckSaIsImmediatelyRecycle(int32_t systemAbilityId)
+{
+    SaProfile saProfile;
+    bool ret = GetSaProfile(systemAbilityId, saProfile);
+    if (!ret) {
+        HILOGE("UnloadSystemAbility systemAbilityId:%{public}d not supported!", systemAbilityId);
+        return ERR_INVALID_VALUE;
+    }
+    return saProfile.recycleStrategy == IMMEDIATELY;
+}
+
 int32_t SystemAbilityManager::CancelUnloadSystemAbility(int32_t systemAbilityId)
 {
     if (!CheckInputSysAbilityId(systemAbilityId)) {
@@ -1642,6 +1670,19 @@ int32_t SystemAbilityManager::DoUnloadSystemAbility(int32_t systemAbilityId,
     }
     ReportSamgrSaUnload(systemAbilityId, event.eventId);
     return ERR_OK;
+}
+
+int32_t SystemAbilityManager::UnloadAllIdleSystemAbility()
+{
+    if (!CheckCallerProcess("memmgrservice")) {
+        HILOGE("UnloadAllIdleSystemAbility invalid caller process, only support for memmgrservice");
+        return ERR_PERMISSION_DENIED;
+    }
+    if (abilityStateScheduler_ == nullptr) {
+        HILOGE("abilityStateScheduler is nullptr");
+        return ERR_INVALID_VALUE;
+    }
+    return abilityStateScheduler_->UnloadAllIdleSystemAbility();
 }
 
 bool SystemAbilityManager::IdleSystemAbility(int32_t systemAbilityId, const std::u16string& procName,

@@ -43,6 +43,7 @@ public:
     int32_t HandleLoadAbilityEvent(int32_t systemAbilityId, bool& isExist);
     int32_t HandleUnloadAbilityEvent(const UnloadRequestInfo& unloadRequestInfo);
     int32_t HandleCancelUnloadAbilityEvent(int32_t systemAbilityId);
+    int32_t UnloadAllIdleSystemAbility();
     int32_t SendAbilityStateEvent(int32_t systemAbilityId, AbilityStateEvent event);
     int32_t SendProcessStateEvent(const ProcessInfo& processInfo, ProcessStateEvent event);
     bool IsSystemAbilityUnloading(int32_t systemAbilityId);
@@ -94,7 +95,9 @@ private:
 
     int32_t TryUnloadAllSystemAbility(const std::shared_ptr<SystemProcessContext>& processContext);
     bool CanUnloadAllSystemAbility(const std::shared_ptr<SystemProcessContext>& processContext);
-	bool CanUnloadAllSystemAbilityLocked(const std::shared_ptr<SystemProcessContext>& processContext);
+    bool CanUnloadAllSystemAbilityLocked(const std::shared_ptr<SystemProcessContext>& processContext,
+        bool isNeedCheckRecycleStrategy = false);
+    bool CheckSaIsImmediatelyRecycle(const std::shared_ptr<SystemProcessContext>& processContext);
     int32_t UnloadAllSystemAbilityLocked(const std::shared_ptr<SystemProcessContext>& processContext);
 
     int32_t TryKillSystemProcess(const std::shared_ptr<SystemProcessContext>& processContext);
