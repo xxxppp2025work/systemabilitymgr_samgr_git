@@ -96,7 +96,7 @@ void ParseLibPath(const string& libPath, string& fileName, string& libDir)
         }
     }
     if (libDir.empty()) {
-#ifdef __aarch64__
+#if defined(__aarch64__) || (defined(__riscv) && (__riscv_xlen == 64))
         libDir = "lib64";
 #else
         libDir = "lib";
