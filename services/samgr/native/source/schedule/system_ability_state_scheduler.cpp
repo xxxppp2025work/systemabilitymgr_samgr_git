@@ -201,10 +201,26 @@ int32_t SystemAbilityStateScheduler::HandleLoadAbilityEventLocked(
         return PendLoadEventLocked(abilityContext, loadRequestInfo);
     }
     nlohmann::json activeReason;
-    activeReason[KEY_EVENT_ID] = loadRequestInfo.loadEvent.eventId;
-    activeReason[KEY_NAME] = loadRequestInfo.loadEvent.name;
-    activeReason[KEY_VALUE] = loadRequestInfo.loadEvent.value;
-    activeReason[KEY_EXTRA_DATA_ID] = loadRequestInfo.loadEvent.extraDataId;
+    if (!activeReason.contains("KEY_EVENT_ID")) {
+        return -1;
+    } else {
+        activeReason[KEY_EVENT_ID] = loadRequestInfo.loadEvent.eventId;
+    }
+    if (!activeReason.contains("KEY_NAME")) {
+        return -1;
+    } else {
+        activeReason[KEY_NAME] = loadRequestInfo.loadEvent.name;
+    }
+    if (!activeReason.contains("KEY_VALUE")) {
+        return -1;
+    } else {
+        activeReason[KEY_VALUE] = loadRequestInfo.loadEvent.value;
+    }
+    if (!activeReason.contains("KEY_EXTRA_DATA_ID")) {
+        return -1;
+    } else {
+        activeReason[KEY_EXTRA_DATA_ID] = loadRequestInfo.loadEvent.extraDataId;
+    }
     int32_t result = ERR_INVALID_VALUE;
     switch (abilityContext->state) {
         case SystemAbilityState::LOADING:
@@ -275,10 +291,26 @@ int32_t SystemAbilityStateScheduler::HandleCancelUnloadAbilityEvent(int32_t syst
         return ERR_INVALID_VALUE;
     }
     nlohmann::json activeReason;
-    activeReason[KEY_EVENT_ID] = INTERFACE_CALL;
-    activeReason[KEY_NAME] = CANCEL_UNLOAD;
-    activeReason[KEY_VALUE] = "";
-    activeReason[KEY_EXTRA_DATA_ID] = -1;
+    if (!activeReason.contains("KEY_EVENT_ID")) {
+        return -1;
+    } else {
+        activeReason[KEY_EVENT_ID] = INTERFACE_CALL;
+    }
+    if (!activeReason.contains("KEY_NAME")) {
+        return -1;
+    } else {
+        activeReason[KEY_NAME] = CANCEL_UNLOAD;
+    }
+    if (!activeReason.contains("KEY_VALUE")) {
+        return -1;
+    } else {
+        activeReason[KEY_VALUE] = "";
+    }
+    if (!activeReason.contains("KEY_EXTRA_DATA_ID")) {
+        return -1;
+    } else {
+        activeReason[KEY_EXTRA_DATA_ID] = -1;
+    }
     int32_t result = ERR_INVALID_VALUE;
     std::lock_guard<std::mutex> autoLock(abilityContext->ownProcessContext->processLock);
     switch (abilityContext->state) {
@@ -1060,10 +1092,26 @@ int32_t SystemAbilityStateScheduler::ProcessDelayUnloadEventLocked(int32_t syste
     HILOGI("[SA Scheduler][SA: %{public}d] process delay unload event", systemAbilityId);
     int32_t delayTime = 0;
     nlohmann::json idleReason;
-    idleReason[KEY_EVENT_ID] = abilityContext->unloadRequest.unloadEvent.eventId;
-    idleReason[KEY_NAME] = abilityContext->unloadRequest.unloadEvent.name;
-    idleReason[KEY_VALUE] = abilityContext->unloadRequest.unloadEvent.value;
-    idleReason[KEY_EXTRA_DATA_ID] = abilityContext->unloadRequest.unloadEvent.extraDataId;
+    if (!idleReason.contains("KEY_EVENT_ID")) {
+        return -1;
+    } else {
+        idleReason[KEY_EVENT_ID] = abilityContext->unloadRequest.unloadEvent.eventId;
+    }
+    if (!idleReason.contains("KEY_NAME")) {
+        return -1;
+    } else {
+        idleReason[KEY_NAME] = abilityContext->unloadRequest.unloadEvent.name;
+    }
+    if (!idleReason.contains("KEY_VALUE")) {
+        return -1;
+    } else {
+        idleReason[KEY_VALUE] = abilityContext->unloadRequest.unloadEvent.value;
+    }
+    if (!idleReason.contains("KEY_EXTRA_DATA_ID")) {
+        return -1;
+    } else {
+        idleReason[KEY_EXTRA_DATA_ID] = abilityContext->unloadRequest.unloadEvent.extraDataId;
+    }
     bool result = SystemAbilityManager::GetInstance()->IdleSystemAbility(abilityContext->systemAbilityId,
         abilityContext->ownProcessContext->processName, idleReason, delayTime);
     if (!result) {

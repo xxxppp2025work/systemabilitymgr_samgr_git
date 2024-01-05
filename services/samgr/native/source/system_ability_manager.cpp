@@ -1939,10 +1939,26 @@ std::string SystemAbilityManager::GetLocalNodeId()
 std::string SystemAbilityManager::EventToStr(const OnDemandEvent& event)
 {
     nlohmann::json eventJson;
-    eventJson[EVENT_TYPE] = event.eventId;
-    eventJson[EVENT_NAME] = event.name;
-    eventJson[EVENT_VALUE] = event.value;
-    eventJson[EVENT_EXTRA_DATA_ID] = event.extraDataId;
+    if (!eventJson.contains("EVENT_TYPE")) {
+        return "";
+    } else {
+        eventJson[EVENT_TYPE] = event.eventId;
+    }
+    if (!eventJson.contains("EVENT_NAME")) {
+        return "";
+    } else {
+        eventJson[EVENT_NAME] = event.name;
+    }
+    if (!eventJson.contains("EVENT_VALUE")) {
+        return "";
+    } else {
+        eventJson[EVENT_VALUE] = event.value;
+    }
+    if (!eventJson.contains("EVENT_EXTRA_DATA_ID")) {
+        return "";
+    } else {
+        eventJson[EVENT_EXTRA_DATA_ID] = event.extraDataId;
+    }
     std::string eventStr = eventJson.dump();
     return eventStr;
 }
