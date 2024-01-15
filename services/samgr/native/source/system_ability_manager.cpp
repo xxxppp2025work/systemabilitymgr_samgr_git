@@ -506,8 +506,7 @@ int32_t SystemAbilityManager::CheckStopEnableOnce(const OnDemandEvent& event,
         HILOGI("stopEnableOnceMap_ add saId:%{public}d, eventId:%{public}d",
             saControl.saId, event.eventId);
     }
-    auto callingPid = IPCSkeleton::GetCallingPid();
-    UnloadRequestInfo unloadRequestInfo = {saControl.saId, event, callingPid};
+    UnloadRequestInfo unloadRequestInfo = {saControl.saId, event};
     result = abilityStateScheduler_->HandleUnloadAbilityEvent(unloadRequestInfo);
     if (saControl.enableOnce && result != ERR_OK) {
         lock_guard<mutex> autoLock(stopEnableOnceLock_);
@@ -577,10 +576,10 @@ sptr<IRemoteObject> SystemAbilityManager::CheckSystemAbility(int32_t systemAbili
     shared_lock<shared_mutex> readLock(abilityMapLock_);
     auto iter = abilityMap_.find(systemAbilityId);
     if (iter != abilityMap_.end()) {
-        HILOGD("found service : %{public}d.", systemAbilityId);
+        HILOGI("found service : %{public}d, callingpid: %{public}d", systemAbilityId, IPCSkeleton::GetCallingPid());
         return iter->second.remoteObj;
     }
-    HILOGW("NOT found service : %{public}d", systemAbilityId);
+    HILOGW("NOT found service : %{public}d, callingpid: %{public}d", systemAbilityId, IPCSkeleton::GetCallingPid());
     return nullptr;
 }
 
@@ -1641,8 +1640,7 @@ int32_t SystemAbilityManager::UnloadSystemAbility(int32_t systemAbilityId)
         return ERR_INVALID_VALUE;
     }
     OnDemandEvent onDemandEvent = {INTERFACE_CALL, "unload"};
-    auto callingPid = IPCSkeleton::GetCallingPid();
-    UnloadRequestInfo unloadRequestInfo = {systemAbilityId, onDemandEvent, callingPid};
+    UnloadRequestInfo unloadRequestInfo = {systemAbilityId, onDemandEvent};
     return abilityStateScheduler_->HandleUnloadAbilityEvent(unloadRequestInfo);
 }
 
