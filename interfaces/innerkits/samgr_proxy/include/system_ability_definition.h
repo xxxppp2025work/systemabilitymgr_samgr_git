@@ -100,6 +100,7 @@ enum {
     COMM_MDNS_MANAGER_SYS_ABILITY_ID                 = 1161,
     COMM_NETSYS_EXT_SYS_ABILITY_ID                   = 1162,
     COMM_DISTRIBUTED_NET_ABILITY_ID                  = 1163,
+    COMM_NETVIRT_EXT_SYS_ABILITY_ID		             = 1164,
     SMART_COMM_SYS_ABILITY_ID                        = 1180,
     SUBSYS_DFX_SYS_ABILITY_ID_BEGIN                  = 1200,
     DFX_SYS_HIVIEW_ABILITY_ID                        = 1201,
