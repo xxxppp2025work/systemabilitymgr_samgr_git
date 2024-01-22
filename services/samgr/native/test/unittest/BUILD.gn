@@ -458,20 +458,16 @@ ohos_executable("ondemand") {
     "//foundation/systemabilitymgr/samgr/test/resource:coverage_flags",
   ]
   deps = [ ":samgr_proxy_tdd" ]
-  if (is_standard_system) {
-    external_deps = [ "hilog:libhilog_base" ]
-  } else {
-    external_deps = [ "hilog:libhilog" ]
-  }
 
   cflags = []
   if (target_cpu == "arm") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
-  external_deps += [
+  external_deps = [
     "access_token:libnativetoken",
     "access_token:libtoken_setproc",
     "c_utils:utils",
+    "hilog:libhilog",
     "dsoftbus:softbus_client",
     "init:libbeget_proxy",
     "init:libbegetutil",
@@ -519,12 +515,7 @@ ohos_executable("TestTool") {
     ":samgr_proxy_tdd",
     "${samgr_dir}/interfaces/innerkits/common:samgr_common",
   ]
-
-  if (is_standard_system) {
-    external_deps = [ "hilog:libhilog_base" ]
-  } else {
-    external_deps = [ "hilog:libhilog" ]
-  }
+  external_deps = [ "hilog:libhilog" ]
 
   cflags = []
   if (target_cpu == "arm") {
