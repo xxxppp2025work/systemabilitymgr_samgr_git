@@ -19,6 +19,12 @@ config("mock_sa_config") {
 }
 
 ohos_shared_library("mock_sa") {
+  sanitize = {
+    cfi = true
+    cfi_cross_dso = true
+    debug = true
+  }
+  branch_protector_ret = "pac_ret"
   sources = [ "src/mock_sa.cpp" ]
   configs = [ ":mock_sa_config" ]
 
