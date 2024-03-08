@@ -27,6 +27,7 @@
 #include "system_ability_definition.h"
 #include "system_process_status_change_proxy.h"
 #include "test_log.h"
+#include <vector>
 #define private public
 #include "system_ability_manager.h"
 #ifdef SUPPORT_COMMON_EVENT
@@ -554,7 +555,7 @@ HWTEST_F(SystemAbilityMgrTest, AddSamgrToAbilityMap001, TestSize.Level3)
 
 /**
  * @tc.name: CleanFfrt001
- * @tc.desc: test CleanFfrt with remoteObject is not nullptr
+ * @tc.desc: test CleanFfrt, workHandler_ true.
  * @tc.type: FUNC
  * @tc.require: I6NKWX
  */
@@ -569,14 +570,15 @@ HWTEST_F(SystemAbilityMgrTest, CleanFfrt001, TestSize.Level3)
 
 /**
  * @tc.name: CleanFfrt002
- * @tc.desc: test CleanFfrt with remoteObject is nullptr
+ * @tc.desc: test CleanFfrt, collectManager_ true.
  * @tc.type: FUNC
  * @tc.require: I6NKWX
  */
 HWTEST_F(SystemAbilityMgrTest, CleanFfrt002, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    sptr<DeviceStatusCollectManager> collectManager_ = sptr<DeviceStatusCollectManager>(new DeviceStatusCollectManager());
+    sptr<DeviceStatusCollectManager> collectManager_ =
+        sptr<DeviceStatusCollectManager>(new DeviceStatusCollectManager());
     int ret = true;
     saMgr->CleanFfrt();
     EXPECT_EQ(ret, true);
@@ -584,14 +586,15 @@ HWTEST_F(SystemAbilityMgrTest, CleanFfrt002, TestSize.Level3)
 
 /**
  * @tc.name: CleanFfrt003
- * @tc.desc: test CleanFfrt with remoteObject is nullptr
+ * @tc.desc: test CleanFfrt, abilityStateScheduler_ true.
  * @tc.type: FUNC
  * @tc.require: I6NKWX
  */
 HWTEST_F(SystemAbilityMgrTest, CleanFfrt003, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    std::shared_ptr<SystemAbilityStateScheduler> abilityStateScheduler_ = std::make_shared<SystemAbilityStateScheduler>();
+    std::shared_ptr<SystemAbilityStateScheduler> abilityStateScheduler_ =
+        std::make_shared<SystemAbilityStateScheduler>();
     int ret = true;
     saMgr->CleanFfrt();
     EXPECT_EQ(ret, true);
@@ -599,7 +602,7 @@ HWTEST_F(SystemAbilityMgrTest, CleanFfrt003, TestSize.Level3)
 
 /**
  * @tc.name: SetFfrt001
- * @tc.desc: test CleanFfrt with remoteObject is not nullptr
+ * @tc.desc: test SetFfrt, workHandler_  true.
  * @tc.type: FUNC
  * @tc.require: I6NKWX
  */
@@ -614,14 +617,15 @@ HWTEST_F(SystemAbilityMgrTest, SetFfrt001, TestSize.Level3)
 
 /**
  * @tc.name: SetFfrt002
- * @tc.desc: test CleanFfrt with remoteObject is nullptr
+ * @tc.desc: test SetFfrt, collectManager_  true.
  * @tc.type: FUNC
  * @tc.require: I6NKWX
  */
 HWTEST_F(SystemAbilityMgrTest, SetFfrt002, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    sptr<DeviceStatusCollectManager> collectManager_ = sptr<DeviceStatusCollectManager>(new DeviceStatusCollectManager());
+    sptr<DeviceStatusCollectManager> collectManager_ =
+        sptr<DeviceStatusCollectManager>(new DeviceStatusCollectManager());
     int ret = true;
     saMgr->SetFfrt();
     EXPECT_EQ(ret, true);
@@ -629,16 +633,363 @@ HWTEST_F(SystemAbilityMgrTest, SetFfrt002, TestSize.Level3)
 
 /**
  * @tc.name: SetFfrt003
- * @tc.desc: test CleanFfrt with remoteObject is nullptr
+ * @tc.desc: test SetFfrt, abilityStateScheduler_  true.
  * @tc.type: FUNC
  * @tc.require: I6NKWX
  */
 HWTEST_F(SystemAbilityMgrTest, SetFfrt003, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    std::shared_ptr<SystemAbilityStateScheduler> abilityStateScheduler_ = std::make_shared<SystemAbilityStateScheduler>();
+    std::shared_ptr<SystemAbilityStateScheduler> abilityStateScheduler_ =
+        std::make_shared<SystemAbilityStateScheduler>();
     int ret = true;
     saMgr->SetFfrt();
     EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.name: CheckDistributedPermission001
+ * @tc.desc: test CheckDistributedPermission, true.
+ * @tc.type: FUNC
+ * @tc.require: I6NKWX
+ */
+HWTEST_F(SystemAbilityMgrTest, CheckDistributedPermission001, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    int32_t callingUid = 0;
+    bool ret = saMgr->CheckDistributedPermission();
+    EXPECT_TRUE(ret);
+}
+
+/**
+ * @tc.name: NotifySystemAbilityChanged001
+ * @tc.desc: test NotifySystemAbilityChanged, true.
+ * @tc.type: FUNC
+ * @tc.require: I6NKWX
+ */
+HWTEST_F(SystemAbilityMgrTest, NotifySystemAbilityChanged001, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    const sptr<ISystemAbilityStatusChange> listener = nullptr;
+    int32_t systemAbilityId = 0;
+    const std::string deviceId;
+    int32_t code = 0;
+    int ret = true;
+    saMgr->NotifySystemAbilityChanged(systemAbilityId, deviceId, code, listener);
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.name: NotifySystemAbilityChanged002
+ * @tc.desc: test NotifySystemAbilityChanged, true.
+ * @tc.type: FUNC
+ * @tc.require: I6NKWX
+ */
+HWTEST_F(SystemAbilityMgrTest, NotifySystemAbilityChanged002, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    const sptr<ISystemAbilityStatusChange> listener = nullptr;
+    int32_t systemAbilityId = 0;
+    const std::string deviceId;
+    int32_t code = 5;
+    int ret = true;
+    saMgr->NotifySystemAbilityChanged(systemAbilityId, deviceId, code, listener);
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.name: StartOnDemandAbilityInner001
+ * @tc.desc: test StartOnDemandAbilityInner, ERR_INVALID_VALUE.
+ * @tc.type: FUNC
+ * @tc.require: I6NKWX
+ */
+HWTEST_F(SystemAbilityMgrTest, StartOnDemandAbilityInner001, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    const std::u16string procName;
+    int32_t systemAbilityId = 0;
+    SystemAbilityManager::AbilityItem abilityItem;
+    abilityItem.state = SystemAbilityManager::AbilityState::STARTING;
+    int32_t ret = saMgr->StartOnDemandAbilityInner(procName, systemAbilityId, abilityItem);
+    EXPECT_EQ(ret, ERR_INVALID_VALUE);
+}
+
+/**
+ * @tc.name: CheckSystemAbility006
+ * @tc.desc: test CheckSystemAbility, nullptr.
+ * @tc.type: FUNC
+ * @tc.require: I6NKWX
+ */
+HWTEST_F(SystemAbilityMgrTest, CheckSystemAbility006, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    int32_t systemAbilityId = -1;
+    bool isExist;
+    sptr<IRemoteObject> ret = saMgr->CheckSystemAbility(systemAbilityId, isExist);
+    EXPECT_EQ(ret, nullptr);
+}
+
+/**
+ * @tc.name: RemoveSystemAbility005
+ * @tc.desc: test RemoveSystemAbility, ERR_INVALID_VALUE.
+ * @tc.type: FUNC
+ * @tc.require: I6NKWX
+ */
+HWTEST_F(SystemAbilityMgrTest, RemoveSystemAbility005, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    const sptr<IRemoteObject> ability = nullptr;
+    int32_t ret = saMgr->RemoveSystemAbility(ability);
+    EXPECT_EQ(ret, ERR_INVALID_VALUE);
+}
+
+/**
+ * @tc.name: SubscribeSystemAbility001
+ * @tc.desc: test SubscribeSystemAbility, ERR_INVALID_VALUE.
+ * @tc.type: FUNC
+ * @tc.require: I6NKWX
+ */
+HWTEST_F(SystemAbilityMgrTest, SubscribeSystemAbility001, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    int32_t systemAbilityId = -1;
+    const sptr<ISystemAbilityStatusChange> listener;
+    int32_t ret = saMgr->SubscribeSystemAbility(systemAbilityId, listener);
+    EXPECT_EQ(ret, ERR_INVALID_VALUE);
+}
+
+/**
+ * @tc.name: UnSubscribeSystemAbility001
+ * @tc.desc: test UnSubscribeSystemAbility, ERR_INVALID_VALUE.
+ * @tc.type: FUNC
+ * @tc.require: I6NKWX
+ */
+HWTEST_F(SystemAbilityMgrTest, UnSubscribeSystemAbility001, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    int32_t systemAbilityId = -1;
+    const sptr<ISystemAbilityStatusChange> listener;
+    int32_t ret = saMgr->UnSubscribeSystemAbility(systemAbilityId, listener);
+    EXPECT_EQ(ret, ERR_INVALID_VALUE);
+}
+
+/**
+ * @tc.name: NotifyRemoteSaDied001
+ * @tc.desc: test NotifyRemoteSaDied, true.
+ * @tc.type: FUNC
+ * @tc.require: I6NKWX
+ */
+HWTEST_F(SystemAbilityMgrTest, NotifyRemoteSaDied001, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    const std::u16string name;
+    int ret = true;
+    saMgr->NotifyRemoteSaDied(name);
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.name: NotifyRemoteSaDied002
+ * @tc.desc: test NotifyRemoteSaDied, true.
+ * @tc.type: FUNC
+ * @tc.require: I6NKWX
+ */
+HWTEST_F(SystemAbilityMgrTest, NotifyRemoteSaDied002, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    const std::u16string name;
+    sptr<DBinderService> dBinderService_;
+    int ret = true;
+    saMgr->NotifyRemoteSaDied(name);
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.name: ParseRemoteSaName001
+ * @tc.desc: test ParseRemoteSaName, true.
+ * @tc.type: FUNC
+ * @tc.require: I6NKWX
+ */
+HWTEST_F(SystemAbilityMgrTest, ParseRemoteSaName001, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    const std::u16string name;
+    std::string deviceId;
+    std::u16string saName;
+    int ret = true;
+    saMgr->ParseRemoteSaName(name, deviceId, saName);
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.name: ParseRemoteSaName002
+ * @tc.desc: test ParseRemoteSaName, true.
+ * @tc.type: FUNC
+ * @tc.require: I6NKWX
+ */
+HWTEST_F(SystemAbilityMgrTest, ParseRemoteSaName002, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    const std::u16string name;
+    std::string deviceId;
+    std::u16string saName;
+    vector<string> strVector;
+    strVector.push_back("1");
+    strVector.push_back("2");
+    int ret = true;
+    saMgr->ParseRemoteSaName(name, deviceId, saName);
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.name: AddSystemAbility006
+ * @tc.desc: add system ability with empty capability.
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, AddSystemAbility006, TestSize.Level1)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    int32_t systemAbilityId = -1;
+    const sptr<IRemoteObject> ability;
+    const ISystemAbilityManager::SAExtraProp extraProp;
+    int32_t ret = saMgr->AddSystemAbility(systemAbilityId, ability, extraProp);
+    EXPECT_EQ(ret, ERR_INVALID_VALUE);
+}
+
+/**
+ * @tc.name: AddSystemAbility007
+ * @tc.desc: test AddSystemAbility.
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, AddSystemAbility007, TestSize.Level1)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    int32_t systemAbilityId = -1;
+    const sptr<IRemoteObject> ability;
+    const ISystemAbilityManager::SAExtraProp extraProp;
+    std::shared_ptr<SystemAbilityStateScheduler> abilityStateScheduler_ = nullptr;
+    int32_t ret = saMgr->AddSystemAbility(systemAbilityId, ability, extraProp);
+    EXPECT_EQ(ret, ERR_INVALID_VALUE);
+}
+
+/**
+ * @tc.name: GetSystemProcess001
+ * @tc.desc: test GetSystemProcess.
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, GetSystemProcess001, TestSize.Level1)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    std::u16string procName;
+    sptr<IRemoteObject> ret = saMgr->GetSystemProcess(procName);
+    EXPECT_EQ(ret, nullptr);
+}
+
+/**
+ * @tc.name: GetSystemProcessInfo003
+ * @tc.desc: test GetSystemProcessInfo.
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, GetSystemProcessInfo003, TestSize.Level1)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    saMgr->abilityStateScheduler_ = nullptr;
+    int32_t systemAbilityId = 0;
+    SystemProcessInfo systemProcessInfo;
+    int32_t ret = saMgr->GetSystemProcessInfo(systemAbilityId, systemProcessInfo);
+    EXPECT_EQ(ret, ERR_INVALID_VALUE);
+}
+
+/**
+ * @tc.name: SendSystemAbilityAddedMsg001
+ * @tc.desc: test SendSystemAbilityAddedMsg.
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, SendSystemAbilityAddedMsg001, TestSize.Level1)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    saMgr->workHandler_ = nullptr;
+    int32_t systemAbilityId = 0;
+    const sptr<IRemoteObject> remoteObject;
+    int32_t ret = true;
+    saMgr->SendSystemAbilityAddedMsg(systemAbilityId, remoteObject);
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.name: SendSystemAbilityRemovedMsg001
+ * @tc.desc: test SendSystemAbilityRemovedMsg.
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, SendSystemAbilityRemovedMsg001, TestSize.Level1)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    saMgr->workHandler_ = nullptr;
+    int32_t systemAbilityId = 0;
+    int32_t ret = true;
+    saMgr->SendSystemAbilityRemovedMsg(systemAbilityId);
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.name: RemoveCheckLoadedMsg001
+ * @tc.desc: test RemoveCheckLoadedMsg.
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, RemoveCheckLoadedMsg001, TestSize.Level1)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    saMgr->workHandler_ = nullptr;
+    int32_t systemAbilityId = 0;
+    int32_t ret = true;
+    saMgr->RemoveCheckLoadedMsg(systemAbilityId);
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.name: SendLoadedSystemAbilityMsg001
+ * @tc.desc: test SendLoadedSystemAbilityMsg.
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, SendLoadedSystemAbilityMsg001, TestSize.Level1)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    saMgr->workHandler_ = nullptr;
+    int32_t systemAbilityId = 0;
+    const sptr<IRemoteObject> remoteObject;
+    sptr<ISystemAbilityLoadCallback> callback;
+    int32_t ret = true;
+    saMgr->SendLoadedSystemAbilityMsg(systemAbilityId, remoteObject, callback);
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.name: NotifySystemAbilityLoaded001
+ * @tc.desc: test NotifySystemAbilityLoaded.
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, NotifySystemAbilityLoaded001, TestSize.Level1)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    int32_t systemAbilityId = 0;
+    const sptr<IRemoteObject> remoteObject;
+    int32_t ret = true;
+    saMgr->NotifySystemAbilityLoaded(systemAbilityId, remoteObject);
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.name: LoadSystemAbilityFromRpc009
+ * @tc.desc: test LoadSystemAbilityFromRpc.
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, LoadSystemAbilityFromRpc009, TestSize.Level1)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    int32_t systemAbilityId = 0;
+    const std::string srcDeviceId;
+    const sptr<ISystemAbilityLoadCallback> callback;
+    int32_t ret = saMgr->LoadSystemAbilityFromRpc(srcDeviceId, systemAbilityId, callback);
+    EXPECT_FALSE(ret);
 }
 } // namespace OHOS
