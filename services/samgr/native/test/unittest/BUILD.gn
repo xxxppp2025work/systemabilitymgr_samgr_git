@@ -579,9 +579,8 @@ ohos_static_library("samgr_proxy_tdd") {
   configs = [
     ":samgr_proxy_private_config",
     "//foundation/systemabilitymgr/samgr/test/resource:coverage_flags",
+    ":samgr_proxy_config",
   ]
-
-  all_dependent_configs = [ ":samgr_proxy_config" ]
 
   deps = [ "//foundation/systemabilitymgr/samgr/interfaces/innerkits/dynamic_cache:dynamic_cache" ]
 
