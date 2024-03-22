@@ -12,9 +12,12 @@
 * See the License for the specific language governing permissions and
 * limitations under the License.
 */
-
+#![allow(missing_docs)]
+#![allow(clippy::missing_safety_doc)]
 //! Safe Rust interface to OHOS samgr
-mod rust_samgr;
-
 // Export types of this crate
-pub use crate::rust_samgr::{SAExtraProp, get_systemability_manager, get_service_proxy};
+pub mod definition;
+mod dump_flag;
+pub mod manage;
+pub use dump_flag::DumpFlagPriority;
+mod wrapper;
