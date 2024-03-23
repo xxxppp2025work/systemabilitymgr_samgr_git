@@ -16,6 +16,7 @@
 #ifndef INTERFACES_INNERKITS_SAMGR_INCLUDE_SAMGR_INTERFACE_CODE_H
 #define INTERFACES_INNERKITS_SAMGR_INCLUDE_SAMGR_INTERFACE_CODE_H
 
+#include "stdint.h"
 /* SAMGR */
 namespace OHOS {
 enum class SamgrInterfaceCode : uint32_t {
