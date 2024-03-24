@@ -2927,6 +2927,21 @@ HWTEST_F(SystemAbilityMgrStubTest, SendStrategyInner001, TestSize.Level3)
 }
 
 /**
+ * @tc.name: StartDynamicSystemProcess001
+ * @tc.desc: invaild process, return fail
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, StartDynamicSystemProcess001, TestSize.Level4)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    std::u16string invalidProcess = u"1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567";
+    OnDemandEvent event;
+    int32_t result = saMgr->StartDynamicSystemProcess(invalidProcess, 100, event);
+    EXPECT_EQ(result, 111);
+}
+
+/**
  * @tc.name: GetExtensionSaIdsInner001
  * @tc.desc: test GetExtensionSaIdsInner, read extension failed!
  * @tc.type: FUNC

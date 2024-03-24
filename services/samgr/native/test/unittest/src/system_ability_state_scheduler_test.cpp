@@ -2322,4 +2322,15 @@ HWTEST_F(SystemAbilityStateSchedulerTest, GetAllSystemAbilityInfoByState001, Tes
     systemAbilityStateScheduler->GetAllSystemAbilityInfoByState(state, result);
     EXPECT_NE(result.size(), 0);
 }
+
+HWTEST_F(SystemAbilityStateSchedulerTest, KillSystemProcessLocked001, TestSize.Level3)
+{
+    std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
+        std::make_shared<SystemAbilityStateScheduler>();
+    std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
+    systemProcessContext->processName = u"1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567";
+    int ret = systemAbilityStateScheduler->KillSystemProcessLocked(systemProcessContext);
+    EXPECT_EQ(ret, 111);
+}
+
 }
