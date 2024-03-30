@@ -85,7 +85,7 @@ bool LocalAbilityManagerProxy::StopAbility(int32_t systemAbilityId, const std::s
         HILOG_WARN(LOG_CORE, "StartAbility eventStr invalid.");
         return false;
     }
-    
+
     sptr<IRemoteObject> iro = Remote();
     if (iro == nullptr) {
         HILOG_ERROR(LOG_CORE, "StopAbility Remote return null");
@@ -249,7 +249,7 @@ bool LocalAbilityManagerProxy::SendStrategyToSA(int32_t type, int32_t systemAbil
         HILOG_WARN(LOG_CORE, "SendStrategy write action failed!");
         return false;
     }
-    
+
     MessageParcel reply;
     MessageOption option(MessageOption::TF_ASYNC);
     int32_t status = iro->SendRequest(
@@ -265,4 +265,43 @@ bool LocalAbilityManagerProxy::SendStrategyToSA(int32_t type, int32_t systemAbil
     }
     return result;
 }
+
+bool LocalAbilityManagerProxy::ClearAPICache(const std::u16string& descriptor, int32_t apiCode)
+{
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        HiLog::Error(label_, "ClearAPICache Remote return null");
+        return false;
+    }
+
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(LOCAL_ABILITY_MANAGER_INTERFACE_TOKEN)) {
+        HiLog::Warn(label_, "ClearAPICache write interface token failed!");
+        return false;
+    }
+    if (!data.WriteInterfaceToken(descriptor)) {
+        HiLog::Warn(label_, "ClearAPICache write descriptor failed!");
+        return false;
+    }
+    if (!data.WriteInt32(apiCode)) {
+        HiLog::Warn(label_, "ClearAPICache write apiCode failed!");
+        return false;
+    }
+    MessageParcel reply;
+    MessageOption option;
+
+    int32_t status = remote->SendRequest(
+        static_cast<uint32_t>(SafwkInterfaceCode::CLEAR_CACHE_TRANSACTION), data, reply, option);
+    if (status != NO_ERROR) {
+        HiLog::Error(label_, "ClearAPICache SendRequest error: %{public}d!", status);
+        return false;
+    }
+    bool result = false;
+    if (!reply.ReadBool(result)) {
+        HiLog::Error(label_, "ClearAPICache Read result failed!");
+        return false;
+    }
+    return result;
+}
+
 }

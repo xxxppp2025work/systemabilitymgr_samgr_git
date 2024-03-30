@@ -229,6 +229,7 @@ public:
     int32_t SendStrategy(int32_t type, std::vector<int32_t>& systemAbilityIds,
         int32_t level, std::string& action) override;
 
+    int32_t ClearAPICache(std::u16string descriptor, int32_t apiCode) override;
     /**
      * UnSubscribeSystemProcess, UnSubscribe the status of process.
      *
