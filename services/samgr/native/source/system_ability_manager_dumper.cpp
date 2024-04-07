@@ -15,9 +15,12 @@
 
 #include "system_ability_manager_dumper.h"
 
-#include "accesstoken_kit.h"
 #include "ipc_skeleton.h"
 #include "system_ability_manager.h"
+
+#ifdef ACCESS_TOKEN_ENABLE
+#include "accesstoken_kit.h"
+#endif
 
 namespace OHOS {
 namespace {
@@ -74,6 +77,7 @@ bool SystemAbilityManagerDumper::Dump(std::shared_ptr<SystemAbilityStateSchedule
 
 bool SystemAbilityManagerDumper::CanDump()
 {
+#ifdef ACCESS_TOKEN_ENABLE
     uint32_t accessToken = IPCSkeleton::GetCallingTokenID();
     Security::AccessToken::NativeTokenInfo nativeTokenInfo;
     int32_t result = Security::AccessToken::AccessTokenKit::GetNativeTokenInfo(accessToken, nativeTokenInfo);
@@ -81,6 +85,9 @@ bool SystemAbilityManagerDumper::CanDump()
         return true;
     }
     return false;
+#else
+    return true; // if not support access_token, not check access_token
+#endif
 }
 
 void SystemAbilityManagerDumper::ShowHelp(std::string& result)

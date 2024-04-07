@@ -15,6 +15,7 @@ declare_args() {
   hicollie_able = true
   preferences_enable = true
   ressched_able = true
+  samgr_feature_access_token_enable = true
   support_device_manager = false
   support_common_event = false
   if (!defined(global_parts_info) ||
@@ -28,6 +29,10 @@ declare_args() {
   if (defined(global_parts_info) &&
       !defined(global_parts_info.resourceschedule_resource_schedule_service)) {
     ressched_able = false
+  }
+  if (defined(global_parts_info) &&
+      !defined(global_parts_info.security_access_token)) {
+    samgr_feature_access_token_enable = false
   }
   if (defined(global_parts_info) &&
       defined(global_parts_info.distributedhardware_device_manager)) {

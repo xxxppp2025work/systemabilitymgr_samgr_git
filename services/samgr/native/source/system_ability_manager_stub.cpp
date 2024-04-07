@@ -18,7 +18,6 @@
 #include <unistd.h>
 #include <cinttypes>
 
-#include "accesstoken_kit.h"
 #include "datetime_ex.h"
 #include "errors.h"
 #include "hitrace_meter.h"
@@ -33,6 +32,9 @@
 #include "tools.h"
 #include "samgr_xcollie.h"
 
+#ifdef ACCESS_TOKEN_ENABLE
+#include "accesstoken_kit.h"
+#endif
 #ifdef WITH_SELINUX
 #include "service_checker.h"
 #define HILOG_SE_DEBUG(type, fmt, ...) HILOG_IMPL((type), LOG_DEBUG, LOG_DOMAIN, "SA_SELINUX", fmt, __VA_ARGS__)
@@ -100,7 +102,9 @@ namespace {
     }
 }
 
+#ifdef ACCESS_TOKEN_ENABLE
 using namespace OHOS::Security;
+#endif
 namespace OHOS {
 void SystemAbilityManagerStub::SetAbilityFuncMap()
 {
@@ -1032,11 +1036,15 @@ int32_t SystemAbilityManagerStub::GetOnDemandSystemAbilityIdsInner(MessageParcel
 
 bool SystemAbilityManagerStub::CanRequest()
 {
+#ifdef ACCESS_TOKEN_ENABLE
     auto accessTokenId = IPCSkeleton::GetCallingTokenID();
     AccessToken::ATokenTypeEnum tokenType = AccessToken::AccessTokenKit::GetTokenTypeFlag(accessTokenId);
     HILOGD("CanRequest tokenId:%{private}u, tokenType:%{public}d",
         accessTokenId, tokenType);
     return (tokenType == AccessToken::ATokenTypeEnum::TOKEN_NATIVE);
+#else
+    return true; // if not support access_token, not check access_token
+#endif
 }
 
 int32_t SystemAbilityManagerStub::GetExtensionSaIdsInner(MessageParcel& data, MessageParcel& reply)
