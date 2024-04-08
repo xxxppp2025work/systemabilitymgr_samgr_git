@@ -147,6 +147,7 @@ int32_t SystemAbilityManager::IpcDumpProc(int32_t fd, const std::vector<std::str
 
     const std::string processName = args[IPC_STAT_PROCESS_INDEX];
     if (SystemAbilityManagerDumper::IpcDumpIsAllProcess(processName)) {
+        lock_guard<mutex> autoLock(systemProcessMapLock_);
         for (auto iter = systemProcessMap_.begin(); iter != systemProcessMap_.end(); iter++) {
             sptr<ILocalAbilityManager> obj = iface_cast<ILocalAbilityManager>(iter->second);
             if (obj != nullptr) {
