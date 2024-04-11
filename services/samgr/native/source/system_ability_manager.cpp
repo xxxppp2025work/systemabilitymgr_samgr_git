@@ -775,6 +775,7 @@ bool SystemAbilityManager::DoLoadOnDemandAbility(int32_t systemAbilityId, bool& 
     return StartOnDemandAbilityLocked(systemAbilityId, isExist) == ERR_OK;
 }
 
+// todo: SA退出要清理cache, APP进程(AMS), SA进程（广播所有sa进程，删除对应proxy的cache）
 int32_t SystemAbilityManager::RemoveSystemAbility(int32_t systemAbilityId)
 {
     if (!CheckInputSysAbilityId(systemAbilityId)) {
@@ -789,6 +790,13 @@ int32_t SystemAbilityManager::RemoveSystemAbility(int32_t systemAbilityId)
             return ERR_INVALID_VALUE;
         }
         sptr<IRemoteObject> ability = itSystemAbility->second.remoteObj;
+        if (ability != nullptr) {
+            std::u16string saDescriptor;
+            saDescriptor = ability->GetInterfaceDescriptor();
+            HILOGD("descriptor:%{public}s", Str16ToStr8(saDescriptor).c_str());
+            ClearAPICache(saDescriptor, -1);
+            // AMS ??
+        }
         if (ability != nullptr && abilityDeath_ != nullptr) {
             ability->RemoveDeathRecipient(abilityDeath_);
         }
@@ -2046,6 +2054,27 @@ int32_t SystemAbilityManager::GetExtensionRunningSaList(const std::string& exten
             }
         }
     }
+    return ERR_OK;
+}
+
+
+int32_t SystemAbilityManager::ClearAPICache(std::u16string descriptor, int32_t apiCode)
+{
+    bool ret;
+    lock_guard<mutex> autoLock(systemProcessMapLock_);
+    // 使用localabiltiy通知清理SA进程中cache(SA进程中调用其他SA)
+    for (auto iter:systemProcessMap_) {
+        sptr<ILocalAbilityManager> procObject = iface_cast<ILocalAbilityManager>(iter.second);
+        if (procObject != nullptr) {
+            ret = procObject->ClearAPICache(descriptor, apiCode);
+            if (ret == false) {
+                HILOGE("ClearAPICache %{public}s, %{public}d in sa_process failed", Str16ToStr8(descriptor).c_str(), apiCode);
+            }
+        }
+    }
+
+    // todo: AMS机制 通知清理app进程中的cache
+
     return ERR_OK;
 }
 

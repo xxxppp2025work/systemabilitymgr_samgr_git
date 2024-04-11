@@ -132,6 +132,8 @@ void SystemAbilityManagerStub::SetAbilityFuncMap()
         &SystemAbilityManagerStub::UnloadSystemAbilityInner;
     memberFuncMap_[static_cast<uint32_t>(SamgrInterfaceCode::CANCEL_UNLOAD_SYSTEM_ABILITY_TRANSACTION)] =
         &SystemAbilityManagerStub::CancelUnloadSystemAbilityInner;
+    memberFuncMap_[static_cast<uint32_t>(SamgrInterfaceCode::CLEAR_CACHE_TRANSACTION)] =
+        &SystemAbilityManagerStub::ClearAPICacheInner;
 }
 
 void SystemAbilityManagerStub::SetProcessFuncMap()
@@ -1031,6 +1033,22 @@ int32_t SystemAbilityManagerStub::GetOnDemandSystemAbilityIdsInner(MessageParcel
     }
     if (!reply.WriteInt32Vector(systemAbilityIds)) {
         HILOGE("GetOnDemandSystemAbilityIdsInner write result failed.");
+        return ERR_FLATTEN_OBJECT;
+    }
+    return ERR_OK;
+}
+
+int32_t SystemAbilityManagerStub::ClearAPICacheInner(MessageParcel& data, MessageParcel& reply)
+{
+    std::u16string descriptor = data.ReadInterfaceToken();
+    int32_t apiCode;
+    if (!data.ReadInt32(apiCode)) {
+        HILOGE("ClearAPICacheInner read apiCode failed.");
+        return ERR_FLATTEN_OBJECT;
+    }
+    int32_t result = ClearAPICache(descriptor, apiCode);
+    if (!reply.WriteInt32(result)) {
+        HILOGE("ClearAPICacheInner write result failed.");
         return ERR_FLATTEN_OBJECT;
     }
     return ERR_OK;

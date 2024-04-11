@@ -37,6 +37,7 @@ public:
     bool IdleAbility(int32_t systemAbilityId,
         const nlohmann::json& idleReason, int32_t& delayTime);
     bool SendStrategyToSA(int32_t type, int32_t systemAbilityId, int32_t level, std::string& action);
+    bool ClearAPICache(const std::u16string& descriptor, int32_t apiCode);
 private:
     static inline BrokerDelegator<LocalAbilityManagerProxy> delegator_;
 };

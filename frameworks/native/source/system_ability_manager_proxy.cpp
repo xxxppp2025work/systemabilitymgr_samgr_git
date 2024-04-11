@@ -1405,4 +1405,45 @@ int32_t SystemAbilityManagerProxy::GetExtensionRunningSaList(const std::string& 
     return ERR_OK;
 }
 
+int32_t SystemAbilityManagerProxy::ClearAPICache(std::u16string descriptor, int32_t apiCode)
+{
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        HILOGI("remote is nullptr");
+        return ERR_INVALID_OPERATION;
+    }
+
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(SAMANAGER_INTERFACE_TOKEN)) {
+        HILOGE("ClearAPICache write interface token failed!");
+        return ERR_FLATTEN_OBJECT;
+    }
+    if (!data.WriteInterfaceToken(descriptor)) {
+        HILOGE("ClearAPIIache write descriptor failed!");
+        return ERR_FLATTEN_OBJECT;
+    }
+    if (!data.WriteInt32(apiCode)) {
+        HILOGE("ClearAPICache write apiCode failed!");
+        return ERR_FLATTEN_OBJECT;
+    }
+    MessageParcel reply;
+    MessageOption option;
+
+    int32_t err = remote->SendRequest(
+        static_cast<uint32_t>(SamgrInterfaceCode::CLEAR_CACHE_TRANSACTION), data, reply, option);
+    if (err != ERR_NONE) {
+        HILOGE("ClearAPICache SendRequest error: %{public}d!", err);
+        return err;
+    }
+    int32_t result = 0;
+    if (!reply.ReadInt32(result)) {
+        HILOGE("ClearAPICache Read result failed!");
+        return ERR_FLATTEN_OBJECT;
+    }
+    if (result != ERR_OK) {
+        HILOGE("ClearAPICache failed: %{public}d!", result);
+    }
+    return ERR_OK;
+}
+
 } // namespace OHOS
