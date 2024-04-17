@@ -55,10 +55,11 @@ ohos_shared_library("samgr_common") {
 
   external_deps = [ "libxml2:libxml2" ]
 
-  all_dependent_configs = [
-    ":all_config_samgr_common",
-    "//third_party/libxml2:libxml2_config",
-  ]
+  all_dependent_configs = [ ":all_config_samgr_common" ]
+
+  if (!ohos_indep_compiler_enable) {
+    all_dependent_configs += [ "//third_party/libxml2:libxml2_config" ]
+  }
 
   if (is_standard_system) {
     external_deps += [
