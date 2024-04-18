@@ -383,15 +383,15 @@ bool SystemAbilityManager::CheckCallerProcess(SaProfile& saProfile)
 bool SystemAbilityManager::CheckCallerProcess(const std::string& callProcess)
 {
     uint32_t accessToken = IPCSkeleton::GetCallingTokenID();
-    Security::AccessToken::NativeTokenInfo nativeTokenInfo;
-    int32_t tokenInfoResult = Security::AccessToken::AccessTokenKit::GetNativeTokenInfo(accessToken, nativeTokenInfo);
+    std::string processName;
+    int32_t tokenInfoResult = Security::AccessToken::AccessTokenKit::GetNativeTokenName(accessToken, processName);
     if (tokenInfoResult != ERR_OK) {
         HILOGE("get token info failed");
         return false;
     }
 
-    if (nativeTokenInfo.processName != callProcess) {
-        HILOGE("can't operate by proc:%{public}s", nativeTokenInfo.processName.c_str());
+    if (processName != callProcess) {
+        HILOGE("can't operate by proc:%{public}s", processName.c_str());
         return false;
     }
     return true;
@@ -2085,10 +2085,10 @@ int32_t SystemAbilityManager::SendStrategy(int32_t type, std::vector<int32_t>& s
 {
     HILOGD("SendStrategy begin");
     uint32_t accessToken = IPCSkeleton::GetCallingTokenID();
-    Security::AccessToken::NativeTokenInfo nativeTokenInfo;
-    int32_t result = Security::AccessToken::AccessTokenKit::GetNativeTokenInfo(accessToken, nativeTokenInfo);
-    if (result != ERR_OK || nativeTokenInfo.processName != RESOURCE_SCHEDULE_PROCESS_NAME) {
-        HILOGW("SendStrategy reject used by %{public}s", nativeTokenInfo.processName.c_str());
+    std::string processName;
+    int32_t result = Security::AccessToken::AccessTokenKit::GetNativeTokenName(accessToken, processName);
+    if (result != ERR_OK || processName != RESOURCE_SCHEDULE_PROCESS_NAME) {
+        HILOGW("SendStrategy reject used by %{public}s", processName.c_str());
         return ERR_PERMISSION_DENIED;
     }
 
