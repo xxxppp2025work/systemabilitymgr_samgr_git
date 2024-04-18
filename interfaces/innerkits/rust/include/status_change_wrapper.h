@@ -33,7 +33,7 @@ public:
     ~SystemAbilityStatusChangeWrapper() = default;
     void OnAddSystemAbility(int32_t systemAbilityId, const std::string &deviceId) override;
     void OnRemoveSystemAbility(int32_t systemAbilityId, const std::string &deviceId) override;
-    
+
 private:
     rust::Fn<void(int32_t systemAbilityId, const rust::str deviceId)> onAdd_;
     rust::Fn<void(int32_t systemAbilityId, const rust::str deviceId)> onRemove_;

@@ -12,10 +12,11 @@
 // limitations under the License.
 
 use cxx::{let_cxx_string, UniquePtr};
+use ipc::cxx_share::RemoteStubWrapper;
 use ipc::remote::{RemoteObj, RemoteStub};
 
 use crate::wrapper::{
-    AbilityStub, AddOnDemandSystemAbilityInfo, AddSystemAbility, AddSystemAbilityConfig,
+    AddOnDemandSystemAbilityInfo, AddSystemAbility, AddSystemAbilityConfig,
     CancelUnloadSystemAbility, CheckSystemAbility, CheckSystemAbilityWithDeviceId,
     GetContextManager, GetRunningSystemProcess, GetSystemAbility, GetSystemAbilityWithDeviceId,
     GetSystemProcessInfo, ListSystemAbilities, ListSystemAbilitiesWithDumpFlag, LoadSystemAbility,
@@ -122,10 +123,9 @@ impl SystemAbilityManager {
         let dump_flags = DumpFlagPriority::Default;
         let capability = "";
         let permission = "";
-        let stub = AbilityStub::new(ability);
         AddSystemAbility(
             said,
-            Box::new(stub),
+            RemoteStubWrapper::new(ability).into_cxx(),
             AddSystemAbilityConfig {
                 is_distributed,
                 dump_flags: dump_flags as u32,
@@ -144,10 +144,9 @@ impl SystemAbilityManager {
         permission: &str,
     ) -> i32 {
         info!("add system ability {}", said);
-        let stub = AbilityStub::new(ability);
         AddSystemAbility(
             said,
-            Box::new(stub),
+            RemoteStubWrapper::new(ability).into_cxx(),
             AddSystemAbilityConfig {
                 is_distributed,
                 dump_flags: dump_flags as u32,

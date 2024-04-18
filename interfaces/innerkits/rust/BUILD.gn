@@ -37,6 +37,7 @@ ohos_static_library("samgr_rust_cpp") {
   external_deps = [
     "c_utils:utils",
     "hilog:libhilog",
+    "ipc:ipc_rust",
     "ipc:ipc_single",
   ]
 
