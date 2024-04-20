@@ -300,4 +300,60 @@ bool LocalAbilityManagerProxy::IpcStatCmdProc(int32_t fd, int32_t cmd)
     }
     return true;
 }
+
+bool LocalAbilityManagerProxy::SystemAbilityExtProc(const std::string& extension, int32_t said, 
+    SystemAbilityExtensionPara callback)
+{
+    if (said <= 0) {
+        HILOG_WARN(LOG_CORE, "SystemAbilityExtProc systemAbilityId invalid.");
+        return false;
+    }
+
+    if (extension.empty()) {
+        HILOG_WARN(LOG_CORE, "SystemAbilityExtProc extension invalid.");
+        return false;
+    }
+
+    sptr<IRemoteObject> iro = Remote();
+    if (iro == nullptr) {
+        HILOG_ERROR(LOG_CORE, "SystemAbilityExtProc Remote return null");
+        return false;
+    }
+
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(LOCAL_ABILITY_MANAGER_INTERFACE_TOKEN)) {
+        HILOG_WARN(LOG_CORE, "SystemAbilityExtProc interface token check failed");
+        return false;
+    }
+    bool ret = data.WriteInt32(said);
+    if (!ret) {
+        HILOG_WARN(LOG_CORE, "SystemAbilityExtProc write systemAbilityId failed!");
+        return false;
+    }
+    ret = data.WriteString(extension);
+    if (!ret) {
+        HILOG_WARN(LOG_CORE, "SystemAbilityExtProc write extension failed!");
+        return false;
+    }
+
+    if (callback.inFunc != nullptr && callback.inFunc(data) != true) {
+        HILOG_WARN(LOG_CORE, "SystemAbilityExtProc inFunc failed!");
+        return false;
+    }
+
+    MessageParcel reply;
+    MessageOption option;
+    int32_t status = iro->SendRequest(
+        static_cast<uint32_t>(SafwkInterfaceCode::SYSTEM_ABILITY_EXT_TRANSACTION), data, reply, option);
+    if (status != NO_ERROR) {
+        HILOG_ERROR(LOG_CORE, "SystemAbilityExtProc SendRequest failed, return value : %{public}d", status);
+        return false;
+    }
+
+    if (callback.outFunc != nullptr && callback.outFunc(reply) != true) {
+        HILOG_WARN(LOG_CORE, "SystemAbilityExtProc outFunc failed!");
+        return false;
+    }
+    return true;
+}
 }
