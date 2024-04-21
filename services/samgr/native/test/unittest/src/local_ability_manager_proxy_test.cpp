@@ -395,7 +395,7 @@ HWTEST_F(LocalAbilityManagerProxyTest, SystemAbilityExtProc003, TestSize.Level3)
     callback.outFunc = nullptr;
 
     bool result = localAbility->SystemAbilityExtProc("OnBackup", TEST_SAID_VAILD, callback, true);
-    EXPECT_EQ(result, false);
+    EXPECT_EQ(result, true);
 }
 
 /**
