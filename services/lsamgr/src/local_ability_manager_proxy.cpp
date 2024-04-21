@@ -302,13 +302,12 @@ bool LocalAbilityManagerProxy::IpcStatCmdProc(int32_t fd, int32_t cmd)
 }
 
 bool LocalAbilityManagerProxy::SystemAbilityExtProc(const std::string& extension, int32_t said, 
-    SystemAbilityExtensionPara callback)
+    SystemAbilityExtensionPara callback, bool isAsync)
 {
     if (said <= 0) {
         HILOG_WARN(LOG_CORE, "SystemAbilityExtProc systemAbilityId invalid.");
         return false;
     }
-
     if (extension.empty()) {
         HILOG_WARN(LOG_CORE, "SystemAbilityExtProc extension invalid.");
         return false;
@@ -321,28 +320,21 @@ bool LocalAbilityManagerProxy::SystemAbilityExtProc(const std::string& extension
     }
 
     MessageParcel data;
-    if (!data.WriteInterfaceToken(LOCAL_ABILITY_MANAGER_INTERFACE_TOKEN)) {
-        HILOG_WARN(LOG_CORE, "SystemAbilityExtProc interface token check failed");
-        return false;
-    }
-    bool ret = data.WriteInt32(said);
-    if (!ret) {
-        HILOG_WARN(LOG_CORE, "SystemAbilityExtProc write systemAbilityId failed!");
-        return false;
-    }
-    ret = data.WriteString(extension);
-    if (!ret) {
-        HILOG_WARN(LOG_CORE, "SystemAbilityExtProc write extension failed!");
+    if (!PrepareData(data, said, extension)) {
         return false;
     }
 
-    if (callback.inFunc != nullptr && callback.inFunc(data) != true) {
+    if (callback.inFunc != nullptr && !callback.inFunc(data)) {
         HILOG_WARN(LOG_CORE, "SystemAbilityExtProc inFunc failed!");
         return false;
     }
 
     MessageParcel reply;
     MessageOption option;
+    if (isAsync) {
+        option.SetFlags(MessageOption::TF_ASYNC);
+    }
+
     int32_t status = iro->SendRequest(
         static_cast<uint32_t>(SafwkInterfaceCode::SYSTEM_ABILITY_EXT_TRANSACTION), data, reply, option);
     if (status != NO_ERROR) {
@@ -350,10 +342,30 @@ bool LocalAbilityManagerProxy::SystemAbilityExtProc(const std::string& extension
         return false;
     }
 
-    if (callback.outFunc != nullptr && callback.outFunc(reply) != true) {
+    if ((!isAsync) && callback.outFunc != nullptr && !callback.outFunc(reply)) {
         HILOG_WARN(LOG_CORE, "SystemAbilityExtProc outFunc failed!");
         return false;
     }
     return true;
 }
+
+bool LocalAbilityManagerProxy::PrepareData(MessageParcel& data, int32_t said, const std::string& extension)
+{
+    if (!data.WriteInterfaceToken(LOCAL_ABILITY_MANAGER_INTERFACE_TOKEN)) {
+        HILOG_WARN(LOG_CORE, "SystemAbilityExtProc interface token check failed");
+        return false;
+    }
+
+    if (!data.WriteInt32(said)) {
+        HILOG_WARN(LOG_CORE, "SystemAbilityExtProc write said failed!");
+        return false;
+    }
+
+    if (!data.WriteString(extension)) {
+        HILOG_WARN(LOG_CORE, "SystemAbilityExtProc write extension failed!");
+        return false;
+    }
+    return true;
+}
+
 }
