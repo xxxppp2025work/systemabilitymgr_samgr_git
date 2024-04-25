@@ -320,6 +320,8 @@ enum {
 
     // reserved for vendor
     VENDOR_SYS_ABILITY_ID_BEGIN                      = 0x00010000,  // 65536
+    SHARING_SERVICE_SA_ID                            = 65547,
+    SHARING_SERVICE_DOMAIN_SA_ID                     = 65548,
     VENDOR_SYS_ABILITY_ID_END                        = 0x00020000,  // 131072
     LAST_SYS_ABILITY_ID                              = 0x00ffffff,  // 16777215
 };
