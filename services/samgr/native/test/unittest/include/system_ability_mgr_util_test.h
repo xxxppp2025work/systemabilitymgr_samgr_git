@@ -17,7 +17,6 @@
 #define SAMGR_TEST_UNITTEST_INCLUDE_SYSTEM_ABILITY_MGR_UTIL_TEST_H
 
 #include "gtest/gtest.h"
-#define private public
 namespace OHOS {
 class SamgrUtilTest : public testing::Test {
 public:

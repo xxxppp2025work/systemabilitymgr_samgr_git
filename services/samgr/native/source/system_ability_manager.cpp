@@ -697,7 +697,7 @@ int32_t SystemAbilityManager::AddOnDemandSystemAbilityInfo(int32_t systemAbility
     const std::u16string& procName)
 {
     HILOGD("%{public}s called", __func__);
-    if (!CheckInputSysAbilityId(systemAbilityId) || SamgrUtil::IsNameInValid(procName)) {
+    if (!CheckInputSysAbilityId(systemAbilityId) || !SamgrUtil::IsNameValid(procName)) {
         HILOGW("AddOnDemandSystemAbilityInfo SAId or procName invalid.");
         return ERR_INVALID_VALUE;
     }
@@ -1000,7 +1000,7 @@ void SystemAbilityManager::NotifyRemoteSaDied(const std::u16string& name)
     std::string deviceId;
     SamgrUtil::ParseRemoteSaName(name, deviceId, saName);
     if (dBinderService_ != nullptr) {
-        std::string nodeId = SamgrUtil::TransformDeviceId(deviceId, NODE_ID, false);
+        std::string nodeId = SamgrUtil::TransformDeviceId(deviceId, false);
         dBinderService_->NoticeServiceDie(saName, nodeId);
         HILOGI("NotifyRemoteSaDied, serviceName:%{public}s, deviceId:%{public}s",
             Str16ToStr8(saName).c_str(), AnonymizeDeviceId(nodeId).c_str());

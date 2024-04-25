@@ -49,59 +49,59 @@ void SamgrUtilTest::TearDown()
 }
 
 /**
- * @tc.name: IsNameInValid001
- * @tc.desc: test IsNameInValid, name is empty
+ * @tc.name: IsNameValid001
+ * @tc.desc: test IsNameValid, name is empty
  * @tc.type: FUNC
  * @tc.require: I6MO6A
  */
-HWTEST_F(SamgrUtilTest, IsNameInValid001, TestSize.Level3)
+HWTEST_F(SamgrUtilTest, IsNameValid001, TestSize.Level3)
 {
-    DTEST_LOG << " IsNameInValid001 " << std::endl;
+    DTEST_LOG << " IsNameValid001 " << std::endl;
     std::u16string name;
-    bool ret = SamgrUtil::IsNameInValid(name);
-    EXPECT_EQ(ret, true);
+    bool ret = SamgrUtil::IsNameValid(name);
+    EXPECT_EQ(ret, false);
 }
 
 /**
- * @tc.name: IsNameInValid002
- * @tc.desc: test IsNameInValid, DeleteBlank is empty
+ * @tc.name: IsNameValid002
+ * @tc.desc: test IsNameValid, DeleteBlank is empty
  * @tc.type: FUNC
  * @tc.require: I6MO6A
  */
-HWTEST_F(SamgrUtilTest, IsNameInValid002, TestSize.Level3)
+HWTEST_F(SamgrUtilTest, IsNameValid002, TestSize.Level3)
 {
-    DTEST_LOG << " IsNameInValid002 " << std::endl;
+    DTEST_LOG << " IsNameValid002 " << std::endl;
     std::u16string name = u"/t";
-    bool ret = SamgrUtil::IsNameInValid(name);
+    bool ret = SamgrUtil::IsNameValid(name);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.name: IsNameValid003
+ * @tc.desc: test IsNameValid, name is not empty
+ * @tc.type: FUNC
+ * @tc.require: I6MO6A
+ */
+HWTEST_F(SamgrUtilTest, IsNameValid003, TestSize.Level3)
+{
+    DTEST_LOG << " IsNameValid003 " << std::endl;
+    std::u16string name = u"test";
+    bool ret = SamgrUtil::IsNameValid(name);
     EXPECT_EQ(ret, true);
 }
 
 /**
- * @tc.name: IsNameInValid003
- * @tc.desc: test IsNameInValid, name is not empty
+ * @tc.name: IsNameValid004
+ * @tc.desc: test IsNameValid, DeleteBlank is not empty
  * @tc.type: FUNC
  * @tc.require: I6MO6A
  */
-HWTEST_F(SamgrUtilTest, IsNameInValid003, TestSize.Level3)
+HWTEST_F(SamgrUtilTest, IsNameValid004, TestSize.Level3)
 {
-    DTEST_LOG << " IsNameInValid003 " << std::endl;
-    std::u16string name = u"test";
-    bool ret = SamgrUtil::IsNameInValid(name);
-    EXPECT_EQ(ret, false);
-}
-
-/**
- * @tc.name: IsNameInValid004
- * @tc.desc: test IsNameInValid, DeleteBlank is not empty
- * @tc.type: FUNC
- * @tc.require: I6MO6A
- */
-HWTEST_F(SamgrUtilTest, IsNameInValid004, TestSize.Level3)
-{
-    DTEST_LOG << " IsNameInValid004 " << std::endl;
+    DTEST_LOG << " IsNameValid004 " << std::endl;
     std::u16string name = u"name";
-    bool ret = SamgrUtil::IsNameInValid(name);
-    EXPECT_EQ(ret, false);
+    bool ret = SamgrUtil::IsNameValid(name);
+    EXPECT_EQ(ret, true);
 }
 
 /**
@@ -141,7 +141,7 @@ HWTEST_F(SamgrUtilTest, EventToStr001, TestSize.Level3)
 
 HWTEST_F(SamgrUtilTest, TransformDeviceId001, TestSize.Level3)
 {
-    string result = SamgrUtil::TransformDeviceId("123", 1, false);
+    string result = SamgrUtil::TransformDeviceId("123", false);
     EXPECT_EQ(result, "123");
 }
 
@@ -154,7 +154,7 @@ HWTEST_F(SamgrUtilTest, TransformDeviceId001, TestSize.Level3)
 
 HWTEST_F(SamgrUtilTest, TransformDeviceId002, TestSize.Level3)
 {
-    string result = SamgrUtil::TransformDeviceId("123", 1, true);
+    string result = SamgrUtil::TransformDeviceId("123", true);
     EXPECT_EQ(result, "");
 }
 
