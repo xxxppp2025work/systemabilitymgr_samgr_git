@@ -32,6 +32,15 @@ enum {
     IPC_STAT_CMD_GET = 2,
     IPC_STAT_CMD_MAX = 3
 };
+
+typedef bool (* SystemAbilityExtensionFunc)(MessageParcel &data);
+struct SystemAbilityExtensionPara {
+    MessageParcel *data;
+    MessageParcel *reply;
+    SystemAbilityExtensionFunc inFunc;
+    SystemAbilityExtensionFunc outFunc;
+};
+
 class ILocalAbilityManager : public IRemoteBroker {
 public:
     virtual bool StartAbility(int32_t systemAbilityId, const std::string& eventStr) = 0;
@@ -42,6 +51,8 @@ public:
         const nlohmann::json& idleReason, int32_t& delayTime) = 0;
     virtual bool SendStrategyToSA(int32_t type, int32_t systemAbilityId, int32_t level, std::string& action) = 0;
     virtual bool IpcStatCmdProc(int32_t fd, int32_t cmd) = 0;
+    virtual int32_t SystemAbilityExtProc(const std::string& extension, int32_t said,
+        SystemAbilityExtensionPara callback, bool isAsync = false) = 0;
     DECLARE_INTERFACE_DESCRIPTOR(u"OHOS.ILocalAbilityManager");
 protected:
     static inline const std::u16string LOCAL_ABILITY_MANAGER_INTERFACE_TOKEN = u"ohos.localabilitymanager.accessToken";
