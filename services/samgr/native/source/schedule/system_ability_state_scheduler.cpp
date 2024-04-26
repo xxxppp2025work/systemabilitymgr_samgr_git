@@ -619,12 +619,16 @@ int32_t SystemAbilityStateScheduler::PostUnloadTimeoutTask(const std::shared_ptr
                 Str16ToStr8(processContext->processName).c_str(), result);
         }
     };
-    bool ret = processHandler_->PostTask(timeoutTask, KEY_UNLOAD_TIMEOUT + Str16ToStr8(processContext->processName),
+    if (processHandler_ != nullptr) {
+        bool ret = processHandler_->PostTask(timeoutTask, KEY_UNLOAD_TIMEOUT + Str16ToStr8(processContext->processName),
         UNLOAD_TIMEOUT_TIME);
-    if (!ret) {
-        HILOGW("Scheduler proc:%{public}s post timeout task fail",
-            Str16ToStr8(processContext->processName).c_str());
-        return ERR_INVALID_VALUE;
+        if (!ret) {
+            HILOGW("Scheduler proc:%{public}s post timeout task fail",
+                Str16ToStr8(processContext->processName).c_str());
+            return ERR_INVALID_VALUE;
+        }
+    } else {
+        HILOGE("TimeoutTask processHandler_ is null");
     }
     return ERR_OK;
 }
