@@ -36,13 +36,13 @@ enum {
 class SystemAbilityExtensionPara {
 public:
     SystemAbilityExtensionPara() {
-        data = nullptr;
-        reply = nullptr;
+        data_ = nullptr;
+        reply_ = nullptr;
     };
     ~SystemAbilityExtensionPara() {};
 
-    MessageParcel *data;
-    MessageParcel *reply;
+    MessageParcel *data_;
+    MessageParcel *reply_;
     virtual bool inFunc(MessageParcel& data) {
         (void)data;
         return true;
