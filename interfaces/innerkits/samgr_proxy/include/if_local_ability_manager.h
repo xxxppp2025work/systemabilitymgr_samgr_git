@@ -43,11 +43,11 @@ public:
 
     MessageParcel *data_;
     MessageParcel *reply_;
-    virtual bool inFunc(MessageParcel& data) {
+    virtual bool InputParaSet(MessageParcel& data) {
         (void)data;
         return true;
     };
-    virtual bool outFunc(MessageParcel& reply) {
+    virtual bool OutputParaGet(MessageParcel& reply) {
         (void)reply;
         return true;
     };
