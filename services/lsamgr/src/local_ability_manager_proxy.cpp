@@ -354,8 +354,8 @@ int32_t LocalAbilityManagerProxy::SystemAbilityExtProc(const std::string& extens
         return INVALID_DATA;
     }
 
-    if (callback != nullptr && !callback->inFunc(data)) {
-        HILOG_WARN(LOG_CORE, "SystemAbilityExtProc inFunc failed!");
+    if (callback != nullptr && !callback->InputParaSet(data)) {
+        HILOG_WARN(LOG_CORE, "SystemAbilityExtProc InputParaSet failed!");
         return INVALID_DATA;
     }
 
@@ -372,8 +372,8 @@ int32_t LocalAbilityManagerProxy::SystemAbilityExtProc(const std::string& extens
         return status;
     }
 
-    if ((!isAsync) && callback != nullptr && !callback->outFunc(reply)) {
-        HILOG_WARN(LOG_CORE, "SystemAbilityExtProc outFunc failed!");
+    if ((!isAsync) && callback != nullptr && !callback->OutputParaGet(reply)) {
+        HILOG_WARN(LOG_CORE, "SystemAbilityExtProc OutputParaGet failed!");
         return INVALID_DATA;
     }
     return NO_ERROR;
