@@ -333,7 +333,7 @@ int32_t SystemAbilityManagerStub::CheckRemtSystemAbilityInner(MessageParcel& dat
         HILOGW("CheckRemtSystemAbilityInner read deviceId failed!");
         return ERR_FLATTEN_OBJECT;
     }
-    std::string uuid = SamgrUtil::TransformDeviceId(deviceId, UUID, false);
+    std::string uuid = SamgrUtil::TransformDeviceId(deviceId, false);
     ret = reply.WriteRemoteObject(GetSystemAbility(systemAbilityId, uuid));
     if (!ret) {
         HILOGW("CheckRemtSystemAbilityInner SA:%{public}d write reply failed.", systemAbilityId);

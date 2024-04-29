@@ -34,15 +34,13 @@ const string EVENT_NAME = "name";
 const string EVENT_VALUE = "value";
 const string EVENT_EXTRA_DATA_ID = "extraDataId";
 
-bool SamgrUtil::IsNameInValid(const std::u16string& name)
+bool SamgrUtil::IsNameValid(const std::u16string& name)
 {
     HILOGD("%{public}s called:name = %{public}s", __func__, Str16ToStr8(name).c_str());
-    bool ret = false;
     if (name.empty() || name.size() > MAX_NAME_SIZE || DeleteBlank(name).empty()) {
-        ret = true;
+        return false;
     }
-
-    return ret;
+    return true;
 }
 
 void SamgrUtil::ParseRemoteSaName(const std::u16string& name, std::string& deviceId,
@@ -87,7 +85,7 @@ std::string SamgrUtil::EventToStr(const OnDemandEvent& event)
     return eventStr;
 }
 
-std::string SamgrUtil::TransformDeviceId(const std::string& deviceId, int32_t type, bool isPrivate)
+std::string SamgrUtil::TransformDeviceId(const std::string& deviceId, bool isPrivate)
 {
     return isPrivate ? std::string() : deviceId;
 }
