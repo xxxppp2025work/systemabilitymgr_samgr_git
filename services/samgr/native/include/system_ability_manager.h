@@ -49,6 +49,19 @@ enum {
     UNKNOWN,
 };
 
+enum ListenerState {
+    INIT = 0,
+    NOTIFIED,
+};
+
+struct SAListener {
+    sptr<ISystemAbilityStatusChange> listener;
+    int32_t callingPid;
+    ListenerState state = ListenerState::INIT;
+    SAListener(sptr<ISystemAbilityStatusChange> lst, int32_t cpid, ListenerState sta = ListenerState::INIT)
+        :listener(lst), callingPid(cpid), state(sta) {}
+};
+
 class SystemAbilityManager : public DynamicCache<int32_t, sptr<IRemoteObject>>, public SystemAbilityManagerStub {
 public:
     virtual ~SystemAbilityManager();
@@ -98,7 +111,10 @@ public:
     void NotifyRemoteDeviceOffline(const std::string& deviceId);
     int32_t AddSystemAbility(int32_t systemAbilityId, const sptr<IRemoteObject>& ability,
         const SAExtraProp& extraProp) override;
-    std::string GetLocalNodeId();
+    std::string GetLocalNodeId()
+    {
+        return std::string();
+    }
     void Init();
     void CleanFfrt();
     void SetFfrt();
@@ -152,8 +168,11 @@ public:
     int32_t SendStrategy(int32_t type, std::vector<int32_t>& systemAbilityIds,
         int32_t level, std::string& action) override;
     bool CheckSaIsImmediatelyRecycle(int32_t systemAbilityId);
+    int32_t GetRunningSaExtensionInfoList(const std::string& extension,
+        std::vector<SaExtensionInfo>& infoList) override;
     int32_t GetExtensionSaIds(const std::string& extension, std::vector<int32_t>& saIds) override;
     int32_t GetExtensionRunningSaList(const std::string& extension, std::vector<sptr<IRemoteObject>>& saList) override;
+    sptr<IRemoteObject> GetSystemProcess(const std::u16string& procName);
 private:
     enum class AbilityState {
         INIT,
@@ -179,13 +198,11 @@ private:
     int32_t FindSystemAbilityNotify(int32_t systemAbilityId, int32_t code);
     int32_t FindSystemAbilityNotify(int32_t systemAbilityId, const std::string& deviceId, int32_t code);
 
-    sptr<IRemoteObject> GetSystemProcess(const std::u16string& procName);
-
     void InitSaProfile();
     bool GetSaProfile(int32_t saId, SaProfile& saProfile);
     void NotifySystemAbilityChanged(int32_t systemAbilityId, const std::string& deviceId, int32_t code,
         const sptr<ISystemAbilityStatusChange>& listener);
-    void UnSubscribeSystemAbilityLocked(std::list<std::pair<sptr<ISystemAbilityStatusChange>, int32_t>>& listenerList,
+    void UnSubscribeSystemAbilityLocked(std::list<SAListener>& listenerList,
         const sptr<IRemoteObject>& listener);
 
     void SendSystemAbilityAddedMsg(int32_t systemAbilityId, const sptr<IRemoteObject>& remoteObject);
@@ -224,20 +241,19 @@ private:
         sptr<ISystemAbilityLoadCallback> callback);
     int32_t CheckStopEnableOnce(const OnDemandEvent& event, const SaControlInfo& saControl);
     int32_t UpdateSaFreMap(int32_t uid, int32_t saId);
-    uint64_t GenerateFreKey(int32_t uid, int32_t saId) const;
     void ReportGetSAPeriodically();
     void OndemandLoad();
     void OndemandLoadForPerf();
     std::list<int32_t> GetAllOndemandSa();
-    bool CheckCallerProcess(SaProfile& saProfile);
-    bool CheckCallerProcess(const std::string& callProcess);
-    bool CheckAllowUpdate(OnDemandPolicyType type, SaProfile& saProfile);
-    void ConvertToOnDemandEvent(const SystemAbilityOnDemandEvent& from, OnDemandEvent& to);
-    void ConvertToSystemAbilityOnDemandEvent(const OnDemandEvent& from, SystemAbilityOnDemandEvent& to);
     void SystemAbilityInvalidateCache(int32_t systemAbilityId);
 #ifdef SUPPORT_DEVICE_MANAGER
     void DeviceIdToNetworkId(std::string& networkId);
 #endif
+    bool IpcStatSamgrProc(int32_t fd, int32_t cmd);
+    void IpcDumpAllProcess(int32_t fd, int32_t cmd);
+    void IpcDumpSamgrProcess(int32_t fd, int32_t cmd);
+    void IpcDumpSingleProcess(int32_t fd, int32_t cmd, const std::string processName);
+    int32_t IpcDumpProc(int32_t fd, const std::vector<std::string>& args);
 
     std::u16string deviceName_;
     static sptr<SystemAbilityManager> instance;
@@ -257,7 +273,7 @@ private:
 
     // maybe hold listenerMapLock_ and then access onDemandLock_
     std::mutex listenerMapLock_;
-    std::map<int32_t, std::list<std::pair<sptr<ISystemAbilityStatusChange>, int32_t>>> listenerMap_;
+    std::map<int32_t, std::list<SAListener>> listenerMap_;
     std::map<int32_t, int32_t> subscribeCountMap_;
 
     std::mutex onDemandLock_;

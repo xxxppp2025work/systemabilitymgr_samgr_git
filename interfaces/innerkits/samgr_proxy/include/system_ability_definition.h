@@ -24,8 +24,10 @@ namespace OHOS {
 System ability definition should be a number between FIRST_SYS_ABILITY_ID and LAST_SYS_ABILITY_ID.
 And for vendor, should be a number between VENDOR_SYS_ABILITY_ID_BEGIN and VENDOR_SYS_ABILITY_ID_END.
 
-If a new SA definition is added, it is necessary to synchronously add a mapping in the hidumper
-The path is "\base\hiviewdfx\hidumper\frameworks\native\dump_utils.cpp", and map name is "saNameMap_"
+If a new SA definition is added, it is necessary to synchronously add a mapping in the hidumper and
+synchronously add a mapping in the rust definition.
+The path of hidumper is "\base\hiviewdfx\hidumper\frameworks\native\dump_utils.cpp", and map name is "saNameMap_"
+The path of definition.rs is "\foundation\systemabilitymgr\samgr\interfaces\innerkits\rust\src\cxx\definition.rs"
 */
 enum {
     SAMGR_DUMP_SAID                                  = 0,
@@ -156,6 +158,7 @@ enum {
     DEVICE_STANDBY_SERVICE_SYSTEM_ABILITY_ID         = 1914,
     TASK_HEARTBEAT_MGR_SYSTEM_ABILITY_ID             = 1915,
     APP_NAP_SYSTEM_ABILITY_ID                        = 1916,
+    RES_SCHED_EXE_ABILITY_ID                         = 1918,
     SUBSYS_IDE_SYS_ABILITY_ID_BEGIN                  = 2000,
     SUBSYS_INTELLIACCESSORIES_SYS_ABILITY_ID_BEGIN   = 2100,
     SUBSYS_INTELLISPEAKER_SYS_ABILITY_ID_BEGIN       = 2200,
@@ -302,6 +305,7 @@ enum {
     FILEMANAGEMENT_CLOUD_SYNC_SERVICE_SA_ID          = 5204,
     FILEMANAGEMENT_CLOUD_DAEMON_SERVICE_SA_ID        = 5205,
     FILEMANAGEMENT_CLOUD_BACKUP_SERVICE_SA_ID        = 5206,
+    AOT_COMPILER_SERVICE_ID                          = 5300,
     SUBSYS_TESTPLATFORM_SYS_ABILITY_ID_BEGIN         = 5500,
     DEVICE_ATTEST_PROFILE_SA_ID                      = 5501,
     TEST_SERVER_SA_ID                                = 5502,
@@ -315,9 +319,11 @@ enum {
     CA_DAEMON_ID                                     = 8001,
     COMM_FIREWALL_MANAGER_SYS_ABILITY_ID             = 8002,
     ASSET_SERVICE_ID                                 = 8100,
+    EL5_FILEKEY_MANAGER_SERVICE_ID                   = 8250,
 
     // reserved for vendor
     VENDOR_SYS_ABILITY_ID_BEGIN                      = 0x00010000,  // 65536
+    MEDIA_MONITOR_SERVICE_ID                         = 66160,
     VENDOR_SYS_ABILITY_ID_END                        = 0x00020000,  // 131072
     LAST_SYS_ABILITY_ID                              = 0x00ffffff,  // 16777215
 };

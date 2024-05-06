@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2022 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,17 +13,9 @@
  * limitations under the License.
  */
 
-#ifndef SAFWK_IPC_INTERFACE_CODE_H
-#define SAFWK_IPC_INTERFACE_CODE_H
+#ifndef SAMGR_TEST_FUZZTEST_SYSTEM_ABILITY_MANAGER_FUZZER_H
+#define SAMGR_TEST_FUZZTEST_SYSTEM_ABILITY_MANAGER_FUZZER_H
 
-/* SAFWK */
-namespace OHOS {
-enum SafwkInterfaceCode : uint32_t {
-    START_ABILITY_TRANSACTION = 1,
-    STOP_ABILITY_TRANSACTION = 2,
-    ACTIVE_ABILITY_TRANSACTION = 3,
-    IDLE_ABILITY_TRANSACTION = 4,
-    SEND_STRATEGY_TO_SA_TRANSACTION = 5,
-};
-}
-#endif // !defined(SAFWK_IPC_INTERFACE_CODE_H)
+#define FUZZ_PROJECT_NAME "localsamgrproxy_fuzzer"
+
+#endif

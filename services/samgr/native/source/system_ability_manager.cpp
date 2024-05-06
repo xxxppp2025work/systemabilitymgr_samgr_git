@@ -27,6 +27,7 @@
 #include "file_ex.h"
 #include "hisysevent_adapter.h"
 #include "hitrace_meter.h"
+#include "samgr_err_code.h"
 #include "if_local_ability_manager.h"
 #include "ipc_skeleton.h"
 #include "local_ability_manager_proxy.h"
@@ -58,8 +59,10 @@ const string LOCAL_DEVICE = "local";
 const string ONDEMAND_PARAM = "persist.samgr.perf.ondemand";
 const string DYNAMIC_CACHE_PARAM = "persist.samgr.cache.sa";
 const string RESOURCE_SCHEDULE_PROCESS_NAME = "resource_schedule_service";
+const string IPC_STAT_DUMP_PREFIX = "--ipc";
 constexpr const char* ONDEMAND_PERF_PARAM = "persist.samgr.perf.ondemand";
 constexpr const char* ONDEMAND_WORKER = "OndemandLoader";
+constexpr const char* ARGS_FFRT_PARAM = "--ffrt";
 
 constexpr uint32_t REPORT_GET_SA_INTERVAL = 24 * 60 * 60 * 1000; // ms and is one day
 constexpr int32_t MAX_SUBSCRIBE_COUNT = 256;
@@ -71,6 +74,7 @@ constexpr int32_t MEDIA_ANALYSIS_SERVICE_SA = 10120;
 constexpr int64_t ONDEMAND_PERF_DELAY_TIME = 60 * 1000; // ms
 constexpr int64_t CHECK_LOADED_DELAY_TIME = 4 * 1000; // ms
 constexpr int32_t SOFTBUS_SERVER_SA_ID = 4700;
+constexpr int32_t FFRT_DUMP_INDEX = 0;
 }
 
 std::mutex SystemAbilityManager::instanceLock;
@@ -134,17 +138,107 @@ void SystemAbilityManager::SetFfrt()
     }
 }
 
+bool SystemAbilityManager::IpcStatSamgrProc(int32_t fd, int32_t cmd)
+{
+    bool ret = false;
+    std::string result;
+
+    HILOGI("IpcStatSamgrProc:fd=%{public}d cmd=%{public}d", fd, cmd);
+    if (cmd < IPC_STAT_CMD_START || cmd >= IPC_STAT_CMD_MAX) {
+        HILOGW("para invalid, fd=%{public}d cmd=%{public}d", fd, cmd);
+        return false;
+    }
+
+    switch (cmd) {
+        case IPC_STAT_CMD_START: {
+            ret = SystemAbilityManagerDumper::StartSamgrIpcStatistics(result);
+            break;
+        }
+        case IPC_STAT_CMD_STOP: {
+            ret = SystemAbilityManagerDumper::StopSamgrIpcStatistics(result);
+            break;
+        }
+        case IPC_STAT_CMD_GET: {
+            ret = SystemAbilityManagerDumper::GetSamgrIpcStatistics(result);
+            break;
+        }
+        default:
+            return false;
+    }
+
+    if (!SaveStringToFd(fd, result)) {
+        HILOGW("save to fd failed");
+        return false;
+    }
+    return ret;
+}
+
+void SystemAbilityManager::IpcDumpAllProcess(int32_t fd, int32_t cmd)
+{
+    lock_guard<mutex> autoLock(systemProcessMapLock_);
+    for (auto iter = systemProcessMap_.begin(); iter != systemProcessMap_.end(); iter++) {
+        sptr<ILocalAbilityManager> obj = iface_cast<ILocalAbilityManager>(iter->second);
+        if (obj != nullptr) {
+            obj->IpcStatCmdProc(fd, cmd);
+        }
+    }
+}
+
+void SystemAbilityManager::IpcDumpSamgrProcess(int32_t fd, int32_t cmd)
+{
+    if (!IpcStatSamgrProc(fd, cmd)) {
+        HILOGE("IpcStatSamgrProc failed");
+    }
+}
+
+void SystemAbilityManager::IpcDumpSingleProcess(int32_t fd, int32_t cmd, const std::string processName)
+{
+    sptr<ILocalAbilityManager> obj = iface_cast<ILocalAbilityManager>(GetSystemProcess(Str8ToStr16(processName)));
+    if (obj != nullptr) {
+        obj->IpcStatCmdProc(fd, cmd);
+    }
+}
+
+int32_t SystemAbilityManager::IpcDumpProc(int32_t fd, const std::vector<std::string>& args)
+{
+    int32_t cmd;
+    if (!SystemAbilityManagerDumper::IpcDumpCmdParser(cmd, args)) {
+        HILOGE("IpcDumpCmdParser failed");
+        return ERR_INVALID_VALUE;
+    }
+
+    HILOGI("IpcDumpProc:fd=%{public}d cmd=%{public}d request", fd, cmd);
+
+    const std::string processName = args[IPC_STAT_PROCESS_INDEX];
+    if (SystemAbilityManagerDumper::IpcDumpIsAllProcess(processName)) {
+        IpcDumpAllProcess(fd, cmd);
+        IpcDumpSamgrProcess(fd, cmd);
+    } else if (SystemAbilityManagerDumper::IpcDumpIsSamgr(processName)) {
+        IpcDumpSamgrProcess(fd, cmd);
+    } else {
+        IpcDumpSingleProcess(fd, cmd, processName);
+    }
+    return ERR_OK;
+}
+
 int32_t SystemAbilityManager::Dump(int32_t fd, const std::vector<std::u16string>& args)
 {
     std::vector<std::string> argsWithStr8;
     for (const auto& arg : args) {
         argsWithStr8.emplace_back(Str16ToStr8(arg));
     }
-    std::string result;
-    SystemAbilityManagerDumper::Dump(abilityStateScheduler_, argsWithStr8, result);
-    if (!SaveStringToFd(fd, result)) {
-        HILOGE("save to fd failed");
-        return ERR_INVALID_VALUE;
+    if ((argsWithStr8.size() > 0) && (argsWithStr8[FFRT_DUMP_INDEX] == ARGS_FFRT_PARAM)) {
+        return SystemAbilityManagerDumper::FfrtDumpProc(abilityStateScheduler_, fd, argsWithStr8);
+    }
+    if ((argsWithStr8.size() > 0) && (argsWithStr8[IPC_STAT_PREFIX_INDEX] == IPC_STAT_DUMP_PREFIX)) {
+        return IpcDumpProc(fd, argsWithStr8);
+    } else {
+        std::string result;
+        SystemAbilityManagerDumper::Dump(abilityStateScheduler_, argsWithStr8, result);
+        if (!SaveStringToFd(fd, result)) {
+            HILOGE("save to fd failed");
+            return ERR_INVALID_VALUE;
+        }
     }
     return ERR_OK;
 }
@@ -158,6 +252,9 @@ void SystemAbilityManager::AddSamgrToAbilityMap()
     saInfo.isDistributed = false;
     saInfo.capability = u"";
     abilityMap_[systemAbilityId] = std::move(saInfo);
+    if (abilityStateScheduler_ != nullptr) {
+        abilityStateScheduler_->InitSamgrProcessContext();
+    }
     HILOGD("samgr inserted");
 }
 
@@ -205,11 +302,11 @@ void SystemAbilityManager::InitSaProfile()
     for (const auto& saInfo : saInfos) {
         saProfileMap_[saInfo.saId] = saInfo;
         if (!saInfo.runOnCreate) {
-            HILOGI("[InitSaProfile] saId %{public}d", saInfo.saId);
+            HILOGI("InitProfile saId %{public}d", saInfo.saId);
             onDemandSaIdsSet_.insert(saInfo.saId);
         }
     }
-    HILOGI("[PerformanceTest] InitSaProfile spend %{public}" PRId64 " ms", GetTickCount() - begin);
+    HILOGI("InitProfile spend %{public}" PRId64 "ms", GetTickCount() - begin);
 }
 
 void SystemAbilityManager::OndemandLoadForPerf()
@@ -229,7 +326,7 @@ void SystemAbilityManager::OndemandLoad()
     auto bootEventCallback = [](const char *key, const char *value, void *context) {
         int64_t begin = GetTickCount();
         SystemAbilityManager::GetInstance()->DoLoadForPerf();
-        HILOGI("[PerformanceTest] DoLoadForPerf spend %{public}" PRId64 " ms", GetTickCount() - begin);
+        HILOGI("DoLoadForPerf spend %{public}" PRId64 "ms", GetTickCount() - begin);
     };
 
     int ret = WatchParameter(ONDEMAND_PERF_PARAM, bootEventCallback, nullptr);
@@ -277,76 +374,6 @@ bool SystemAbilityManager::GetSaProfile(int32_t saId, SaProfile& saProfile)
     return true;
 }
 
-bool SystemAbilityManager::CheckCallerProcess(SaProfile& saProfile)
-{
-    if (!CheckCallerProcess(Str16ToStr8(saProfile.process))) {
-        HILOGE("can't operate SA: %{public}d by proc:%{public}s",
-            saProfile.saId, Str16ToStr8(saProfile.process).c_str());
-        return false;
-    }
-    return true;
-}
-
-bool SystemAbilityManager::CheckCallerProcess(const std::string& callProcess)
-{
-    uint32_t accessToken = IPCSkeleton::GetCallingTokenID();
-    Security::AccessToken::NativeTokenInfo nativeTokenInfo;
-    int32_t tokenInfoResult = Security::AccessToken::AccessTokenKit::GetNativeTokenInfo(accessToken, nativeTokenInfo);
-    if (tokenInfoResult != ERR_OK) {
-        HILOGE("get token info failed");
-        return false;
-    }
-
-    if (nativeTokenInfo.processName != callProcess) {
-        HILOGE("can't operate by proc:%{public}s", nativeTokenInfo.processName.c_str());
-        return false;
-    }
-    return true;
-}
-
-bool SystemAbilityManager::CheckAllowUpdate(OnDemandPolicyType type, SaProfile& saProfile)
-{
-    if (type == OnDemandPolicyType::START_POLICY && saProfile.startOnDemand.allowUpdate) {
-        return true;
-    } else if (type == OnDemandPolicyType::STOP_POLICY && saProfile.stopOnDemand.allowUpdate) {
-        return true;
-    }
-    return false;
-}
-
-void SystemAbilityManager::ConvertToOnDemandEvent(const SystemAbilityOnDemandEvent& from, OnDemandEvent& to)
-{
-    to.eventId = static_cast<int32_t>(from.eventId);
-    to.name = from.name;
-    to.value = from.value;
-    to.persistence = from.persistence;
-    for (auto& item : from.conditions) {
-        OnDemandCondition condition;
-        condition.eventId = static_cast<int32_t>(item.eventId);
-        condition.name = item.name;
-        condition.value = item.value;
-        to.conditions.push_back(condition);
-    }
-    to.enableOnce = from.enableOnce;
-}
-
-void SystemAbilityManager::ConvertToSystemAbilityOnDemandEvent(const OnDemandEvent& from,
-    SystemAbilityOnDemandEvent& to)
-{
-    to.eventId = static_cast<OnDemandEventId>(from.eventId);
-    to.name = from.name;
-    to.value = from.value;
-    to.persistence = from.persistence;
-    for (auto& item : from.conditions) {
-        SystemAbilityOnDemandCondition condition;
-        condition.eventId = static_cast<OnDemandEventId>(item.eventId);
-        condition.name = item.name;
-        condition.value = item.value;
-        to.conditions.push_back(condition);
-    }
-    to.enableOnce = from.enableOnce;
-}
-
 int32_t SystemAbilityManager::GetOnDemandPolicy(int32_t systemAbilityId, OnDemandPolicyType type,
     std::vector<SystemAbilityOnDemandEvent>& abilityOnDemandEvents)
 {
@@ -355,11 +382,11 @@ int32_t SystemAbilityManager::GetOnDemandPolicy(int32_t systemAbilityId, OnDeman
         HILOGE("GetOnDemandPolicy invalid SA:%{public}d", systemAbilityId);
         return ERR_INVALID_VALUE;
     }
-    if (!CheckCallerProcess(saProfile)) {
+    if (!SamgrUtil::CheckCallerProcess(saProfile)) {
         HILOGE("GetOnDemandPolicy invalid caller SA:%{public}d", systemAbilityId);
         return ERR_INVALID_VALUE;
     }
-    if (!CheckAllowUpdate(type, saProfile)) {
+    if (!SamgrUtil::CheckAllowUpdate(type, saProfile)) {
         HILOGE("GetOnDemandPolicy not allow get SA:%{public}d", systemAbilityId);
         return ERR_PERMISSION_DENIED;
     }
@@ -377,7 +404,7 @@ int32_t SystemAbilityManager::GetOnDemandPolicy(int32_t systemAbilityId, OnDeman
     }
     for (auto& item : onDemandEvents) {
         SystemAbilityOnDemandEvent eventOuter;
-        ConvertToSystemAbilityOnDemandEvent(item, eventOuter);
+        SamgrUtil::ConvertToSystemAbilityOnDemandEvent(item, eventOuter);
         abilityOnDemandEvents.push_back(eventOuter);
     }
     HILOGI("GetOnDemandPolicy policy size : %{public}zu.", abilityOnDemandEvents.size());
@@ -392,11 +419,11 @@ int32_t SystemAbilityManager::UpdateOnDemandPolicy(int32_t systemAbilityId, OnDe
         HILOGE("UpdateOnDemandPolicy invalid SA:%{public}d", systemAbilityId);
         return ERR_INVALID_VALUE;
     }
-    if (!CheckCallerProcess(saProfile)) {
+    if (!SamgrUtil::CheckCallerProcess(saProfile)) {
         HILOGE("UpdateOnDemandPolicy invalid caller SA:%{public}d", systemAbilityId);
         return ERR_INVALID_VALUE;
     }
-    if (!CheckAllowUpdate(type, saProfile)) {
+    if (!SamgrUtil::CheckAllowUpdate(type, saProfile)) {
         HILOGE("UpdateOnDemandPolicy not allow get SA:%{public}d", systemAbilityId);
         return ERR_PERMISSION_DENIED;
     }
@@ -408,7 +435,7 @@ int32_t SystemAbilityManager::UpdateOnDemandPolicy(int32_t systemAbilityId, OnDe
     std::vector<OnDemandEvent> onDemandEvents;
     for (auto& item : abilityOnDemandEvents) {
         OnDemandEvent event;
-        ConvertToOnDemandEvent(item, event);
+        SamgrUtil::ConvertToOnDemandEvent(item, event);
         onDemandEvents.push_back(event);
     }
     int32_t result = ERR_INVALID_VALUE;
@@ -559,7 +586,7 @@ sptr<IRemoteObject> SystemAbilityManager::CheckSystemAbility(int32_t systemAbili
         HILOGD("found SA:%{public}d,callpid:%{public}d", systemAbilityId, IPCSkeleton::GetCallingPid());
         return iter->second.remoteObj;
     }
-    HILOGI("NOT found SA:%{public}d,callpid:%{public}d,count:%{public}d",
+    HILOGI("NF SA:%{public}d,pid:%{public}d,n:%{public}d",
         systemAbilityId, IPCSkeleton::GetCallingPid(), count);
     return nullptr;
 }
@@ -601,17 +628,30 @@ void SystemAbilityManager::NotifySystemAbilityChanged(int32_t systemAbilityId, c
 int32_t SystemAbilityManager::FindSystemAbilityNotify(int32_t systemAbilityId, const std::string& deviceId,
     int32_t code)
 {
-    HILOGI("%{public}s called:SA:%{public}d, code=%{public}d, listenSize:%{public}zu",
-        __func__, systemAbilityId, code, listenerMap_.size());
+    HILOGI("FindSaNotify called:SA:%{public}d,code:%{public}d,size:%{public}zu",
+        systemAbilityId, code, listenerMap_.size());
     lock_guard<mutex> autoLock(listenerMapLock_);
     auto iter = listenerMap_.find(systemAbilityId);
-    if (iter != listenerMap_.end()) {
-        auto& listeners = iter->second;
-        for (const auto& item : listeners) {
-            NotifySystemAbilityChanged(systemAbilityId, deviceId, code, item.first);
+    if (iter == listenerMap_.end()) {
+        return ERR_OK;
+    }
+    auto& listeners = iter->second;
+    if (code == static_cast<int32_t>(SamgrInterfaceCode::ADD_SYSTEM_ABILITY_TRANSACTION)) {
+        for (auto& item : listeners) {
+            if (item.state == ListenerState::INIT) {
+                NotifySystemAbilityChanged(systemAbilityId, deviceId, code, item.listener);
+                item.state = ListenerState::NOTIFIED;
+            } else {
+                HILOGI("FindSaNotify Listener has been notified,SA:%{public}d,callingPid:%{public}d",
+                    systemAbilityId, item.callingPid);
+            }
+        }
+    } else if(code == static_cast<int32_t>(SamgrInterfaceCode::REMOVE_SYSTEM_ABILITY_TRANSACTION)) {
+        for (auto& item : listeners) {
+            NotifySystemAbilityChanged(systemAbilityId, deviceId, code, item.listener);
+            item.state = ListenerState::INIT;
         }
     }
-
     return ERR_OK;
 }
 
@@ -884,7 +924,7 @@ int32_t SystemAbilityManager::SubscribeSystemAbility(int32_t systemAbilityId,
         lock_guard<mutex> autoLock(listenerMapLock_);
         auto& listeners = listenerMap_[systemAbilityId];
         for (const auto& itemListener : listeners) {
-            if (listener->AsObject() == itemListener.first->AsObject()) {
+            if (listener->AsObject() == itemListener.listener->AsObject()) {
                 HILOGI("already exist listener object SA:%{public}d", systemAbilityId);
                 return ERR_OK;
             }
@@ -898,30 +938,45 @@ int32_t SystemAbilityManager::SubscribeSystemAbility(int32_t systemAbilityId,
         if (abilityStatusDeath_ != nullptr) {
             bool ret = listener->AsObject()->AddDeathRecipient(abilityStatusDeath_);
             listeners.emplace_back(listener, callingPid);
-            HILOGI("SubscribeSystemAbility SA:%{public}d AddDeathRecipient %{public}s, count:%{public}d, "
-                "callpid:%{public}d", systemAbilityId, ret ? "succeed" : "failed", count, callingPid);
+            if (!ret) {
+                HILOGW("Subscribe SA:%{public}d AddDeath fail,cnt:%{public}d,"
+                    "callpid:%{public}d", systemAbilityId, count, callingPid);
+            }
         }
-        HILOGI("SubscribeSystemAbility SA:%{public}d, size=%{public}zu, count:%{public}d, callpid:%{public}d",
+        HILOGI("Subscribe SA:%{public}d,size:%{public}zu,cnt:%{public}d,callpid:%{public}d",
             systemAbilityId, listeners.size(), count, callingPid);
     }
     sptr<IRemoteObject> targetObject = CheckSystemAbility(systemAbilityId);
-    if (targetObject != nullptr) {
-        HILOGI("NotifySystemAbilityChanged add SA:%{public}d, count:%{public}d, callpid:%{public}d",
-            systemAbilityId, subscribeCountMap_[callingPid], callingPid);
-        NotifySystemAbilityChanged(systemAbilityId, "",
-            static_cast<uint32_t>(SamgrInterfaceCode::ADD_SYSTEM_ABILITY_TRANSACTION), listener);
+    if (targetObject == nullptr) {
+        return ERR_OK;
+    }
+    lock_guard<mutex> autoLock(listenerMapLock_);
+    auto& listeners = listenerMap_[systemAbilityId];
+    for (auto& itemListener : listeners) {
+        if (listener->AsObject() == itemListener.listener->AsObject()) {
+            if (itemListener.state == ListenerState::INIT) {
+                HILOGI("NotifySaChanged add SA:%{public}d,cnt:%{public}d,callpid:%{public}d",
+                    systemAbilityId, subscribeCountMap_[callingPid], callingPid);
+                NotifySystemAbilityChanged(systemAbilityId, "",
+                    static_cast<uint32_t>(SamgrInterfaceCode::ADD_SYSTEM_ABILITY_TRANSACTION), listener);
+                itemListener.state = ListenerState::NOTIFIED;
+            } else {
+                HILOGI("Subscribe Listener has been notified,SA:%{public}d,callpid:%{public}d",
+                    systemAbilityId, callingPid);
+            }
+            break;
+        }
     }
     return ERR_OK;
 }
 
 void SystemAbilityManager::UnSubscribeSystemAbilityLocked(
-    std::list<std::pair<sptr<ISystemAbilityStatusChange>, int32_t>>& listenerList,
-    const sptr<IRemoteObject>& listener)
+    std::list<SAListener>& listenerList, const sptr<IRemoteObject>& listener)
 {
     auto iter = listenerList.begin();
     while (iter != listenerList.end()) {
         auto& item = *iter;
-        if (item.first->AsObject() != listener) {
+        if (item.listener->AsObject() != listener) {
             ++iter;
             continue;
         }
@@ -929,15 +984,15 @@ void SystemAbilityManager::UnSubscribeSystemAbilityLocked(
         if (abilityStatusDeath_ != nullptr) {
             listener->RemoveDeathRecipient(abilityStatusDeath_);
         }
-        auto iterPair = subscribeCountMap_.find(item.second);
+        auto iterPair = subscribeCountMap_.find(item.callingPid);
         if (iterPair != subscribeCountMap_.end()) {
             --iterPair->second;
             if (iterPair->second == 0) {
                 subscribeCountMap_.erase(iterPair);
             }
         }
-        HILOGI("Remove SA Status listener added by callPid:%{public}d, size:%{public}zu",
-            item.second, listenerList.size());
+        HILOGI("rm SA Status listener added by callPid:%{public}d,size:%{public}zu",
+            item.callingPid, listenerList.size());
         iter = listenerList.erase(iter);
         break;
     }
@@ -947,14 +1002,14 @@ int32_t SystemAbilityManager::UnSubscribeSystemAbility(int32_t systemAbilityId,
     const sptr<ISystemAbilityStatusChange>& listener)
 {
     if (!CheckInputSysAbilityId(systemAbilityId) || listener == nullptr) {
-        HILOGW("UnSubscribeSystemAbility systemAbilityId or listener invalid!");
+        HILOGW("UnSubscribeSa saId or listener invalid");
         return ERR_INVALID_VALUE;
     }
 
     lock_guard<mutex> autoLock(listenerMapLock_);
     auto& listeners = listenerMap_[systemAbilityId];
     UnSubscribeSystemAbilityLocked(listeners, listener->AsObject());
-    HILOGI("UnSubscribeSystemAbility SA:%{public}d, size:%{public}zu", systemAbilityId,
+    HILOGI("UnSubscribeSa:%{public}d,size:%{public}zu", systemAbilityId,
         listeners.size());
     return ERR_OK;
 }
@@ -962,7 +1017,7 @@ int32_t SystemAbilityManager::UnSubscribeSystemAbility(int32_t systemAbilityId,
 void SystemAbilityManager::UnSubscribeSystemAbility(const sptr<IRemoteObject>& remoteObject)
 {
     lock_guard<mutex> autoLock(listenerMapLock_);
-    HILOGD("UnSubscribeSystemAbility remote object dead! size:%{public}zu", listenerMap_.size());
+    HILOGD("UnSubscribeSa remote object dead! size:%{public}zu", listenerMap_.size());
     for (auto& item : listenerMap_) {
         auto& listeners = item.second;
         UnSubscribeSystemAbilityLocked(listeners, remoteObject);
@@ -1072,20 +1127,22 @@ int32_t SystemAbilityManager::AddSystemProcess(const u16string& procName,
             return ERR_INVALID_VALUE;
         }
         systemProcessMap_[procName] = procObject;
-        HILOGI("AddSystemProcess:%{public}s. size:%{public}zu", Str16ToStr8(procName).c_str(),
+        HILOGI("AddProc:%{public}s. size:%{public}zu", Str16ToStr8(procName).c_str(),
             systemProcessMap_.size());
     }
     if (systemProcessDeath_ != nullptr) {
         bool ret = procObject->AddDeathRecipient(systemProcessDeath_);
-        HILOGW("AddSystemProcess %{public}s, size:%{public}zu, AddDeathRecipient %{public}s!",
-            Str16ToStr8(procName).c_str(), systemProcessMap_.size(), ret ? "succeed" : "failed");
+        if (!ret) {
+            HILOGW("AddProc:%{public}s,size:%{public}zu,AddDeath fail",
+                Str16ToStr8(procName).c_str(), systemProcessMap_.size());
+        }
     }
     {
         lock_guard<mutex> autoLock(startingProcessMapLock_);
         auto iterStarting = startingProcessMap_.find(procName);
         if (iterStarting != startingProcessMap_.end()) {
             int64_t end = GetTickCount();
-            HILOGI("[PerformanceTest] AddSystemProcess start proc:%{public}s spend %{public}" PRId64 " ms",
+            HILOGI("AddProc start proc:%{public}s spend %{public}" PRId64 "ms",
                 Str16ToStr8(procName).c_str(), (end - iterStarting->second));
             startingProcessMap_.erase(iterStarting);
         }
@@ -1122,7 +1179,7 @@ int32_t SystemAbilityManager::RemoveSystemProcess(const sptr<IRemoteObject>& pro
             std::string name = Str16ToStr8(procName);
             processName = procName;
             (void)systemProcessMap_.erase(procName);
-            HILOGI("RemoveSystemProcess proc:%{public}s dead, size:%{public}zu", name.c_str(),
+            HILOGI("RemoveProc:%{public}s dead, size:%{public}zu", name.c_str(),
                 systemProcessMap_.size());
             result = ERR_OK;
             break;
@@ -1215,25 +1272,25 @@ int32_t SystemAbilityManager::GetOnDemandReasonExtraData(int64_t extraDataId, Me
 void SystemAbilityManager::SendSystemAbilityAddedMsg(int32_t systemAbilityId, const sptr<IRemoteObject>& remoteObject)
 {
     if (workHandler_ == nullptr) {
-        HILOGE("SendSystemAbilityAddedMsg work handler not initialized!");
+        HILOGE("SendSaAddedMsg work handler not init");
         return;
     }
     auto notifyAddedTask = [systemAbilityId, remoteObject, this]() {
         FindSystemAbilityNotify(systemAbilityId,
             static_cast<uint32_t>(SamgrInterfaceCode::ADD_SYSTEM_ABILITY_TRANSACTION));
-        HILOGI("SendSystemAbilityAddedMsg notify SA:%{public}d", systemAbilityId);
+        HILOGI("SendSaAddedMsg notify SA:%{public}d", systemAbilityId);
         NotifySystemAbilityLoaded(systemAbilityId, remoteObject);
     };
     bool ret = workHandler_->PostTask(notifyAddedTask);
     if (!ret) {
-        HILOGW("SendSystemAbilityAddedMsg PostTask failed!");
+        HILOGW("SendSaAddedMsg PostTask fail");
     }
 }
 
 void SystemAbilityManager::SendSystemAbilityRemovedMsg(int32_t systemAbilityId)
 {
     if (workHandler_ == nullptr) {
-        HILOGE("SendSystemAbilityRemovedMsg work handler not initialized!");
+        HILOGE("SendSaRemovedMsg work handler not init");
         return;
     }
     auto notifyRemovedTask = [systemAbilityId, this]() {
@@ -1242,7 +1299,7 @@ void SystemAbilityManager::SendSystemAbilityRemovedMsg(int32_t systemAbilityId)
     };
     bool ret = workHandler_->PostTask(notifyRemovedTask);
     if (!ret) {
-        HILOGW("SendSystemAbilityRemovedMsg PostTask failed!");
+        HILOGW("SendSaRemovedMsg PostTask fail");
     }
 }
 
@@ -1322,7 +1379,7 @@ void SystemAbilityManager::CleanCallbackForLoadFailed(int32_t systemAbilityId, c
 void SystemAbilityManager::RemoveCheckLoadedMsg(int32_t systemAbilityId)
 {
     if (workHandler_ == nullptr) {
-        HILOGE("RemoveCheckLoadedMsg work handler not initialized!");
+        HILOGE("RemoveCheckLoadedMsg work handler not init");
         return;
     }
     workHandler_->RemoveTask(ToString(systemAbilityId));
@@ -1332,16 +1389,16 @@ void SystemAbilityManager::SendLoadedSystemAbilityMsg(int32_t systemAbilityId, c
     const sptr<ISystemAbilityLoadCallback>& callback)
 {
     if (workHandler_ == nullptr) {
-        HILOGE("SendLoadedSystemAbilityMsg work handler not initialized!");
+        HILOGE("SendLoadedSaMsg work handler not init");
         return;
     }
     auto notifyLoadedTask = [systemAbilityId, remoteObject, callback, this]() {
-        HILOGI("SendLoadedSystemAbilityMsg notify SA:%{public}d", systemAbilityId);
+        HILOGI("SendLoadedSaMsg notify SA:%{public}d", systemAbilityId);
         NotifySystemAbilityLoaded(systemAbilityId, remoteObject, callback);
     };
     bool ret = workHandler_->PostTask(notifyLoadedTask);
     if (!ret) {
-        HILOGW("SendLoadedSystemAbilityMsg PostTask failed!");
+        HILOGW("SendLoadedSaMsg PostTask fail");
     }
 }
 
@@ -1352,8 +1409,8 @@ void SystemAbilityManager::NotifySystemAbilityLoaded(int32_t systemAbilityId, co
         HILOGE("NotifySystemAbilityLoaded callback null!");
         return;
     }
-    HILOGD("NotifySystemAbilityLoaded SA:%{public}d, saSize:%{public}zu, procSize:%{public}zu, "
-        "startingSASize:%{public}zu", systemAbilityId, abilityMap_.size(), systemProcessMap_.size(),
+    HILOGD("NotifySaLoaded SA:%{public}d,SaSize:%{public}zu,ProcSize:%{public}zu,"
+        "startingSaSize:%{public}zu", systemAbilityId, abilityMap_.size(), systemProcessMap_.size(),
         startingAbilityMap_.size());
     callback->OnLoadSystemAbilitySuccess(systemAbilityId, remoteObject);
 }
@@ -1368,7 +1425,7 @@ void SystemAbilityManager::NotifySystemAbilityLoaded(int32_t systemAbilityId, co
     auto& abilityItem = iter->second;
     for (auto& [deviceId, callbackList] : abilityItem.callbackMap) {
         for (auto& callbackItem : callbackList) {
-            HILOGI("notify SA:%{public}d, saSize:%{public}zu, procSize:%{public}zu, callbacksize:%{public}d",
+            HILOGI("notify SA:%{public}d,SaSize:%{public}zu,ProcSize:%{public}zu,CbSize:%{public}d",
                 systemAbilityId, abilityMap_.size(), systemProcessMap_.size(), callbackItem.second);
             NotifySystemAbilityLoaded(systemAbilityId, remoteObject, callbackItem.first);
             RemoveStartingAbilityCallbackLocked(callbackItem);
@@ -1381,10 +1438,10 @@ void SystemAbilityManager::NotifySystemAbilityLoadFail(int32_t systemAbilityId,
     const sptr<ISystemAbilityLoadCallback>& callback)
 {
     if (callback == nullptr) {
-        HILOGE("NotifySystemAbilityLoadFail callback null!");
+        HILOGE("NotifySaLoadFail callback null");
         return;
     }
-    HILOGI("NotifySystemAbilityLoadFailed SA:%{public}d", systemAbilityId);
+    HILOGI("NotifySaLoadFail SA:%{public}d", systemAbilityId);
     callback->OnLoadSystemAbilityFail(systemAbilityId);
 }
 
@@ -1412,9 +1469,9 @@ int32_t SystemAbilityManager::StartDynamicSystemProcess(const std::u16string& na
         ReportProcessStartFail(Str16ToStr8(name), callingPid, callingUid, "err:" + ToString(result));
     }
     ReportProcessStartDuration(Str16ToStr8(name), callingPid, callingUid, duration);
-    KHILOGI("Start dynamic proc:%{public}s, SA:%{public}d, ret:%{public}d, spend %{public}" PRId64 " ms",
+    KHILOGI("Start dynamic proc:%{public}s,SA:%{public}d,ret:%{public}d,spend %{public}" PRId64 "ms",
         Str16ToStr8(name).c_str(), systemAbilityId, result, duration);
-    return (result == 0) ? ERR_OK : ERR_INVALID_VALUE;
+    return result;
 }
 
 int32_t SystemAbilityManager::StartingSystemProcessLocked(const std::u16string& procName,
@@ -1429,7 +1486,7 @@ int32_t SystemAbilityManager::StartingSystemProcessLocked(const std::u16string& 
         bool isExist = false;
         StartOnDemandAbilityLocked(systemAbilityId, isExist);
         if (!isExist) {
-            HILOGE("not found onDemand SA:%{public}d.", systemAbilityId);
+            HILOGE("no find onDemandSA:%{public}d", systemAbilityId);
         }
         return ERR_OK;
     }
@@ -1437,7 +1494,7 @@ int32_t SystemAbilityManager::StartingSystemProcessLocked(const std::u16string& 
     {
         lock_guard<mutex> autoLock(startingProcessMapLock_);
         if (startingProcessMap_.count(procName) != 0) {
-            HILOGI("StartingSystemProcess process:%{public}s already starting!", Str16ToStr8(procName).c_str());
+            HILOGI("StartingProc:%{public}s already starting", Str16ToStr8(procName).c_str());
             return ERR_OK;
         } else {
             int64_t begin = GetTickCount();
@@ -1467,7 +1524,7 @@ int32_t SystemAbilityManager::StartingSystemProcess(const std::u16string& procNa
         bool isExist = false;
         StartOnDemandAbility(systemAbilityId, isExist);
         if (!isExist) {
-            HILOGE("not found onDemand SA:%{public}d.", systemAbilityId);
+            HILOGE("no find onDemandSA:%{public}d.", systemAbilityId);
         }
         return ERR_OK;
     }
@@ -1475,7 +1532,7 @@ int32_t SystemAbilityManager::StartingSystemProcess(const std::u16string& procNa
     {
         lock_guard<mutex> autoLock(startingProcessMapLock_);
         if (startingProcessMap_.count(procName) != 0) {
-            HILOGI("StartingSystemProcess process:%{public}s already starting!", Str16ToStr8(procName).c_str());
+            HILOGI("StartingProc:%{public}s already starting", Str16ToStr8(procName).c_str());
             return ERR_OK;
         } else {
             int64_t begin = GetTickCount();
@@ -1515,18 +1572,20 @@ int32_t SystemAbilityManager::DoLoadSystemAbility(int32_t systemAbilityId, const
         auto& count = callbackCountMap_[callingPid];
         if (count >= MAX_SUBSCRIBE_COUNT) {
             HILOGE("LoadSystemAbility pid:%{public}d overflow max callback count!", callingPid);
-            return ERR_PERMISSION_DENIED;
+            return CALLBACK_MAP_SIZE_LIMIT;
         }
         ++count;
         abilityItem.callbackMap[LOCAL_DEVICE].emplace_back(callback, callingPid);
         abilityItem.event = event;
         if (abilityCallbackDeath_ != nullptr) {
             bool ret = callback->AsObject()->AddDeathRecipient(abilityCallbackDeath_);
-            HILOGI("LoadSystemAbility SA:%{public}d AddDeathRecipient %{public}s, count:%{public}d, callpid:%{public}d",
-                systemAbilityId, ret ? "succeed" : "failed", count, callingPid);
+            if (!ret) {
+                HILOGW("LoadSa SA:%{public}d AddDeath fail,cnt:%{public}d,callpid:%{public}d",
+                    systemAbilityId, count, callingPid);
+            }
         }
         ReportSamgrSaLoad(systemAbilityId, event.eventId);
-        HILOGI("LoadSystemAbility SA:%{public}d size:%{public}zu, count:%{public}d",
+        HILOGI("LoadSa SA:%{public}d size:%{public}zu,count:%{public}d",
             systemAbilityId, abilityItem.callbackMap[LOCAL_DEVICE].size(), count);
     }
     result = StartingSystemProcess(procName, systemAbilityId, event);
@@ -1557,13 +1616,13 @@ int32_t SystemAbilityManager::LoadSystemAbility(int32_t systemAbilityId,
 {
     if (!CheckInputSysAbilityId(systemAbilityId) || callback == nullptr) {
         HILOGW("LoadSystemAbility SAId or callback invalid!");
-        return ERR_INVALID_VALUE;
+        return INVALID_INPUT_PARA;
     }
     SaProfile saProfile;
     bool ret = GetSaProfile(systemAbilityId, saProfile);
     if (!ret) {
         HILOGE("LoadSystemAbility SA:%{public}d not supported!", systemAbilityId);
-        return ERR_INVALID_VALUE;
+        return PROFILE_NOT_EXIST;
     }
     auto callingPid = IPCSkeleton::GetCallingPid();
     OnDemandEvent onDemandEvent = {INTERFACE_CALL, "load"};
@@ -1604,15 +1663,15 @@ int32_t SystemAbilityManager::UnloadSystemAbility(int32_t systemAbilityId)
     bool ret = GetSaProfile(systemAbilityId, saProfile);
     if (!ret) {
         HILOGE("UnloadSystemAbility SA:%{public}d not supported!", systemAbilityId);
-        return ERR_INVALID_VALUE;
+        return PROFILE_NOT_EXIST;
     }
-    if (!CheckCallerProcess(saProfile)) {
+    if (!SamgrUtil::CheckCallerProcess(saProfile)) {
         HILOGE("UnloadSystemAbility invalid caller process, SA:%{public}d", systemAbilityId);
-        return ERR_INVALID_VALUE;
+        return INVALID_CALL_PROC;
     }
     if (abilityStateScheduler_ == nullptr) {
         HILOGE("abilityStateScheduler is nullptr");
-        return ERR_INVALID_VALUE;
+        return STATE_SCHEDULER_NULL;
     }
     OnDemandEvent onDemandEvent = {INTERFACE_CALL, "unload"};
     auto callingPid = IPCSkeleton::GetCallingPid();
@@ -1644,7 +1703,7 @@ int32_t SystemAbilityManager::CancelUnloadSystemAbility(int32_t systemAbilityId)
         HILOGE("CancelUnloadSystemAbility SA:%{public}d not supported!", systemAbilityId);
         return ERR_INVALID_VALUE;
     }
-    if (!CheckCallerProcess(saProfile)) {
+    if (!SamgrUtil::CheckCallerProcess(saProfile)) {
         HILOGE("CancelUnloadSystemAbility invalid caller process, SA:%{public}d", systemAbilityId);
         return ERR_INVALID_VALUE;
     }
@@ -1674,7 +1733,7 @@ int32_t SystemAbilityManager::DoUnloadSystemAbility(int32_t systemAbilityId,
 
 int32_t SystemAbilityManager::UnloadAllIdleSystemAbility()
 {
-    if (!CheckCallerProcess("memmgrservice")) {
+    if (!SamgrUtil::CheckCallerProcess("memmgrservice")) {
         HILOGE("UnloadAllIdleSystemAbility invalid caller process, only support for memmgrservice");
         return ERR_PERMISSION_DENIED;
     }
@@ -1934,32 +1993,20 @@ void SystemAbilityManager::RemoveRemoteCallbackLocked(std::list<sptr<ISystemAbil
     }
 }
 
-std::string SystemAbilityManager::GetLocalNodeId()
-{
-    return std::string();
-}
-
-int32_t SystemAbilityManager::UpdateSaFreMap(int32_t uid, int32_t saId)
+int32_t SystemAbilityManager::UpdateSaFreMap(int32_t uid, int32_t saId) 
 {
     if (uid < 0) {
         HILOGW("UpdateSaFreMap return, uid not valid!");
         return -1;
     }
 
-    uint64_t key = GenerateFreKey(uid, saId);
+    uint64_t key = SamgrUtil::GenerateFreKey(uid, saId);
     lock_guard<mutex> autoLock(saFrequencyLock_);
     auto& count = saFrequencyMap_[key];
     if (count < MAX_SA_FREQUENCY_COUNT) {
         count++;
     }
     return count;
-}
-
-uint64_t SystemAbilityManager::GenerateFreKey(int32_t uid, int32_t saId) const
-{
-    uint32_t uSaid = static_cast<uint32_t>(saId);
-    uint64_t key = static_cast<uint64_t>(uid);
-    return (key << SHFIT_BIT) | uSaid;
 }
 
 void SystemAbilityManager::ReportGetSAPeriodically()
@@ -2048,4 +2095,24 @@ int32_t SystemAbilityManager::GetExtensionRunningSaList(const std::string& exten
     return ERR_OK;
 }
 
+int32_t SystemAbilityManager::GetRunningSaExtensionInfoList(const std::string& extension,
+    std::vector<SaExtensionInfo>& infoList)
+{
+    lock_guard<mutex> autoLock(saProfileMapLock_);
+    for (const auto& [saId, value] : saProfileMap_) {
+        if (std::find(value.extension.begin(), value.extension.end(), extension)
+            != value.extension.end()) {
+            auto obj = GetSystemProcess(value.process);
+            if (obj == nullptr) {
+                HILOGD("get SaExtInfoList sa not load,ext:%{public}s SA:%{public}d", extension.c_str(), saId);
+                continue;
+            }
+            SaExtensionInfo tmp{saId, obj};
+            infoList.emplace_back(tmp);
+            HILOGD("get SaExtInfoList suc,ext:%{public}s,SA:%{public}d,proc:%{public}s",
+                extension.c_str(), saId, Str16ToStr8(value.process).c_str());
+        }
+    }
+    return ERR_OK;
+}
 } // namespace OHOS
