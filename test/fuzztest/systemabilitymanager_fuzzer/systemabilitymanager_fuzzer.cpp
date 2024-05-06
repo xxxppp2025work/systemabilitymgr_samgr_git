@@ -19,6 +19,7 @@
 #include "sam_mock_permission.h"
 #include "system_ability_manager.h"
 #include "iservice_registry.h"
+#include "hisysevent_adapter.h"
 
 #include <cinttypes>
 #include <cstddef>
@@ -37,6 +38,14 @@ namespace {
     constexpr int32_t RETRY_TIME_OUT_NUMBER = 10;
     constexpr int32_t SLEEP_INTERVAL_TIME = 200000;
     constexpr int32_t DISTRIBUTED_HARDWARE_DEVICEMANAGER_SA_ID = 4802;
+    constexpr uint8_t SEAT_ZERO = 0;
+    constexpr uint8_t LIFT_OFFSET_ZERO = 24;
+    constexpr uint8_t SEAT_ONE = 1;
+    constexpr uint8_t LIFT_OFFSET_ONE = 16;
+    constexpr uint8_t SEAT_TWO = 2;
+    constexpr uint8_t LIFT_OFFSET_TWO = 8;
+    constexpr uint8_t SEAT_THREE = 3;
+    constexpr int64_t DURATION = 1;
     unsigned int g_dumpLevel = 0;
     const std::u16string SAMGR_INTERFACE_TOKEN = u"ohos.samgr.accessToken";
     bool g_flag = false;
@@ -47,7 +56,8 @@ uint32_t Convert2Uint32(const uint8_t* ptr)
     if (ptr == nullptr) {
         return 0;
     }
-    return (ptr[0] << 24) | (ptr[1] << 16) | (ptr[2] << 8) | (ptr[3]); // this is a general method of converting in fuzz
+    return (ptr[SEAT_ZERO] << LIFT_OFFSET_ZERO) | (ptr[SEAT_ONE] << LIFT_OFFSET_ONE) |
+        (ptr[SEAT_TWO] << LIFT_OFFSET_TWO) | (ptr[SEAT_THREE]); // this is a general method of converting in fuzz
 }
 
 bool IsDmReady()
@@ -132,6 +142,27 @@ void FuzzSystemAbilityManager(const uint8_t* rawData, size_t size)
     manager->OnRemoteRequest(code % MAX_CALL_TRANSACTION, data, reply, option);
     manager->CleanFfrt();
 }
+
+void FuzzSamgrHisysevent(const uint8_t* rawData, size_t size)
+{
+    int32_t coverData = static_cast<int32_t>(Convert2Uint32(rawData));
+    int32_t saId = coverData;
+    int32_t keyStage = coverData;
+    ReportSaUnLoadDuration(saId, keyStage, DURATION);
+    ReportSaLoadDuration(saId, keyStage, DURATION);
+
+    int32_t pid = coverData;
+    int32_t uid = coverData;
+    ReportProcessStartFail("", pid, uid, "");
+    ReportProcessStopFail("", pid, uid, "");
+
+    ReportAddSystemAbilityFailed(saId, "");
+
+    int32_t count = coverData;
+
+    ReportGetSAFrequency(static_cast<uint32_t>(uid), static_cast<uint32_t>(saId), count);
+    WatchDogSendEvent(pid, static_cast<uint32_t>(uid), "", "");
+}
 }
 }
 
@@ -142,7 +173,9 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size)
         return 0;
     }
 
+    OHOS::Samgr::FuzzSamgrHisysevent(data, size);
     OHOS::Samgr::FuzzSystemAbilityManager(data, size);
+    
     return 0;
 }
 

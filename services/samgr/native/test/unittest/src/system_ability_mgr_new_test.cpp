@@ -14,6 +14,7 @@
  */
 
 #include "system_ability_mgr_test.h"
+#include "samgr_err_code.h"
 #include "hisysevent_adapter.h"
 #include "if_system_ability_manager.h"
 #include "iservice_registry.h"
@@ -56,8 +57,6 @@ constexpr int32_t ONDEMAND_SLEEP_TIME = 600 * 1000; // us
 constexpr int32_t MAX_COUNT = INT32_MAX - 1000000;
 constexpr int64_t ONDEMAND_EXTRA_DATA_ID = 1;
 
-const std::u16string PROCESS_NAME = u"test_process_name";
-
 void SaProfileStore(sptr<SystemAbilityManager>& saMgr,
     map<int32_t, SaProfile>& saProfileMapTmp, int32_t maxLoop)
 {
@@ -88,6 +87,7 @@ void SaProfileExtensionTestPrevSet(sptr<SystemAbilityManager>& saMgr, int32_t ma
     std::vector<std::string> extensionVec = { "backup", "restore", "alpha", "beta" };
     for (int32_t loop = 0; loop < maxLoop; ++loop) {
         SaProfile saProfile;
+        saProfile.process = Str8ToStr16(extensionVec[loop]);
         saProfile.extension.push_back(extensionVec[loop % mod_num]);
         if (loop >= (maxLoop - mod_num)) {
             saProfile.extension.push_back(extensionVec[(loop + 1) % mod_num]);
@@ -109,6 +109,19 @@ void SaAbilityMapObjTestPrevSet(sptr<SystemAbilityManager>& saMgr, int32_t maxLo
         saMgr->abilityMap_[SAID + loop] = saInfo;
     }
 
+    return;
+}
+
+void ProcMapObjTestPrevSet(sptr<SystemAbilityManager>& saMgr, int32_t maxLoop)
+{
+    std::vector<std::string> extensionVec = { "backup", "restore", "alpha", "beta" };
+    for (int32_t loop = 0; loop < maxLoop; ++loop) {
+        if (loop == 0) {
+            continue;
+        }
+        sptr<IRemoteObject> testAbility(new SaStatusChangeMock());
+        saMgr->systemProcessMap_[Str8ToStr16(extensionVec[loop])] = testAbility;
+    }
     return;
 }
 }
@@ -144,120 +157,24 @@ HWTEST_F(SystemAbilityMgrTest, ReportGetSAPeriodically001, TestSize.Level3)
 }
 
 /**
- * @tc.name: CheckCallerProcess001
- * @tc.desc: test CheckCallerProcess with process is null
+ * @tc.name: UnloadSystemAbility004
+ * @tc.desc: test UnloadSystemAbility004, abilityStateScheduler_ is nullptr
  * @tc.type: FUNC
- * @tc.require: I6V4AX
+ * @tc.require: I6J4T7
  */
-HWTEST_F(SystemAbilityMgrTest, CheckCallerProcess001, TestSize.Level3)
+HWTEST_F(SystemAbilityMgrTest, UnloadSystemAbility004, TestSize.Level3)
 {
+    DTEST_LOG << " UnloadSystemAbility004 " << std::endl;
+    SamMockPermission::MockProcess("memmgrservice");
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     SaProfile saProfile;
-    saProfile.process = u"";
-    /**
-     * @tc.steps: step1. test ConvertToOnDemandEvent
-     */
-    SystemAbilityOnDemandCondition condition;
-    condition.eventId = OnDemandEventId::DEVICE_ONLINE;
-    SystemAbilityOnDemandEvent from;
-    from.conditions.push_back(condition);
-
-    OnDemandEvent to;
-    saMgr->ConvertToOnDemandEvent(from, to);
-
-    bool ret = saMgr->CheckCallerProcess(saProfile);
-    EXPECT_EQ(false, ret);
-}
-
-/**
- * @tc.name: CheckCallerProcess002
- * @tc.desc: test CheckCallerProcess with process is PROCESS_NAME
- * @tc.type: FUNC
- * @tc.require: I6V4AX
- */
-HWTEST_F(SystemAbilityMgrTest, CheckCallerProcess002, TestSize.Level3)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    SaProfile saProfile;
-    saProfile.process = PROCESS_NAME;
-    /**
-     * @tc.steps: step1. test ConvertToSystemAbilityOnDemandEvent
-     */
-    OnDemandCondition condition;
-    condition.eventId = -1;
-    OnDemandEvent from;
-    from.conditions.push_back(condition);
-
-    SystemAbilityOnDemandEvent to;
-    saMgr->ConvertToSystemAbilityOnDemandEvent(from, to);
-
-    bool ret = saMgr->CheckCallerProcess(saProfile);
-    EXPECT_EQ(false, ret);
-}
-
-/**
- * @tc.name: CheckAllowUpdate001
- * @tc.desc: test CheckAllowUpdate with OnDemandPolicyType is START_POLICY, allowUpdate is true
- * @tc.type: FUNC
- * @tc.require: I6V4AX
- */
-HWTEST_F(SystemAbilityMgrTest, CheckAllowUpdate001, TestSize.Level3)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    OnDemandPolicyType type = OnDemandPolicyType::START_POLICY;
-    SaProfile saProfile;
-    saProfile.startOnDemand.allowUpdate = true;
-    bool ret = saMgr->CheckAllowUpdate(type, saProfile);
-    EXPECT_EQ(true, ret);
-}
-
-/**
- * @tc.name: CheckAllowUpdate002
- * @tc.desc: test CheckAllowUpdate with OnDemandPolicyType is STOP_POLICY, allowUpdate is true
- * @tc.type: FUNC
- * @tc.require: I6V4AX
- */
-HWTEST_F(SystemAbilityMgrTest, CheckAllowUpdate002, TestSize.Level3)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    OnDemandPolicyType type = OnDemandPolicyType::STOP_POLICY;
-    SaProfile saProfile;
-    saProfile.stopOnDemand.allowUpdate = true;
-    bool ret = saMgr->CheckAllowUpdate(type, saProfile);
-    EXPECT_EQ(true, ret);
-}
-
-/**
- * @tc.name: CheckAllowUpdate003
- * @tc.desc: test CheckAllowUpdate with OnDemandPolicyType is START_POLICY, allowUpdate is false
- * @tc.type: FUNC
- * @tc.require: I6V4AX
- */
-HWTEST_F(SystemAbilityMgrTest, CheckAllowUpdate003, TestSize.Level3)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    OnDemandPolicyType type = OnDemandPolicyType::START_POLICY;
-    SaProfile saProfile;
-    saProfile.startOnDemand.allowUpdate = false;
-    bool ret = saMgr->CheckAllowUpdate(type, saProfile);
-    EXPECT_EQ(false, ret);
-}
-
-/**
- * @tc.name: CheckAllowUpdate004
- * @tc.desc: test CheckAllowUpdate with OnDemandPolicyType is STOP_POLICY, allowUpdate is false
- * @tc.type: FUNC
- * @tc.require: I6V4AX
- */
-HWTEST_F(SystemAbilityMgrTest, CheckAllowUpdate004, TestSize.Level3)
-{
-    DTEST_LOG << " CheckAllowUpdate004 " << std::endl;
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    OnDemandPolicyType type = OnDemandPolicyType::STOP_POLICY;
-    SaProfile saProfile;
-    saProfile.startOnDemand.allowUpdate = false;
-    bool ret = saMgr->CheckAllowUpdate(type, saProfile);
-    EXPECT_EQ(false, ret);
+    saProfile.process = u"memmgrservice";
+    saMgr->saProfileMap_[1] = saProfile;
+    saMgr->abilityStateScheduler_ = nullptr;
+    int32_t systemAbilityId = 1;
+    int32_t ret = saMgr->UnloadSystemAbility(systemAbilityId);
+    saMgr->abilityStateScheduler_ = make_shared<SystemAbilityStateScheduler>();
+    EXPECT_EQ(ret, STATE_SCHEDULER_NULL);
 }
 
 /**
@@ -797,6 +714,80 @@ HWTEST_F(SystemAbilityMgrTest, GetExtensionRunningSaListInner003, TestSize.Level
     EXPECT_EQ(ret, true);
     EXPECT_EQ(size, 3);
     for (int32_t i = 0; i < size; ++i) {
+        sptr<IRemoteObject> obj = reply.ReadRemoteObject();
+        EXPECT_NE(obj, nullptr);
+    }
+
+    saMgr->abilityMap_.clear();
+    SaProfileRecover(saMgr, saProfileMapTmp, maxLoop);
+}
+
+/**
+ * @tc.name: GetRunningSaExtensionInfoList001
+ * @tc.desc: test GetRunningSaExtensionInfoList, not exist obj
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, GetRunningSaExtensionInfoList001, TestSize.Level3)
+{
+    DTEST_LOG << __func__ << std::endl;
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    const int32_t maxLoop = 4;
+    map<int32_t, SaProfile> saProfileMapTmp;
+
+    SaProfileStore(saMgr, saProfileMapTmp, maxLoop);
+    SaProfileExtensionTestPrevSet(saMgr, maxLoop);
+
+    MessageParcel data;
+    MessageParcel reply;
+    data.WriteString("restore");
+    int32_t result = saMgr->GetRunningSaExtensionInfoListInner(data, reply);
+    EXPECT_EQ(result, ERR_NONE);
+    bool ret = reply.ReadInt32(result);
+    EXPECT_EQ(ret, true);
+    int32_t size = -1;
+    ret = reply.ReadInt32(size);
+    EXPECT_EQ(ret, true);
+    EXPECT_EQ(size, 0);
+
+    saMgr->abilityMap_.clear();
+    SaProfileRecover(saMgr, saProfileMapTmp, maxLoop);
+}
+
+/**
+ * @tc.name: GetRunningSaExtensionInfoList002
+ * @tc.desc: test GetRunningSaExtensionInfoList, get extension success with restore!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrTest, GetRunningSaExtensionInfoList002, TestSize.Level3)
+{
+    DTEST_LOG << __func__ << std::endl;
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    const int32_t maxLoop = 4;
+    map<int32_t, SaProfile> saProfileMapTmp;
+
+    SaProfileStore(saMgr, saProfileMapTmp, maxLoop);
+    SaProfileExtensionTestPrevSet(saMgr, maxLoop);
+    ProcMapObjTestPrevSet(saMgr, maxLoop);
+
+    MessageParcel data;
+    MessageParcel reply;
+    data.WriteString("restore");
+    int32_t result = saMgr->GetRunningSaExtensionInfoListInner(data, reply);
+    EXPECT_EQ(result, ERR_NONE);
+    bool ret = reply.ReadInt32(result);
+    EXPECT_EQ(ret, true);
+
+    int32_t size = -1;
+    ret = reply.ReadInt32(size);
+    EXPECT_EQ(ret, true);
+    EXPECT_EQ(size, 3);
+    for (int32_t i = 0; i < size; ++i) {
+        int id = -1;
+        ret = reply.ReadInt32(id);
+        EXPECT_EQ(ret, true);
+        EXPECT_EQ(id, SAID + 1 + i);
         sptr<IRemoteObject> obj = reply.ReadRemoteObject();
         EXPECT_NE(obj, nullptr);
     }

@@ -65,7 +65,7 @@ ohos_executable("samgr") {
   deps = [
     "//foundation/systemabilitymgr/samgr/interfaces/innerkits/common:samgr_common",
     "//foundation/systemabilitymgr/samgr/interfaces/innerkits/dynamic_cache:dynamic_cache",
-    "//foundation/systemabilitymgr/samgr/interfaces/innerkits/rust:rust_samgr",
+    "//foundation/systemabilitymgr/samgr/interfaces/innerkits/rust:samgr_rust",
     "//foundation/systemabilitymgr/samgr/interfaces/innerkits/samgr_proxy:samgr_proxy",
   ]
 
@@ -104,11 +104,6 @@ ohos_executable("samgr") {
     if (hicollie_able) {
       external_deps += [ "hicollie:libhicollie" ]
       defines += [ "HICOLLIE_ENABLE" ]
-    }
-
-    if (ressched_able) {
-      external_deps += [ "resource_schedule_service:ressched_client" ]
-      defines += [ "RESSCHED_ENABLE" ]
     }
 
     if (support_device_manager) {

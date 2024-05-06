@@ -14,7 +14,7 @@
  */
 
 #include "system_ability_mgr_stub_test.h"
-
+#include "samgr_err_code.h"
 #include "ability_death_recipient.h"
 #include "itest_transaction_service.h"
 #include "if_system_ability_manager.h"
@@ -1278,7 +1278,7 @@ HWTEST_F(SystemAbilityMgrStubTest, FindSystemAbilityNotify001, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     int32_t pid = 1;
-    saMgr->listenerMap_[SAID].push_back(make_pair(nullptr, pid));
+    saMgr->listenerMap_[SAID].push_back({nullptr, pid});
     string deviceId = "test";
     int32_t code = 1;
     bool res = saMgr->FindSystemAbilityNotify(SAID, deviceId, code);
@@ -1717,7 +1717,7 @@ HWTEST_F(SystemAbilityMgrStubTest, SubscribeSystemAbility004, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     sptr<SaStatusChangeMock> listener(new SaStatusChangeMock());
-    saMgr->listenerMap_[SAID].push_back(make_pair(listener, SAID));
+    saMgr->listenerMap_[SAID].push_back({listener, SAID});
     int32_t res = saMgr->SubscribeSystemAbility(SAID, listener);
     EXPECT_EQ(res, ERR_OK);
 }
@@ -1778,7 +1778,7 @@ HWTEST_F(SystemAbilityMgrStubTest, UnSubscribeSystemAbility004, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     sptr<SaStatusChangeMock> listener(new SaStatusChangeMock());
-    saMgr->listenerMap_[SAID].push_back(make_pair(listener, SAID));
+    saMgr->listenerMap_[SAID].push_back({listener, SAID});
     saMgr->abilityStatusDeath_ = nullptr;
     saMgr->subscribeCountMap_.clear();
     int32_t res = saMgr->UnSubscribeSystemAbility(SAID, listener);
@@ -1798,7 +1798,7 @@ HWTEST_F(SystemAbilityMgrStubTest, UnSubscribeSystemAbility005, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     sptr<SaStatusChangeMock> listener(new SaStatusChangeMock());
-    saMgr->listenerMap_[SAID].push_back(make_pair(listener, SAID));
+    saMgr->listenerMap_[SAID].push_back({listener, SAID});
     saMgr->abilityStatusDeath_ = nullptr;
     int countNum = 2;
     saMgr->subscribeCountMap_[SAID] = countNum;
@@ -1858,6 +1858,8 @@ HWTEST_F(SystemAbilityMgrStubTest, AddSystemAbility003, TestSize.Level1)
     sptr<SystemAbilityLoadCallbackMock> callback = new SystemAbilityLoadCallbackMock();
     saMgr->SendCheckLoadedMsg(SAID, name, srcDeviceId, callback);
     EXPECT_EQ(res, ERR_INVALID_VALUE);
+    saMgr->workHandler_->CleanFfrt();
+    saMgr->workHandler_ = nullptr;
 }
 
 /**
@@ -2214,7 +2216,7 @@ HWTEST_F(SystemAbilityMgrStubTest, LoadSystemAbility001, TestSize.Level1)
     saMgr->callbackCountMap_[itemPair.second] = countNum;
     saMgr->RemoveStartingAbilityCallbackLocked(itemPair);
     int32_t res = saMgr->LoadSystemAbility(INVALID_SAID, callback);
-    EXPECT_EQ(res, ERR_INVALID_VALUE);
+    EXPECT_EQ(res, INVALID_INPUT_PARA);
 }
 
 /**
@@ -2227,7 +2229,7 @@ HWTEST_F(SystemAbilityMgrStubTest, LoadSystemAbility002, TestSize.Level1)
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     saMgr->OnRemoteCallbackDied(nullptr);
     int32_t res = saMgr->LoadSystemAbility(SAID, nullptr);
-    EXPECT_EQ(res, ERR_INVALID_VALUE);
+    EXPECT_EQ(res, INVALID_INPUT_PARA);
 }
 
 /**
@@ -2244,7 +2246,7 @@ HWTEST_F(SystemAbilityMgrStubTest, LoadSystemAbility003, TestSize.Level1)
     saMgr->remoteCallbackDeath_ = sptr<IRemoteObject::DeathRecipient>(new RemoteCallbackDeathRecipient());
     saMgr->RemoveRemoteCallbackLocked(callbacks, callback);
     int32_t res = saMgr->LoadSystemAbility(INVALID_SAID, nullptr);
-    EXPECT_EQ(res, ERR_INVALID_VALUE);
+    EXPECT_EQ(res, INVALID_INPUT_PARA);
 }
 
 /**
@@ -2586,7 +2588,7 @@ HWTEST_F(SystemAbilityMgrStubTest, UnloadSystemAbilityInner002, TestSize.Level3)
     MessageParcel reply;
     data.WriteInt32(SAID);
     int32_t result = saMgr->UnloadSystemAbilityInner(data, reply);
-    EXPECT_EQ(result, ERR_INVALID_VALUE);
+    EXPECT_EQ(result, INVALID_CALL_PROC);
 }
 
 /**
@@ -2600,7 +2602,7 @@ HWTEST_F(SystemAbilityMgrStubTest, UnloadSystemAbility001, TestSize.Level3)
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     EXPECT_TRUE(saMgr != nullptr);
     int32_t result = saMgr->UnloadSystemAbility(INVALID_SAID);
-    EXPECT_EQ(result, ERR_INVALID_VALUE);
+    EXPECT_EQ(result, PROFILE_NOT_EXIST);
 }
 
 /**
@@ -2614,7 +2616,7 @@ HWTEST_F(SystemAbilityMgrStubTest, UnloadSystemAbility002, TestSize.Level3)
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     EXPECT_TRUE(saMgr != nullptr);
     int32_t result = saMgr->UnloadSystemAbility(SAID);
-    EXPECT_EQ(result, ERR_INVALID_VALUE);
+    EXPECT_EQ(result, INVALID_CALL_PROC);
 }
 
 /**
@@ -2630,7 +2632,7 @@ HWTEST_F(SystemAbilityMgrStubTest, UnloadSystemAbility003, TestSize.Level3)
     SaProfile saProfile;
     saMgr->saProfileMap_[SAID] = saProfile;
     int32_t result = saMgr->UnloadSystemAbility(SAID);
-    EXPECT_EQ(result, ERR_INVALID_VALUE);
+    EXPECT_EQ(result, INVALID_CALL_PROC);
 }
 
 /**
@@ -2648,7 +2650,7 @@ HWTEST_F(SystemAbilityMgrStubTest, UnloadSystemAbility004, TestSize.Level3)
     saProfile.process = u"testProcess";
     saMgr->saProfileMap_[SAID] = saProfile;
     int32_t result = saMgr->UnloadSystemAbility(SAID);
-    EXPECT_EQ(result, ERR_INVALID_VALUE);
+    EXPECT_EQ(result, INVALID_CALL_PROC);
 }
 
 /**
@@ -2659,16 +2661,16 @@ HWTEST_F(SystemAbilityMgrStubTest, UnloadSystemAbility004, TestSize.Level3)
  */
 HWTEST_F(SystemAbilityMgrStubTest, UnloadSystemAbility005, TestSize.Level3)
 {
-    SamMockPermission::MockProcess("testProcess");
+    SamMockPermission::MockProcess("memmgrservice");
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     saMgr->abilityStateScheduler_->processContextMap_.clear();
     saMgr->abilityStateScheduler_->abilityContextMap_.clear();
     EXPECT_TRUE(saMgr != nullptr);
     SaProfile saProfile;
-    saProfile.process = u"testProcess";
+    saProfile.process = u"memmgrservice";
     saMgr->saProfileMap_[SAID] = saProfile;
     int32_t result = saMgr->UnloadSystemAbility(SAID);
-    EXPECT_EQ(result, ERR_INVALID_VALUE);
+    EXPECT_EQ(result, GET_SA_CONTEXT_FAIL);
 }
 
 /**
@@ -2771,7 +2773,7 @@ HWTEST_F(SystemAbilityMgrStubTest, UnloadSystemAbilityInner003, TestSize.Level3)
     MessageParcel reply;
     data.WriteInt32(SAID);
     int32_t result = saMgr->UnloadSystemAbilityInner(data, reply);
-    EXPECT_EQ(result, ERR_INVALID_VALUE);
+    EXPECT_EQ(result, GET_SA_CONTEXT_FAIL);
 }
 
 /**

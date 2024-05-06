@@ -22,10 +22,30 @@
 #include "schedule/system_ability_state_scheduler.h"
 
 namespace OHOS {
+enum {
+    IPC_STAT_PREFIX_INDEX = 0,
+    IPC_STAT_PROCESS_INDEX = 1,
+    IPC_STAT_CMD_INDEX = 2
+};
+
+constexpr int32_t IPC_STAT_CMD_LEN = 3;
+
 class SystemAbilityManagerDumper {
 public:
     static bool Dump(std::shared_ptr<SystemAbilityStateScheduler> abilityStateScheduler,
         const std::vector<std::string>& args, std::string& result);
+    static bool IpcDumpCmdParser(int32_t& cmd, const std::vector<std::string>& args);
+    static bool IpcDumpIsAllProcess(const std::string& processName);
+    static bool IpcDumpIsSamgr(const std::string& processName);
+    static bool StartSamgrIpcStatistics(std::string& result);
+    static bool StopSamgrIpcStatistics(std::string& result);
+    static bool GetSamgrIpcStatistics(std::string& result);
+    static bool FfrtDumpParser(std::vector<int32_t>& processIds, const std::string& processIdsStr);
+    static int32_t FfrtDumpProc(std::shared_ptr<SystemAbilityStateScheduler> abilityStateScheduler,
+        int32_t fd, const std::vector<std::string>& args);
+    static bool GetFfrtDumpInfoProc(std::shared_ptr<SystemAbilityStateScheduler> abilityStateScheduler,
+        const std::vector<std::string>& args, std::string& result);
+
 private:
     SystemAbilityManagerDumper() = default;
     ~SystemAbilityManagerDumper() = default;
@@ -40,6 +60,9 @@ private:
     static void ShowAllSystemAbilityInfoInState(const std::string& state,
         std::shared_ptr<SystemAbilityStateScheduler> abilityStateScheduler, std::string& result);
     static void IllegalInput(std::string& result);
+    static void DumpFfrtInfoByProcName(int32_t processId, const std::u16string processName, std::string& result);
+    static int32_t SaveDumpResultToFd(int32_t fd, const std::string& result);
+    static void GetSAMgrFfrtInfo(std::string& result);
 };
 } // namespace OHOS
 #endif // SERVICES_SAMGR_NATIVE_INCLUDE_SYSTEM_ABILITY_MANAGER_DUMPER_H

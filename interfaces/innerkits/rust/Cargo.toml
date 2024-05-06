@@ -1,4 +1,4 @@
-# Copyright (C) 2023 Huawei Device Co., Ltd.
+# Copyright (C) 2024 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -12,7 +12,7 @@
 # limitations under the License.
 
 [package]
-name = "rust_samgr"
+name = "samgr"
 version = "1.0.0"
 edition = "2021"
 license = "Apache-2.0"
@@ -21,4 +21,8 @@ repository = "https://gitee.com/openharmony/systemabilitymgr_samgr"
 
 [dependencies]
 hilog_rust = { git = "https://gitee.com/openharmony/hiviewdfx_hilog.git" }
-ipc_rust = { git = "https://gitee.com/openharmony/communication_ipc.git" }
+ipc = { git = "https://gitee.com/openharmony/communication_ipc" }
+cxx = "1.0.115"
+
+[dev-dependencies]
+system_ability_fwk = { git = "https://gitee.com/openharmony/systemabilitymgr_safwk" }
