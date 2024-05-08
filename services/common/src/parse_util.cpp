@@ -45,6 +45,7 @@ constexpr const char* SA_TAG_DEPEND = "depend";
 constexpr const char* SA_TAG_DEPEND_TIMEOUT = "depend-time-out";
 constexpr const char* SA_TAG_DEPEND_TIMEOUT_COMPATIBILITY = "depend_time_out";
 constexpr const char* SA_TAG_RUN_ON_CREATE = "run-on-create";
+constexpr const char* SA_TAG_MODULE_UPDATE = "module-update";
 constexpr const char* SA_TAG_AUTO_RESTART = "auto-restart";
 constexpr const char* SA_TAG_DISTRIBUTED = "distributed";
 constexpr const char* SA_TAG_DUMP_LEVEL = "dump-level";
@@ -174,7 +175,7 @@ void ParseUtil::OpenSo(SaProfile& saProfile)
         string fileName;
         string libDir;
         ParseLibPath(saProfile.libPath, fileName, libDir);
-        if (libDir != "lib64" && libDir != "lib") {
+        if (!saProfile.moduleUpdate && libDir != "lib64" && libDir != "lib") {
             HILOGE("invalid libDir %{public}s", libDir.c_str());
             return;
         }
@@ -429,6 +430,7 @@ bool ParseUtil::ParseSystemAbilityGetSaBaseInfo(SaProfile& saProfile, nlohmann::
 bool ParseUtil::ParseSystemAbilityGetSaExtInfo(SaProfile& saProfile, nlohmann::json& systemAbilityJson)
 {
     GetBoolFromJson(systemAbilityJson, SA_TAG_RUN_ON_CREATE, saProfile.runOnCreate);
+    GetBoolFromJson(systemAbilityJson, SA_TAG_MODULE_UPDATE, saProfile.moduleUpdate);
     GetBoolFromJson(systemAbilityJson, SA_TAG_AUTO_RESTART, saProfile.autoRestart);
     GetBoolFromJson(systemAbilityJson, SA_TAG_DISTRIBUTED, saProfile.distributed);
     GetIntArrayFromJson(systemAbilityJson, SA_TAG_DEPEND, saProfile.dependSa);
