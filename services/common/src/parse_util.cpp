@@ -175,7 +175,7 @@ void ParseUtil::OpenSo(SaProfile& saProfile)
         string fileName;
         string libDir;
         ParseLibPath(saProfile.libPath, fileName, libDir);
-        if (!saProfile.moduleUpdate && libDir != "lib64" && libDir != "lib") {
+        if (libDir != "lib64" && libDir != "lib") {
             HILOGE("invalid libDir %{public}s", libDir.c_str());
             return;
         }
