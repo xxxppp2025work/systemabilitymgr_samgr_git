@@ -26,6 +26,7 @@
 #include "samgr_err_code.h"
 #include "string_ex.h"
 #include "system_ability_manager.h"
+#include "system_ability_manager_util.h"
 #include "samgr_xcollie.h"
 #include "parameters.h"
 
@@ -511,6 +512,7 @@ int32_t SystemAbilityStateScheduler::DoLoadSystemAbilityLocked(
     const std::shared_ptr<SystemAbilityContext>& abilityContext, const LoadRequestInfo& loadRequestInfo)
 {
     int32_t result = ERR_OK;
+    SamgrUtil::SetUpdateSaDefault(abilityContext->systemAbilityId);
     if (loadRequestInfo.deviceId == LOCAL_DEVICE) {
         HILOGD("Scheduler SA:%{public}d load ability from local start", abilityContext->systemAbilityId);
         result = SystemAbilityManager::GetInstance()->DoLoadSystemAbility(abilityContext->systemAbilityId,
@@ -894,6 +896,7 @@ void SystemAbilityStateScheduler::OnProcessNotStartedLocked(const std::u16string
     std::list<std::shared_ptr<SystemAbilityContext>> abnormallyDiedAbilityList;
     GetAbnormallyDiedAbilityLocked(processContext, abnormallyDiedAbilityList);
     for (auto& saId : processContext->saList) {
+        SamgrUtil::SendUpdateSaState(saId, "crash");
         std::shared_ptr<SystemAbilityContext> abilityContext;
         if (!GetSystemAbilityContext(saId, abilityContext)) {
             continue;
