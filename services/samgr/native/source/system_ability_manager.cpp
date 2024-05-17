@@ -453,90 +453,11 @@ void SystemAbilityManager::ProcessOnDemandEvent(const OnDemandEvent& event,
 {
     HILOGI("DoEvent:%{public}d name:%{public}s value:%{public}s",
         event.eventId, event.name.c_str(), event.value.c_str());
-    sptr<ISystemAbilityLoadCallback> callback(new SystemAbilityLoadCallbackStub());
     if (abilityStateScheduler_ == nullptr) {
         HILOGE("abilityStateScheduler is nullptr");
         return;
     }
-    for (auto& saControl : saControlList) {
-        int32_t result = ERR_INVALID_VALUE;
-        if (saControl.ondemandId == START_ON_DEMAND) {
-            result = CheckStartEnableOnce(event, saControl, callback);
-        } else if (saControl.ondemandId == STOP_ON_DEMAND) {
-            result = CheckStopEnableOnce(event, saControl);
-        } else {
-            HILOGE("ondemandId error");
-        }
-        if (result != ERR_OK) {
-            HILOGE("process ondemand event failed, ondemandId:%{public}d, SA:%{public}d",
-                saControl.ondemandId, saControl.saId);
-        }
-    }
-}
-
-int32_t SystemAbilityManager::CheckStartEnableOnce(const OnDemandEvent& event,
-    const SaControlInfo& saControl, sptr<ISystemAbilityLoadCallback> callback)
-{
-    int32_t result = ERR_INVALID_VALUE;
-    if (saControl.enableOnce) {
-        lock_guard<mutex> autoLock(startEnableOnceLock_);
-        auto iter = startEnableOnceMap_.find(saControl.saId);
-        if (iter != startEnableOnceMap_.end() && SamgrUtil::IsSameEvent(event, startEnableOnceMap_[saControl.saId])) {
-            HILOGI("ondemand canceled for enable-once, ondemandId:%{public}d, SA:%{public}d",
-                saControl.ondemandId, saControl.saId);
-            return result;
-        }
-        startEnableOnceMap_[saControl.saId].emplace_back(event);
-        HILOGI("startEnableOnceMap_ add SA:%{public}d, eventId:%{public}d",
-            saControl.saId, event.eventId);
-    }
-    auto callingPid = IPCSkeleton::GetCallingPid();
-    LoadRequestInfo loadRequestInfo = {LOCAL_DEVICE, callback, saControl.saId, callingPid, event};
-    result = abilityStateScheduler_->HandleLoadAbilityEvent(loadRequestInfo);
-    if (saControl.enableOnce && result != ERR_OK) {
-        lock_guard<mutex> autoLock(startEnableOnceLock_);
-        auto& events = startEnableOnceMap_[saControl.saId];
-        events.remove(event);
-        if (events.empty()) {
-            startEnableOnceMap_.erase(saControl.saId);
-        }
-        HILOGI("startEnableOnceMap_remove SA:%{public}d, eventId:%{public}d",
-            saControl.saId, event.eventId);
-    }
-    return result;
-}
-
-int32_t SystemAbilityManager::CheckStopEnableOnce(const OnDemandEvent& event,
-    const SaControlInfo& saControl)
-{
-    int32_t result = ERR_INVALID_VALUE;
-    if (saControl.enableOnce) {
-        lock_guard<mutex> autoLock(stopEnableOnceLock_);
-        auto iter = stopEnableOnceMap_.find(saControl.saId);
-        if (iter != stopEnableOnceMap_.end() && SamgrUtil::IsSameEvent(event, stopEnableOnceMap_[saControl.saId])) {
-            HILOGI("ondemand canceled for enable-once, ondemandId:%{public}d, SA:%{public}d",
-                saControl.ondemandId, saControl.saId);
-            return result;
-        }
-        stopEnableOnceMap_[saControl.saId].emplace_back(event);
-        HILOGI("stopEnableOnceMap_ add SA:%{public}d, eventId:%{public}d",
-            saControl.saId, event.eventId);
-    }
-    auto callingPid = IPCSkeleton::GetCallingPid();
-    std::shared_ptr<UnloadRequestInfo> unloadRequestInfo =
-        std::make_shared<UnloadRequestInfo>(event, saControl.saId, callingPid);
-    result = abilityStateScheduler_->HandleUnloadAbilityEvent(unloadRequestInfo);
-    if (saControl.enableOnce && result != ERR_OK) {
-        lock_guard<mutex> autoLock(stopEnableOnceLock_);
-        auto& events = stopEnableOnceMap_[saControl.saId];
-        events.remove(event);
-        if (events.empty()) {
-            stopEnableOnceMap_.erase(saControl.saId);
-        }
-        HILOGI("stopEnableOnceMap_ remove SA:%{public}d, eventId:%{public}d",
-            saControl.saId, event.eventId);
-    }
-    return result;
+    abilityStateScheduler_->CheckEnableOnce(event, saControlList);
 }
 
 sptr<IRemoteObject> SystemAbilityManager::GetSystemAbility(int32_t systemAbilityId)
@@ -675,6 +596,8 @@ int32_t SystemAbilityManager::StartOnDemandAbilityInner(const std::u16string& pr
     AbilityItem& abilityItem)
 {
     if (abilityItem.state != AbilityState::INIT) {
+        HILOGW("StartSaInner SA:%{public}d,state:%{public}d,proc:%{public}s",
+            systemAbilityId, abilityItem.state, Str16ToStr8(procName).c_str());
         return ERR_INVALID_VALUE;
     }
     sptr<ILocalAbilityManager> procObject =
@@ -1303,6 +1226,17 @@ void SystemAbilityManager::SendSystemAbilityRemovedMsg(int32_t systemAbilityId)
     }
 }
 
+bool SystemAbilityManager::IsModuleUpdate(int32_t systemAbilityId)
+{
+    SaProfile saProfile;
+    bool ret = GetSaProfile(systemAbilityId, saProfile);
+    if (!ret) {
+        HILOGE("IsModuleUpdate SA:%{public}d not exist!", systemAbilityId);
+        return false;
+    }
+    return saProfile.moduleUpdate;
+}
+
 void SystemAbilityManager::SendCheckLoadedMsg(int32_t systemAbilityId, const std::u16string& name,
     const std::string& srcDeviceId, const sptr<ISystemAbilityLoadCallback>& callback)
 {
@@ -1330,6 +1264,7 @@ void SystemAbilityManager::SendCheckLoadedMsg(int32_t systemAbilityId, const std
         }
         HILOGI("SendCheckLoadedMsg SA:%{public}d, load timeout.", systemAbilityId);
         ReportSamgrSaLoadFail(systemAbilityId, "time out");
+        SamgrUtil::SendUpdateSaState(systemAbilityId, "loadfail");
         abilityStateScheduler_->SendAbilityStateEvent(systemAbilityId, AbilityStateEvent::ABILITY_LOAD_FAILED_EVENT);
         (void)GetSystemProcess(name);
     };
@@ -1728,6 +1663,7 @@ int32_t SystemAbilityManager::DoUnloadSystemAbility(int32_t systemAbilityId,
         return ERR_INVALID_VALUE;
     }
     ReportSamgrSaUnload(systemAbilityId, event.eventId);
+    SamgrUtil::SendUpdateSaState(systemAbilityId, "unload");
     return ERR_OK;
 }
 
