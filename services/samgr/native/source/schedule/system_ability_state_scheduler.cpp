@@ -814,7 +814,7 @@ int32_t SystemAbilityStateScheduler::GetAbnormallyDiedAbilityLocked(
             if (!abilityContext->isAutoRestart) {
                 continue;
             }
-            if (system::GetBoolParameter("min.memmory.watermark", false)) {
+            if (system::GetBoolParameter("resourceschedule.memmgr.min.memmory.watermark", false)) {
                 HILOGW("restart fail,watermark=true");
                 continue;
             }
