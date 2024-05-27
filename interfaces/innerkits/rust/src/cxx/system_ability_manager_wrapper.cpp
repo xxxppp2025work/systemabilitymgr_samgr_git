@@ -228,7 +228,8 @@ int32_t UnloadAllIdleSystemAbility()
     return sysm->UnloadAllIdleSystemAbility();
 }
 
-int32_t AddSystemAbility(int32_t systemAbilityId, rust::Box<AbilityStub> ability, AddSystemAbilityConfig config)
+int32_t AddSystemAbility(
+    int32_t systemAbilityId, std::unique_ptr<IpcRust::RemoteServiceStub> ability, AddSystemAbilityConfig config)
 {
     auto sysm = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
     if (sysm == nullptr) {
@@ -239,9 +240,9 @@ int32_t AddSystemAbility(int32_t systemAbilityId, rust::Box<AbilityStub> ability
     auto permission_u16 = Str8ToStr16(std::string(config.permission));
 
     ISystemAbilityManager::SAExtraProp extra(config.is_distributed, config.dump_flags, capability_u16, permission_u16);
-    auto stub = sptr<RemoteServiceStub>::MakeSptr(ability.into_raw());
+    auto stub = sptr<IpcRust::RemoteServiceStub>(ability.release());
 
-    return sysm->AddSystemAbility(systemAbilityId, stub);
+    return sysm->AddSystemAbility(systemAbilityId, stub, extra);
 }
 
 SystemProcessInfo GetSystemProcessInfo(int32_t systemAbilityId)
@@ -312,28 +313,6 @@ int32_t SendStrategy(int32_t type, rust::Vec<int32_t> systemAbilityIds, int32_t 
         v.push_back(id);
     }
     return sysm->SendStrategy(type, v, level, action);
-}
-
-RemoteServiceStub::RemoteServiceStub(AbilityStub *ability)
-{
-    this->inner_ = ability;
-}
-
-RemoteServiceStub::~RemoteServiceStub()
-{
-    auto ability = rust::Box<AbilityStub>::from_raw(this->inner_);
-}
-
-int RemoteServiceStub ::OnRemoteRequest(
-    uint32_t code, OHOS::MessageParcel &data, OHOS::MessageParcel &reply, OHOS::MessageOption &option)
-{
-    return inner_->on_remote_request(code, data, reply);
-}
-
-int RemoteServiceStub ::OnRemoteDump(
-    uint32_t code, OHOS::MessageParcel &data, OHOS::MessageParcel &reply, OHOS::MessageOption &option)
-{
-    return 0;
 }
 
 LoadCallbackWrapper::LoadCallbackWrapper(rust::Fn<void()> on_success, rust::Fn<void()> on_fail)

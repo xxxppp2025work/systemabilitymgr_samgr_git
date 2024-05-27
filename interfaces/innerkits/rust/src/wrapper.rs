@@ -11,11 +11,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use std::pin::Pin;
-
 pub(crate) use ffi::*;
-use ipc::cxx_share::RemoteStubWrapper;
-use ipc::remote::RemoteStub;
 
 #[cxx::bridge(namespace = "OHOS::SamgrRust")]
 mod ffi {
@@ -34,29 +30,15 @@ mod ffi {
         permission: String,
     }
 
-    extern "Rust" {
-        type AbilityStub;
-
-        fn on_remote_request(
-            self: &mut AbilityStub,
-            code: u32,
-            data: Pin<&mut MessageParcel>,
-            reply: Pin<&mut MessageParcel>,
-        ) -> i32;
-
-        fn dump(self: &mut AbilityStub, fd: i32, args: Vec<String>) -> i32;
-
-    }
-
     unsafe extern "C++" {
         include!("system_ability_manager_wrapper.h");
         include!("status_change_wrapper.h");
 
-        #[namespace = OHOS]
+        #[namespace = "OHOS"]
         type SptrIRemoteObject = ipc::cxx_share::SptrIRemoteObject;
 
-        #[namespace = "OHOS"]
-        type MessageParcel = ipc::cxx_share::MessageParcel;
+        #[namespace = "OHOS::IpcRust"]
+        type RemoteServiceStub = ipc::cxx_share::RemoteServiceStub;
 
         pub type UnSubscribeSystemAbilityHandler;
         pub type UnSubscribeSystemProcessHandler;
@@ -109,7 +91,7 @@ mod ffi {
 
         fn AddSystemAbility(
             said: i32,
-            ability: Box<AbilityStub>,
+            ability: UniquePtr<RemoteServiceStub>,
             config: AddSystemAbilityConfig,
         ) -> i32;
 
@@ -119,30 +101,5 @@ mod ffi {
         ) -> UniquePtr<UnSubscribeSystemProcessHandler>;
 
         fn UnSubscribe(self: Pin<&mut UnSubscribeSystemProcessHandler>);
-    }
-}
-
-pub struct AbilityStub {
-    remote: RemoteStubWrapper,
-}
-
-impl AbilityStub {
-    pub fn new<A: RemoteStub + 'static>(remote: A) -> Self {
-        Self {
-            remote: RemoteStubWrapper::new(remote),
-        }
-    }
-
-    fn on_remote_request(
-        &mut self,
-        code: u32,
-        data: Pin<&mut MessageParcel>,
-        reply: Pin<&mut MessageParcel>,
-    ) -> i32 {
-        self.remote.on_remote_request(code, data, reply)
-    }
-
-    fn dump(&mut self, fd: i32, args: Vec<String>) -> i32 {
-        self.remote.dump(fd, args)
     }
 }
