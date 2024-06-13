@@ -36,14 +36,11 @@ ohos_static_library("samgr_rust_cpp") {
     "${target_gen_dir}/src",
     "include",
   ]
-  deps = [
-    ":samgr_cxx_gen",
-    "../samgr_proxy:samgr_proxy",
-    "//third_party/rust/crates/cxx:cxx_cppdeps",
-  ]
+  deps = [ ":samgr_cxx_gen" ]
 
   external_deps = [
     "c_utils:utils",
+    "cxx:cxx_cppdeps",
     "hilog:libhilog",
     "ipc:ipc_single",
   ]
@@ -58,14 +55,12 @@ ohos_rust_shared_library("samgr_rust") {
   rustflags = [ "-Zstack-protector=all" ]
 
   external_deps = [
+    "cxx:lib",
     "hilog:hilog_rust",
     "ipc:ipc_rust",
   ]
 
-  deps = [
-    ":samgr_rust_cpp",
-    "//third_party/rust/crates/cxx:lib",
-  ]
+  deps = [ ":samgr_rust_cpp" ]
   crate_name = "samgr"
 
   install_images = [ system_base_dir ]
