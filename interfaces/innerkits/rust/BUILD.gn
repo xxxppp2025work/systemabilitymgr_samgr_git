@@ -36,7 +36,7 @@ ohos_static_library("samgr_rust_cpp") {
     "${target_gen_dir}/src",
     "include",
   ]
-    deps = [
+  deps = [
     ":samgr_cxx_gen",
     "../samgr_proxy:samgr_proxy",
   ]
