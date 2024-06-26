@@ -1405,6 +1405,55 @@ int32_t SystemAbilityManagerProxy::GetExtensionRunningSaList(const std::string& 
     return ERR_OK;
 }
 
+
+int32_t SystemAbilityManagerProxy::GetSaAttributeInfo(int32_t saId,
+    SaAttributeInfo& saAttributeInfo)
+{
+    HILOGD("%{public}s called", __func__);
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        HILOGE("remote is nullptr !");
+        return ERR_INVALID_OPERATION;
+    }
+
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(SAMANAGER_INTERFACE_TOKEN)) {
+        HILOGE("GetSaAttributeInfo write interface token failed!");
+        return ERR_FLATTEN_OBJECT;
+    }
+    if (!data.WriteInt32(saId)) {
+        HILOGE("GetSaAttributeInfo write said failed!");
+        return ERR_FLATTEN_OBJECT;
+    }
+
+    MessageParcel reply;
+    MessageOption option;
+    int32_t ret = remote->SendRequest(
+        static_cast<uint32_t>(SamgrInterfaceCode::GET_SA_ATTRIBUTE_INFO), data, reply, option);
+    if (ret != ERR_NONE) {
+        HILOGW("%{public}s transact failed!", __func__);
+        return ret;
+    }
+    int32_t result;
+    if (!reply.ReadInt32(result)) {
+        HILOGW("%{public}s Read result failed!", __func__);
+        return ERR_FLATTEN_OBJECT;
+    }
+    int32_t retSaId = -1;
+    if (!reply.ReadInt32(retSaId)) {
+        HILOGW("%{public}s read reply failed", __func__);
+        return ERR_FLATTEN_OBJECT;
+    }
+    saAttributeInfo.saId = retSaId;
+    bool distributed = false;
+    if (!reply.ReadBool(distributed)) {
+        HILOGW("%{public}s read reply failed", __func__);
+        return ERR_FLATTEN_OBJECT;
+    }
+    saAttributeInfo.distributed=distributed;
+    return ERR_OK;
+}
+
 int32_t SystemAbilityManagerProxy::GetRunningSaExtensionInfoList(const std::string& extension,
     std::vector<SaExtensionInfo>& infoList)
 {

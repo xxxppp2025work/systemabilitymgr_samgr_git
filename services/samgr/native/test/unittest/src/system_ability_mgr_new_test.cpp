@@ -1398,4 +1398,44 @@ HWTEST_F(SystemAbilityMgrTest, DoLoadForPerf001, TestSize.Level2)
     saMgr1->DoLoadForPerf();
     EXPECT_TRUE(ret);
 }
+
+/**
+ * @tc.name: Test GetSaAttributeInfo
+ * @tc.desc: GetSaAttributeInfo001
+ * @tc.type: FUNC
+ * @tc.require: I5KMF7
+ */
+HWTEST_F(SystemAbilityMgrTest, GetSaAttributeInfo001, TestSize.Level2)
+{
+    sptr<SystemAbilityManager> saMgr1 = new SystemAbilityManager;
+    MessageParcel data;
+    MessageParcel reply;
+    ISystemAbilityManager::SaAttributeInfo saAttributeInfo;
+    int32_t ret = saMgr1->GetSaAttributeInfoInner(data,reply);
+    EXPECT_EQ(ret, ERR_NULL_OBJECT);
+}
+
+/**
+ * @tc.name: Test GetSaAttributeInfo
+ * @tc.desc: GetSaAttributeInfo002
+ * @tc.type: FUNC
+ * @tc.require: I5KMF7
+ */
+HWTEST_F(SystemAbilityMgrTest, GetSaAttributeInfo002, TestSize.Level2)
+{
+    sptr<SystemAbilityManager> saMgr1 = new SystemAbilityManager;
+    SaProfile saProfile;
+    saProfile.distributed = true;
+    saProfile.process = u"memmgrservice";
+    saMgr1->saProfileMap_.clear();
+    saMgr1->saProfileMap_[1] = saProfile;
+    EXPECT_TRUE(saMgr1 != nullptr);
+
+    MessageParcel data;
+    MessageParcel reply;
+    data.WriteInt32(1);
+    ISystemAbilityManager::SaAttributeInfo saAttributeInfo;
+    int32_t ret = saMgr1->GetSaAttributeInfoInner(data,reply);
+    EXPECT_EQ(ret, ERR_OK);
+}
 } // namespace OHOS

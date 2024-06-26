@@ -177,6 +177,8 @@ SystemAbilityManagerStub::SystemAbilityManagerStub()
         SystemAbilityManagerStub::LocalGetRunningSaExtensionInfoList;
     memberFuncMap_[static_cast<uint32_t>(SamgrInterfaceCode::GET_COMMON_EVENT_EXTRA_ID_LIST_TRANSCATION)] =
         SystemAbilityManagerStub::LocalGetCommonEventExtraDataIdlist;
+    memberFuncMap_[static_cast<uint32_t>(SamgrInterfaceCode::GET_SA_ATTRIBUTE_INFO)] =
+        SystemAbilityManagerStub::LocalGetSaAttributeInfo;
 }
 
 int32_t SystemAbilityManagerStub::OnRemoteRequest(uint32_t code,
@@ -1212,5 +1214,42 @@ int32_t SystemAbilityManagerStub::GetCommonEventExtraDataIdlistInner(MessageParc
         return ERR_FLATTEN_OBJECT;
     }
     return ERR_NONE;
+}
+
+int32_t SystemAbilityManagerStub::GetSaAttributeInfoInner(MessageParcel& data, MessageParcel& reply)
+{   if (!CanRequest()) {
+        HILOGE("%{public}s PERMISSION DENIED!", __func__);
+        return ERR_PERMISSION_DENIED;
+    }
+    int32_t saId = -1;
+    if (!data.ReadInt32(saId)) {
+        HILOGE("getSaAttributeInfo read said fail!");
+        return ERR_NULL_OBJECT;
+    }
+    if (!CheckInputSysAbilityId(saId)) {
+        HILOGW("getSaAttributeInfo check SAId failed!");
+        return ERR_NULL_OBJECT;
+    }
+    SaAttributeInfo saAttributeInfo;
+    int32_t result = GetSaAttributeInfo(saId, saAttributeInfo);
+    if (!reply.WriteInt32(result)) {
+        HILOGW("getSaAttributeInfo write result failed.");
+        return ERR_FLATTEN_OBJECT;
+    }
+    if (result != ERR_OK) {
+        HILOGE("getSaAttributeInfo failed,ret:%{public}d", result);
+        return result;
+    }
+    if (!reply.WriteInt32(saAttributeInfo.saId)) {
+        HILOGE("getSaAttributeInfo write said failed.");
+        return ERR_FLATTEN_OBJECT;
+    }
+    if (!reply.WriteBool(saAttributeInfo.distributed)) {
+        HILOGE("getSaAttributeInfo write distributed failed.");
+        return ERR_FLATTEN_OBJECT;
+    }
+
+    return ERR_NONE;
+
 }
 } // namespace OHOS

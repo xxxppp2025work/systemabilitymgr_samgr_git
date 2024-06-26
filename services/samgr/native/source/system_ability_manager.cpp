@@ -1179,6 +1179,14 @@ int32_t SystemAbilityManager::GetSystemProcessInfo(int32_t systemAbilityId, Syst
     return abilityStateScheduler_->GetSystemProcessInfo(systemAbilityId, systemProcessInfo);
 }
 
+int32_t SystemAbilityManager::GetSaAttributeInfo(int32_t saId, SaAttributeInfo& saAttributeInfo)
+{
+    SaProfile saProfile = saProfileMap_[saId];
+    saAttributeInfo.saId = saId;
+    saAttributeInfo.distributed = saProfile.distributed;
+    return ERR_OK;
+}
+
 int32_t SystemAbilityManager::GetRunningSystemProcess(std::list<SystemProcessInfo>& systemProcessInfos)
 {
     if (abilityStateScheduler_ == nullptr) {

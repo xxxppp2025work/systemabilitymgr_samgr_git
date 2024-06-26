@@ -314,6 +314,12 @@ public:
     virtual int32_t UpdateOnDemandPolicy(int32_t systemAbilityId, OnDemandPolicyType type,
         const std::vector<SystemAbilityOnDemandEvent>& abilityOnDemandEvents) = 0;
     virtual int32_t GetOnDemandSystemAbilityIds(std::vector<int32_t>& systemAbilityIds) = 0;
+
+    struct SaAttributeInfo{
+        int32_t saId = -1;
+        bool distributed = false;
+    };
+    virtual int32_t GetSaAttributeInfo(int32_t saId, SaAttributeInfo& saAttributeInfo) = 0;
 public:
     DECLARE_INTERFACE_DESCRIPTOR(u"OHOS.ISystemAbilityManager");
 protected:
