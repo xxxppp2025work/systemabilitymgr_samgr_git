@@ -1217,7 +1217,8 @@ int32_t SystemAbilityManagerStub::GetCommonEventExtraDataIdlistInner(MessageParc
 }
 
 int32_t SystemAbilityManagerStub::GetSaAttributeInfoInner(MessageParcel& data, MessageParcel& reply)
-{   if (!CanRequest()) {
+{   
+    if (!CanRequest()) {
         HILOGE("%{public}s PERMISSION DENIED!", __func__);
         return ERR_PERMISSION_DENIED;
     }
@@ -1248,8 +1249,6 @@ int32_t SystemAbilityManagerStub::GetSaAttributeInfoInner(MessageParcel& data, M
         HILOGE("getSaAttributeInfo write distributed failed.");
         return ERR_FLATTEN_OBJECT;
     }
-
     return ERR_NONE;
-
 }
 } // namespace OHOS

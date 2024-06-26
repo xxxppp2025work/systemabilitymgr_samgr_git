@@ -315,7 +315,7 @@ public:
         const std::vector<SystemAbilityOnDemandEvent>& abilityOnDemandEvents) = 0;
     virtual int32_t GetOnDemandSystemAbilityIds(std::vector<int32_t>& systemAbilityIds) = 0;
 
-    struct SaAttributeInfo{
+    struct SaAttributeInfo {
         int32_t saId = -1;
         bool distributed = false;
     };

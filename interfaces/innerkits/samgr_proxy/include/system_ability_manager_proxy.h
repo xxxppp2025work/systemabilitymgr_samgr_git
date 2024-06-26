@@ -246,7 +246,6 @@ public:
      */
     int32_t GetExtensionSaIds(const std::string& extension, std::vector<int32_t> &saIds) override;
 
-
     /**
      * GetSaAttributeInfo, Return SaAttributeInfo which match saId.
      *
