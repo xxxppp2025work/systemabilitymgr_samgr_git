@@ -1217,7 +1217,7 @@ int32_t SystemAbilityManagerStub::GetCommonEventExtraDataIdlistInner(MessageParc
 }
 
 int32_t SystemAbilityManagerStub::GetSaAttributeInfoInner(MessageParcel& data, MessageParcel& reply)
-{   
+{
     if (!CanRequest()) {
         HILOGE("%{public}s PERMISSION DENIED!", __func__);
         return ERR_PERMISSION_DENIED;
@@ -1228,7 +1228,7 @@ int32_t SystemAbilityManagerStub::GetSaAttributeInfoInner(MessageParcel& data, M
         return ERR_NULL_OBJECT;
     }
     if (!CheckInputSysAbilityId(saId)) {
-        HILOGW("getSaAttributeInfo check SAId failed! SAId:%{public}d",saId);
+        HILOGW("getSaAttributeInfo check SAId failed! SAId:%{public}d", saId);
         return ERR_NULL_OBJECT;
     }
     SaAttributeInfo saAttributeInfo;

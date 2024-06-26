@@ -1411,7 +1411,7 @@ HWTEST_F(SystemAbilityMgrTest, GetSaAttributeInfo001, TestSize.Level2)
     MessageParcel data;
     MessageParcel reply;
     ISystemAbilityManager::SaAttributeInfo saAttributeInfo;
-    int32_t ret = saMgr1->GetSaAttributeInfoInner(data,reply);
+    int32_t ret = saMgr1->GetSaAttributeInfoInner(data, reply);
     EXPECT_EQ(ret, ERR_NULL_OBJECT);
 }
 
