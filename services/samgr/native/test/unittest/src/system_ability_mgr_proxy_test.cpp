@@ -1092,6 +1092,13 @@ HWTEST_F(SystemAbilityMgrProxyTest, GetSaAttributeInfo001, TestSize.Level3)
     ISystemAbilityManager::SaAttributeInfo saAttributeInfo;
     int32_t ret = samgrProxy->GetSaAttributeInfo(-1, saAttributeInfo);
     EXPECT_EQ(ret, ERR_NULL_OBJECT);
-    ret = samgrProxy->GetSaAttributeInfo(1, saAttributeInfo);
+    ret = samgrProxy->GetSaAttributeInfo(99999, saAttributeInfo);
+    EXPECT_EQ(ret, ERR_INVALID_VALUE);
+    ret = samgrProxy->GetSaAttributeInfo(1161, saAttributeInfo);
     EXPECT_EQ(ret, ERR_OK);
+    EXPECT_FALSE(saAttributeInfo.distributed);
+    ret = samgrProxy->GetSaAttributeInfo(3504, saAttributeInfo);
+    EXPECT_EQ(ret, ERR_OK);
+    EXPECT_TRUE(saAttributeInfo.distributed);
+}
 }

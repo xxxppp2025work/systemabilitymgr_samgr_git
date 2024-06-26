@@ -1181,7 +1181,12 @@ int32_t SystemAbilityManager::GetSystemProcessInfo(int32_t systemAbilityId, Syst
 
 int32_t SystemAbilityManager::GetSaAttributeInfo(int32_t saId, SaAttributeInfo& saAttributeInfo)
 {
-    SaProfile saProfile = saProfileMap_[saId];
+    SaProfile saProfile;
+    bool ret = GetSaProfile(saId, saProfile);
+    if (!ret) {
+        HILOGE("GetSaAttributeInfo SA:%{public}d not exist!", saId);
+        return ERR_INVALID_VALUE;
+    }
     saAttributeInfo.saId = saId;
     saAttributeInfo.distributed = saProfile.distributed;
     return ERR_OK;
