@@ -1080,4 +1080,25 @@ HWTEST_F(SystemAbilityMgrProxyTest, GetCommonEventExtraDataIdlist001, TestSize.L
     EXPECT_EQ(ret, ERR_OK);
     EXPECT_EQ(idList.size(), 0);
 }
+
+/**
+ * @tc.name: GetSaAttributeInfo001
+ * @tc.desc: test GetSaAttributeInfo
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrProxyTest, GetSaAttributeInfo001, TestSize.Level3)
+{
+    sptr<ISystemAbilityManager> samgrProxy = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    ISystemAbilityManager::SaAttributeInfo saAttributeInfo;
+    int32_t ret = samgrProxy->GetSaAttributeInfo(-1, saAttributeInfo);
+    EXPECT_EQ(ret, ERR_NULL_OBJECT);
+    ret = samgrProxy->GetSaAttributeInfo(99999, saAttributeInfo);
+    EXPECT_EQ(ret, ERR_INVALID_VALUE);
+    ret = samgrProxy->GetSaAttributeInfo(1161, saAttributeInfo);
+    EXPECT_EQ(ret, ERR_OK);
+    EXPECT_FALSE(saAttributeInfo.distributed);
+    ret = samgrProxy->GetSaAttributeInfo(3504, saAttributeInfo);
+    EXPECT_EQ(ret, ERR_OK);
+    EXPECT_TRUE(saAttributeInfo.distributed);
+}
 }

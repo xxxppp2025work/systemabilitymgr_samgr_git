@@ -247,6 +247,15 @@ public:
     int32_t GetExtensionSaIds(const std::string& extension, std::vector<int32_t> &saIds) override;
 
     /**
+     * GetSaAttributeInfo, Return SaAttributeInfo which match saId.
+     *
+     * @param saId, saId, match with profile saId.
+     * @param SaAttributeInfo, SaAttributeInfo  match saId
+     * @return ERR_OK indicates that the SaAttributeInfo  match saId success.
+     */
+    int32_t GetSaAttributeInfo(int32_t saId, SaAttributeInfo& saAttributeInfo) override;
+
+    /**
      * GetExtensionRunningSaList, Return started list of hanlde that match extension.
      *
      * @param extension, extension, match with profile extension.
