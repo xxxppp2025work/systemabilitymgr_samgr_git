@@ -4,7 +4,7 @@
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ * http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -43,6 +43,7 @@ private:
     const static uint32_t MAX_EVENT = 8;
     std::recursive_mutex mtx_task;
     std::map<uint32_t, Task_type> timeFunc;
+    void onTime(SamgrTimeHandler &handle, int number, struct epoll_event events[]);
 };
 } // namespace OHOS
 #endif // OHOS_SAMGR_POSIX_HANDLER_H

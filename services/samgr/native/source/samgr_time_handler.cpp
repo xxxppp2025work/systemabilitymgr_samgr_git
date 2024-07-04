@@ -4,7 +4,7 @@
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ * http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -21,10 +21,10 @@ namespace {
 constexpr uint64_t CONVERSION_FACTOR = 1000; // ms to us
 }
 
-static SamgrTimeHandler* singleton;
+static SamgrTimeHandler *singleton;
 static std::recursive_mutex mtx;
 
-SamgrTimeHandler* SamgrTimeHandler::getInstance()
+SamgrTimeHandler *SamgrTimeHandler::getInstance()
 {
     if (singleton == nullptr) {
         mtx.lock();                 // 加锁，保证只有一个线程在访问线程内的代码
@@ -45,22 +45,27 @@ SamgrTimeHandler::SamgrTimeHandler()
         int number;
         while (true) {
             number = epoll_wait(this->epollfd, events, this->MAX_EVENT, -1);
-            for (int i = 0; i < number; i++) {
-                uint32_t timerfd = events[i].data.u32;
-                uint64_t unused;
-                int ret = read(timerfd, &unused, sizeof(unused));
-                if (ret == sizeof(uint64_t)) { // 第一次定时到期
-                    mtx_task.lock();
-                    Task_type func_time = timeFunc[timerfd];
-                    func_time();
-                    timeFunc.erase(timerfd);
-                    mtx_task.unlock();
-                }
-            }
+            onTime((*this), number, events);
         }
     };
     std::thread t(func);
     t.detach();
+}
+
+void SamgrTimeHandler::onTime(SamgrTimeHandler &handle, int number, struct epoll_event events[])
+{
+    for (int i = 0; i < number; i++) {
+        uint32_t timerfd = events[i].data.u32;
+        uint64_t unused;
+        int ret = read(timerfd, &unused, sizeof(unused));
+        if (ret == sizeof(uint64_t)) { // 第一次定时到期
+            handle.mtx_task.lock();
+            Task_type func_time = handle.timeFunc[timerfd];
+            func_time();
+            handle.timeFunc.erase(timerfd);
+            handle.mtx_task.unlock();
+        }
+    }
 }
 
 SamgrTimeHandler::~SamgrTimeHandler()
