@@ -39,7 +39,7 @@ ohos_shared_library("samgr_proxy") {
   sanitize = {
     cfi = true
     cfi_cross_dso = true
-    debug = false
+    debug = true
     cfi_no_nvcall = true
     blocklist = "../../../cfi_blocklist.txt"
   }
