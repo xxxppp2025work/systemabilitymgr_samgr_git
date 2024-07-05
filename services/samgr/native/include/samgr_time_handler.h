@@ -4,7 +4,7 @@
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- * http://www.apache.org/licenses/LICENSE-2.0
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -13,12 +13,10 @@
  * limitations under the License.
  */
 
-#ifndef OHOS_SAMGR_POSIX_HANDLER_H
-#define OHOS_SAMGR_POSIX_HANDLER_H
+#ifndef OHOS_SAMGR_TIME_HANDLER_H
+#define OHOS_SAMGR_TIME_HANDLER_H
 
-#include <map>
 #include <thread>
-#include <shared_mutex>
 #include <string>
 #include <functional>
 #include <sys/epoll.h>
@@ -28,6 +26,7 @@
 #include <errno.h>
 #include <unistd.h>
 #include <mutex>
+#include <safe_map.h>
 namespace OHOS {
 class SamgrTimeHandler {
 public:
@@ -39,11 +38,12 @@ public:
 private:
     SamgrTimeHandler();
     int epollfd;
+    bool flag;
     const static uint32_t INIT_NUM = 4;
     const static uint32_t MAX_EVENT = 8;
-    std::recursive_mutex mtx_task;
-    std::map<uint32_t, Task_type> timeFunc;
+    SafeMap <uint32_t, Task_type> timeFunc;
+    void startThread();
     void onTime(SamgrTimeHandler &handle, int number, struct epoll_event events[]);
 };
 } // namespace OHOS
-#endif // OHOS_SAMGR_POSIX_HANDLER_H
+#endif // OHOS_SAMGR_TIME_HANDLER_H

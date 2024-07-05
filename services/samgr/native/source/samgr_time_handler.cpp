@@ -4,7 +4,7 @@
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- * http://www.apache.org/licenses/LICENSE-2.0
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -40,15 +40,22 @@ SamgrTimeHandler::SamgrTimeHandler()
 {
     HILOGI("SamgrTimeHandler init start");
     epollfd = epoll_create(INIT_NUM);
+    startThread();
+}
+
+void SamgrTimeHandler::startThread()
+{
     std::function<void()> func = [this]() {
         struct epoll_event events[this->MAX_EVENT];
         int number;
-        while (true) {
+        while (!this->timeFunc.IsEmpty()) {
             number = epoll_wait(this->epollfd, events, this->MAX_EVENT, -1);
             onTime((*this), number, events);
         }
+        this->flag = false;
     };
     std::thread t(func);
+    this->flag = true;
     t.detach();
 }
 
@@ -59,21 +66,21 @@ void SamgrTimeHandler::onTime(SamgrTimeHandler &handle, int number, struct epoll
         uint64_t unused;
         int ret = read(timerfd, &unused, sizeof(unused));
         if (ret == sizeof(uint64_t)) { // 第一次定时到期
-            handle.mtx_task.lock();
-            Task_type func_time = handle.timeFunc[timerfd];
+            Task_type func_time;
+            handle.timeFunc.Find(timerfd, func_time);
             func_time();
-            handle.timeFunc.erase(timerfd);
-            handle.mtx_task.unlock();
+            handle.timeFunc.Erase(timerfd);
         }
     }
 }
 
 SamgrTimeHandler::~SamgrTimeHandler()
 {
-    for (auto iter = timeFunc.begin(); iter != timeFunc.end(); iter++) {
-        epoll_ctl(epollfd, EPOLL_CTL_DEL, iter->first, nullptr);
-        ::close(iter->first);
-    }
+    auto closeFunc = [this](uint32_t fd) {
+        epoll_ctl(this->epollfd, EPOLL_CTL_DEL, fd, nullptr);
+        ::close(fd);
+    };
+    timeFunc.Clear(closeFunc);
     ::close(epollfd);
 }
 
@@ -81,7 +88,10 @@ SamgrTimeHandler::~SamgrTimeHandler()
 bool SamgrTimeHandler::PostTask(Task_type func, uint64_t delayTime)
 {
     HILOGD("SamgrTimeHandler postTask start: %{public}d", (int)delayTime);
-    int timerfd = timerfd_create(CLOCK_BOOTTIME_ALARM, 0);
+    if (!flag) {
+        startThread();
+    }
+    int timerfd = timerfd_create(CLOCK_MONOTONIC, 0);
     if (timerfd == -1) {
         HILOGE("timerfd_create fail : %{public}s", strerror(errno));
         return false;
@@ -105,9 +115,7 @@ bool SamgrTimeHandler::PostTask(Task_type func, uint64_t delayTime)
         ::close(timerfd);
         return false;
     }
-    mtx_task.lock();
-    timeFunc[timerfd] = func;
-    mtx_task.unlock();
+    timeFunc.EnsureInsert(timerfd, func);
     return true;
 }
 } // namespace OHOS
