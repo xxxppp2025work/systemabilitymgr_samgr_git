@@ -30,20 +30,23 @@
 namespace OHOS {
 class SamgrTimeHandler {
 public:
-    typedef std::function<void()> Task_type; // 任务类型
+    typedef std::function<void()> TaskType; // 任务类型
     ~SamgrTimeHandler();
-    static SamgrTimeHandler* getInstance();
-    bool PostTask(Task_type func, uint64_t delayTime);
+    static SamgrTimeHandler* GetInstance();
+    bool PostTask(TaskType func, uint64_t delayTime);
+
 
 private:
-    SamgrTimeHandler();
     int epollfd;
     bool flag;
     const static uint32_t INIT_NUM = 4;
     const static uint32_t MAX_EVENT = 8;
-    SafeMap <uint32_t, Task_type> timeFunc;
-    void startThread();
-    void onTime(SamgrTimeHandler &handle, int number, struct epoll_event events[]);
+    SafeMap <uint32_t, TaskType> timeFunc;
+
+private:
+    SamgrTimeHandler();
+    void StartThread();
+    void OnTime(SamgrTimeHandler &handle, int number, struct epoll_event events[]);
 };
 } // namespace OHOS
 #endif // OHOS_SAMGR_TIME_HANDLER_H

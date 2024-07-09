@@ -21,14 +21,14 @@ namespace {
 constexpr uint64_t CONVERSION_FACTOR = 1000; // ms to us
 }
 
-static SamgrTimeHandler *singleton;
+static SamgrTimeHandler* singleton;
 static std::recursive_mutex mtx;
 
-SamgrTimeHandler *SamgrTimeHandler::getInstance()
+SamgrTimeHandler* SamgrTimeHandler::GetInstance()
 {
     if (singleton == nullptr) {
-        mtx.lock();                 // 加锁，保证只有一个线程在访问线程内的代码
-        if (singleton == nullptr) { // 再次检查
+        mtx.lock();
+        if (singleton == nullptr) {
             singleton = new SamgrTimeHandler;
         }
         mtx.unlock(); // 解锁
@@ -40,17 +40,17 @@ SamgrTimeHandler::SamgrTimeHandler()
 {
     HILOGI("SamgrTimeHandler init start");
     epollfd = epoll_create(INIT_NUM);
-    startThread();
+    StartThread();
 }
 
-void SamgrTimeHandler::startThread()
+void SamgrTimeHandler::StartThread()
 {
     std::function<void()> func = [this]() {
         struct epoll_event events[this->MAX_EVENT];
         int number;
         while (!this->timeFunc.IsEmpty()) {
             number = epoll_wait(this->epollfd, events, this->MAX_EVENT, -1);
-            onTime((*this), number, events);
+            OnTime((*this), number, events);
         }
         this->flag = false;
     };
@@ -59,14 +59,14 @@ void SamgrTimeHandler::startThread()
     t.detach();
 }
 
-void SamgrTimeHandler::onTime(SamgrTimeHandler &handle, int number, struct epoll_event events[])
+void SamgrTimeHandler::OnTime(SamgrTimeHandler &handle, int number, struct epoll_event events[])
 {
     for (int i = 0; i < number; i++) {
         uint32_t timerfd = events[i].data.u32;
         uint64_t unused;
         int ret = read(timerfd, &unused, sizeof(unused));
-        if (ret == sizeof(uint64_t)) { // 第一次定时到期
-            Task_type func_time;
+        if (ret == sizeof(uint64_t)) {
+            TaskType func_time;
             handle.timeFunc.Find(timerfd, func_time);
             func_time();
             handle.timeFunc.Erase(timerfd);
@@ -85,16 +85,17 @@ SamgrTimeHandler::~SamgrTimeHandler()
 }
 
 
-bool SamgrTimeHandler::PostTask(Task_type func, uint64_t delayTime)
+bool SamgrTimeHandler::PostTask(TaskType func, uint64_t delayTime)
 {
     HILOGD("SamgrTimeHandler postTask start: %{public}d", (int)delayTime);
-    if (!flag) {
-        startThread();
-    }
-    int timerfd = timerfd_create(CLOCK_MONOTONIC, 0);
+    int timerfd = timerfd_create(CLOCK_BOOTTIME_ALARM, 0);
     if (timerfd == -1) {
-        HILOGE("timerfd_create fail : %{public}s", strerror(errno));
-        return false;
+        HILOGI("timerfd_create CLOCK_BOOTTIME_ALARM not support: %{public}s", strerror(errno));
+        timerfd = timerfd_create(CLOCK_MONOTONIC, 0);
+        if (timerfd == -1) {
+            HILOGE("timerfd_create fail : %{public}s", strerror(errno));
+            return false;
+        }
     }
     epoll_event event {};
     event.events = EPOLLIN | EPOLLWAKEUP;
@@ -116,6 +117,9 @@ bool SamgrTimeHandler::PostTask(Task_type func, uint64_t delayTime)
         return false;
     }
     timeFunc.EnsureInsert(timerfd, func);
+    if (!flag) {
+        StartThread();
+    }
     return true;
 }
 } // namespace OHOS
