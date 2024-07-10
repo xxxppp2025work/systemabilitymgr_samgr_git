@@ -27,12 +27,12 @@ ohos_static_library("samgr_rust_test_c") {
     "${target_gen_dir}/src",
   ]
 
-  deps = [
-    ":samgr_rust_test_gen",
-    "//third_party/rust/crates/cxx:cxx_cppdeps",
-  ]
+  deps = [ ":samgr_rust_test_gen" ]
 
-  external_deps = [ "c_utils:utils" ]
+  external_deps = [
+    "c_utils:utils",
+    "cxx:cxx_cppdeps",
+  ]
 
   subsystem_name = "systemabilitymgr"
   part_name = "samgr"
@@ -43,14 +43,12 @@ ohos_rust_unittest("rust_samgr_ut_test") {
 
   sources = [ "../src/lib.rs" ]
   external_deps = [
+    "cxx:lib",
     "hilog:hilog_rust",
     "ipc:ipc_rust",
   ]
 
-  deps = [
-    "../../rust:samgr_rust_cpp",
-    "//third_party/rust/crates/cxx:lib",
-  ]
+  deps = [ "../../rust:samgr_rust_cpp" ]
 
   subsystem_name = "systemabilitymgr"
   part_name = "samgr"
@@ -66,11 +64,11 @@ ohos_rust_systemtest("rust_samgr_sdv_test") {
   deps = [
     ":samgr_rust_test_c",
     "../../rust:samgr_rust",
-    "//third_party/rust/crates/cxx:lib",
   ]
   external_deps = [
     "access_token:libnativetoken",
     "access_token:libtoken_setproc",
+    "cxx:lib",
     "hilog:hilog_rust",
     "ipc:ipc_rust",
     "safwk:system_ability_fwk_rust",

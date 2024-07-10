@@ -30,6 +30,7 @@
                 "bluetooth",
                 "c_utils",
                 "common_event_service",
+                "cxx",
                 "device_manager",
                 "ffrt",
                 "hicollie",
