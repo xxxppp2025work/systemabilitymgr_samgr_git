@@ -26,7 +26,7 @@
 #include <errno.h>
 #include <unistd.h>
 #include <mutex>
-#include <safe_map.h>
+#include <concurrent_map.h>
 namespace OHOS {
 class SamgrTimeHandler {
 public:
@@ -35,13 +35,12 @@ public:
     static SamgrTimeHandler* GetInstance();
     bool PostTask(TaskType func, uint64_t delayTime);
 
-
 private:
     int epollfd;
     bool flag;
     const static uint32_t INIT_NUM = 4;
     const static uint32_t MAX_EVENT = 8;
-    SafeMap <uint32_t, TaskType> timeFunc;
+    ConcurrentMap <uint32_t, TaskType> timeFunc;
 
 private:
     SamgrTimeHandler();

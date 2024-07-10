@@ -13,26 +13,26 @@
  * limitations under the License.
  */
 
-#ifndef UTILS_BASE_SAFE_MAP_H
-#define UTILS_BASE_SAFE_MAP_H
+#ifndef UTILS_BASE_CONCURRENT_MAP_H
+#define UTILS_BASE_CONCURRENT_MAP_H
 
 #include <map>
 #include <mutex>
 #include <functional>
 
 namespace OHOS {
-template <typename K, typename V> class SafeMap {
+template <typename K, typename V> class ConcurrentMap {
 public:
-    SafeMap() {}
+    ConcurrentMap() {}
 
-    ~SafeMap() {}
+    ~ConcurrentMap() {}
 
-    SafeMap(const SafeMap &rhs)
+    ConcurrentMap(const ConcurrentMap &rhs)
     {
         map_ = rhs.map_;
     }
 
-    SafeMap &operator = (const SafeMap &rhs)
+    ConcurrentMap &operator = (const ConcurrentMap &rhs)
     {
         if (&rhs != this) {
             map_ = rhs.map_;
@@ -89,23 +89,6 @@ public:
         if (iter != map_.end()) {
             value = iter->second;
             ret = true;
-        }
-
-        return ret;
-    }
-
-    bool FindOldAndSetNew(const K &key, V &oldValue, const V &newValue)
-    {
-        bool ret = false;
-        std::lock_guard<std::mutex> lock(mutex_);
-        if (map_.size() > 0) {
-            auto iter = map_.find(key);
-            if (iter != map_.end()) {
-                oldValue = iter->second;
-                map_.erase(iter);
-                map_.insert(std::pair<K, V>(key, newValue));
-                ret = true;
-            }
         }
 
         return ret;
