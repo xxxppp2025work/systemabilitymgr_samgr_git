@@ -90,7 +90,7 @@ bool SamgrTimeHandler::PostTask(TaskType func, uint64_t delayTime)
     HILOGD("SamgrTimeHandler postTask start: %{public}d", (int)delayTime);
     int timerfd = timerfd_create(CLOCK_BOOTTIME_ALARM, 0);
     if (timerfd == -1) {
-        HILOGI("timerfd_create CLOCK_BOOTTIME_ALARM not support: %{public}s", strerror(errno));
+        HILOGD("timerfd_create CLOCK_BOOTTIME_ALARM not support: %{public}s", strerror(errno));
         timerfd = timerfd_create(CLOCK_MONOTONIC, 0);
         if (timerfd == -1) {
             HILOGE("timerfd_create fail : %{public}s", strerror(errno));

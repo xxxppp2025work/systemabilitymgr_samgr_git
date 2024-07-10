@@ -25,6 +25,7 @@
 #include "sam_log.h"
 #include "sa_profiles.h"
 #include "system_ability_manager.h"
+#include "samgr_time_handler.h"
 
 using namespace std;
 
@@ -87,7 +88,7 @@ void DeviceTimedCollect::ProcessPersistenceTimedTask(int64_t disTime, std::strin
         ReportEvent(event);
         preferencesUtil_->Remove(timeString);
     };
-    PostDelayTask(timedTask, disTime);
+    SamgrTimeHandler::GetInstance()->PostTask(timedTask, disTime);
 #endif
 }
 
@@ -168,12 +169,12 @@ void DeviceTimedCollect::PostNonPersistenceLoopTaskLocked(int32_t interval)
         if (nonPersitenceLoopEventSet_.find(interval) != nonPersitenceLoopEventSet_.end()) {
             HILOGI("DeviceTimedCollect ReportEvent interval: %{public}d", interval);
             ReportEvent(event);
-            PostDelayTask(nonPersitenceLoopTasks_[interval], interval);
+            SamgrTimeHandler::GetInstance()->PostTask(nonPersitenceLoopTasks_[interval], interval);
         } else {
             HILOGD("DeviceTimedCollect interval %{public}d has been remove", interval);
         }
     };
-    PostDelayTask(nonPersitenceLoopTasks_[interval], interval);
+    SamgrTimeHandler::GetInstance()->PostTask(nonPersitenceLoopTasks_[interval], interval);
 }
 
 void DeviceTimedCollect::PostPersistenceDelayTask(std::function<void()> postTask,
