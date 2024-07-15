@@ -25,7 +25,6 @@
 #include "sam_log.h"
 #include "sa_profiles.h"
 #include "system_ability_manager.h"
-#include "samgr_time_handler.h"
 
 using namespace std;
 
@@ -88,7 +87,7 @@ void DeviceTimedCollect::ProcessPersistenceTimedTask(int64_t disTime, std::strin
         ReportEvent(event);
         preferencesUtil_->Remove(timeString);
     };
-    SamgrTimeHandler::GetInstance()->PostTask(timedTask, disTime);
+    PostDelayTask(timedTask, disTime);
 #endif
 }
 
@@ -112,16 +111,17 @@ void DeviceTimedCollect::ProcessPersistenceLoopTask(int64_t disTime, int64_t tri
     persitenceLoopTasks_[interval] = [this, interval] () {
         OnDemandEvent event = { TIMED_EVENT, LOOP_EVENT, to_string(interval), -1, true };
         ReportEvent(event);
-        PostPersistenceDelayTask(persitenceLoopTasks_[interval], interval, interval);
+        PostPersistenceDelayTask(persitenceLoopTasks_[interval], interval, interval, event);
     };
     if (disTime <= 0) {
         OnDemandEvent event = { TIMED_EVENT, LOOP_EVENT, strInterval, -1, true };
         ReportEvent(event);
         // In order to enable the timer to start on time next time and make up for the missing time
         disTime = interval - abs(disTime) % interval;
-        PostPersistenceDelayTask(persitenceLoopTasks_[interval], interval, disTime);
+        PostPersistenceDelayTask(persitenceLoopTasks_[interval], interval, disTime, event);
     } else {
-        PostDelayTask(persitenceLoopTasks_[interval], disTime);
+        OnDemandEvent event = { TIMED_EVENT, LOOP_EVENT, strInterval, -1, true };
+        PostDelayTask(persitenceLoopTasks_[interval], disTime, event);
     }
 }
 
@@ -152,9 +152,10 @@ void DeviceTimedCollect::PostPersistenceLoopTaskLocked(int32_t interval)
     persitenceLoopTasks_[interval] = [this, interval] () {
         OnDemandEvent event = { TIMED_EVENT, LOOP_EVENT, to_string(interval), -1, true };
         ReportEvent(event);
-        PostPersistenceDelayTask(persitenceLoopTasks_[interval], interval, interval);
+        PostPersistenceDelayTask(persitenceLoopTasks_[interval], interval, interval, event);
     };
-    PostPersistenceDelayTask(persitenceLoopTasks_[interval], interval, interval);
+    OnDemandEvent event = { TIMED_EVENT, LOOP_EVENT, to_string(interval), -1, true };
+    PostPersistenceDelayTask(persitenceLoopTasks_[interval], interval, interval, event);
 }
 
 void DeviceTimedCollect::PostNonPersistenceLoopTaskLocked(int32_t interval)
@@ -169,22 +170,23 @@ void DeviceTimedCollect::PostNonPersistenceLoopTaskLocked(int32_t interval)
         if (nonPersitenceLoopEventSet_.find(interval) != nonPersitenceLoopEventSet_.end()) {
             HILOGI("DeviceTimedCollect ReportEvent interval: %{public}d", interval);
             ReportEvent(event);
-            SamgrTimeHandler::GetInstance()->PostTask(nonPersitenceLoopTasks_[interval], interval);
+            PostDelayTask(nonPersitenceLoopTasks_[interval], interval, event);
         } else {
             HILOGD("DeviceTimedCollect interval %{public}d has been remove", interval);
         }
     };
-    SamgrTimeHandler::GetInstance()->PostTask(nonPersitenceLoopTasks_[interval], interval);
+    OnDemandEvent event = { TIMED_EVENT, LOOP_EVENT, to_string(interval) };
+    PostDelayTask(nonPersitenceLoopTasks_[interval], interval, event);
 }
 
 void DeviceTimedCollect::PostPersistenceDelayTask(std::function<void()> postTask,
-    int32_t interval, int32_t disTime)
+    int32_t interval, int32_t disTime, OnDemandEvent& event)
 {
 #ifdef PREFERENCES_ENABLE
     int64_t currentTime = TimeUtils::GetTimestamp();
     int64_t upgradeTime = currentTime + static_cast<int64_t>(disTime);
     preferencesUtil_->SaveLong(to_string(interval), upgradeTime);
-    PostDelayTask(postTask, disTime);
+    PostDelayTask(postTask, disTime, event);
     HILOGI("save persistence time %{public}d, interval time %{public}d", static_cast<int32_t>(upgradeTime), interval);
 #endif
 }

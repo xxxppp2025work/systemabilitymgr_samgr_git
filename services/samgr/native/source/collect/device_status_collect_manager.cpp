@@ -30,6 +30,7 @@
 #include "memory_guard.h"
 #include "sam_log.h"
 #include "system_ability_manager.h"
+#include "samgr_time_handler.h"
 
 namespace OHOS {
 namespace {
@@ -119,6 +120,9 @@ void DeviceStatusCollectManager::GetSaControlListByEvent(const OnDemandEvent& ev
 {
     std::shared_lock<std::shared_mutex> readLock(saProfilesLock_);
     for (auto& profile : onDemandSaProfiles_) {
+        if (profile.boottimeAlarm) {
+            continue;
+        }
         // start on demand
         for (auto iterStart = profile.startOnDemand.onDemandEvents.begin();
             iterStart != profile.startOnDemand.onDemandEvents.end(); iterStart++) {
@@ -298,6 +302,43 @@ void DeviceStatusCollectManager::PostDelayTask(std::function<void()> callback, i
         HILOGE("DeviceStaMgr PostDelayTask Failed : delayTime out of range %{public}d", delayTime);
         return;
     }
+    collectHandler_->PostTask(callback, delayTime * TO_MILLISECOND);
+}
+
+void DeviceStatusCollectManager::PostDelayTask(std::function<void()> callback, 
+    int32_t delayTime, OnDemandEvent& event)
+{
+    HILOGI("DeviceStaMgr PostDelayTask with event begin");
+    if (delayTime < 0 || delayTime > std::numeric_limits<int32_t>::max() / TO_MILLISECOND) {
+        HILOGE("DeviceStaMgr PostDelayTask Failed : delayTime out of range %{public}d", delayTime);
+        return;
+    }
+    std::list<SaControlInfo> saControlList;
+    std::shared_lock<std::shared_mutex> readLock(saProfilesLock_);
+    for (auto& profile : onDemandSaProfiles_) {
+        if (!profile.boottimeAlarm) {
+            continue;
+        }
+        // start on demand
+        for (auto iterStart = profile.startOnDemand.onDemandEvents.begin();
+            iterStart != profile.startOnDemand.onDemandEvents.end(); iterStart++) {
+            if (IsSameEvent(event, *iterStart) && CheckConditions(*iterStart) &&
+                CheckExtraMessages(event, *iterStart)) {
+                // maybe the process is being killed, let samgr make decisions.
+                SaControlInfo control = { START_ON_DEMAND, profile.saId, iterStart->enableOnce,
+                    iterStart->loadPriority, profile.cacheCommonEvent };
+                saControlList.emplace_back(control);
+                break;
+            }
+        }
+    }
+    if (!saControlList.empty()) {
+        auto timeCallback = [event, saControlList = std::move(saControlList)] () {
+            SystemAbilityManager::GetInstance()->ProcessOnDemandEvent(event, saControlList);
+        };
+        SamgrTimeHandler::GetInstance()->PostTask(timeCallback, delayTime);
+    }
+
     collectHandler_->PostTask(callback, delayTime * TO_MILLISECOND);
 }
 

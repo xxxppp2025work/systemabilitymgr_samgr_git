@@ -77,6 +77,7 @@ public:
     }
     void ReportEvent(const OnDemandEvent& event);
     void PostDelayTask(std::function<void()> callback, int32_t delayTime);
+    void PostDelayTask(std::function<void()> callback, int32_t delayTime, OnDemandEvent& onDemandEvent);
 private:
     sptr<IReport> report_;
 };

@@ -33,4 +33,11 @@ void ICollectPlugin::PostDelayTask(std::function<void()> callback, int32_t delay
         report_->PostDelayTask(callback, delayTime);
     }
 }
+
+void ICollectPlugin::PostDelayTask(std::function<void()> callback, int32_t delayTime ,OnDemandEvent& onDemandEvent)
+{
+    if (report_ != nullptr) {
+        report_->PostDelayTask(callback, delayTime, onDemandEvent);
+    }
+}
 }  // namespace OHOS

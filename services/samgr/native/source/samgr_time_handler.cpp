@@ -15,13 +15,13 @@
 
 #include "samgr_time_handler.h"
 #include "sam_log.h"
+#include <ctime>
 
 namespace OHOS {
 namespace {
 constexpr uint64_t CONVERSION_FACTOR = 1000; // ms to us
 }
-
-static SamgrTimeHandler* singleton;
+SamgrTimeHandler* volatile SamgrTimeHandler::singleton = nullptr;
 static std::recursive_mutex mtx;
 
 SamgrTimeHandler* SamgrTimeHandler::GetInstance()
@@ -31,7 +31,7 @@ SamgrTimeHandler* SamgrTimeHandler::GetInstance()
         if (singleton == nullptr) {
             singleton = new SamgrTimeHandler;
         }
-        mtx.unlock(); // 解锁
+        mtx.unlock(); 
     }
     return singleton;
 }
@@ -50,6 +50,8 @@ void SamgrTimeHandler::StartThread()
         int number;
         while (!this->timeFunc.IsEmpty()) {
             number = epoll_wait(this->epollfd, events, this->MAX_EVENT, -1);
+            std::time_t t = std::time(nullptr);
+            HILOGI("epoll_wait : %{public}s", std::ctime(&t));
             OnTime((*this), number, events);
         }
         this->flag = false;
@@ -70,6 +72,7 @@ void SamgrTimeHandler::OnTime(SamgrTimeHandler &handle, int number, struct epoll
             handle.timeFunc.Find(timerfd, func_time);
             func_time();
             handle.timeFunc.Erase(timerfd);
+            epoll_ctl(this->epollfd, EPOLL_CTL_DEL, timerfd, nullptr);
         }
     }
 }
@@ -82,6 +85,9 @@ SamgrTimeHandler::~SamgrTimeHandler()
     };
     timeFunc.Clear(closeFunc);
     ::close(epollfd);
+    if (singleton != nullptr){
+        delete singleton;
+    }
 }
 
 

@@ -41,6 +41,7 @@ private:
     const static uint32_t INIT_NUM = 4;
     const static uint32_t MAX_EVENT = 8;
     ConcurrentMap <uint32_t, TaskType> timeFunc;
+    static SamgrTimeHandler* volatile singleton;
 
 private:
     SamgrTimeHandler();
