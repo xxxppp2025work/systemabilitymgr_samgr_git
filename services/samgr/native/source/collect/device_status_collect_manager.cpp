@@ -305,7 +305,7 @@ void DeviceStatusCollectManager::PostDelayTask(std::function<void()> callback, i
     collectHandler_->PostTask(callback, delayTime * TO_MILLISECOND);
 }
 
-void DeviceStatusCollectManager::PostDelayTask(std::function<void()> callback, 
+void DeviceStatusCollectManager::PostDelayTask(std::function<void()> callback,
     int32_t delayTime, OnDemandEvent& event)
 {
     HILOGI("DeviceStaMgr PostDelayTask with event begin");

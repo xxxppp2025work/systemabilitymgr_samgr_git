@@ -30,7 +30,6 @@ public:
     {
 
     };
-    
 };
 } // namespace OHOS
 #endif // OHOS_SYSTEM_ABILITY_MANAGER_REPORT_INTERFACE_H

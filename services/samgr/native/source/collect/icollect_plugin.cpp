@@ -34,7 +34,7 @@ void ICollectPlugin::PostDelayTask(std::function<void()> callback, int32_t delay
     }
 }
 
-void ICollectPlugin::PostDelayTask(std::function<void()> callback, int32_t delayTime ,OnDemandEvent& onDemandEvent)
+void ICollectPlugin::PostDelayTask(std::function<void()> callback, int32_t delayTime, OnDemandEvent& onDemandEvent)
 {
     if (report_ != nullptr) {
         report_->PostDelayTask(callback, delayTime, onDemandEvent);

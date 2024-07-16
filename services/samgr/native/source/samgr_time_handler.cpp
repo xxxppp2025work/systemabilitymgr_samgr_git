@@ -15,7 +15,6 @@
 
 #include "samgr_time_handler.h"
 #include "sam_log.h"
-#include <ctime>
 
 namespace OHOS {
 namespace {
@@ -31,7 +30,7 @@ SamgrTimeHandler* SamgrTimeHandler::GetInstance()
         if (singleton == nullptr) {
             singleton = new SamgrTimeHandler;
         }
-        mtx.unlock(); 
+        mtx.unlock();
     }
     return singleton;
 }
@@ -51,7 +50,6 @@ void SamgrTimeHandler::StartThread()
         while (!this->timeFunc.IsEmpty()) {
             number = epoll_wait(this->epollfd, events, this->MAX_EVENT, -1);
             std::time_t t = std::time(nullptr);
-            HILOGI("epoll_wait : %{public}s", std::ctime(&t));
             OnTime((*this), number, events);
         }
         this->flag = false;
@@ -85,7 +83,7 @@ SamgrTimeHandler::~SamgrTimeHandler()
     };
     timeFunc.Clear(closeFunc);
     ::close(epollfd);
-    if (singleton != nullptr){
+    if (singleton != nullptr) {
         delete singleton;
     }
 }
