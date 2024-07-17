@@ -122,6 +122,7 @@ struct SaProfile {
     bool moduleUpdate = false;
     bool autoRestart = false;
     bool distributed = false;
+    bool boottimeAlarm = false;
     int32_t dumpLevel = 0;
     std::u16string capability;
     std::u16string permission;

@@ -37,6 +37,7 @@ public:
     void ReportEvent(const OnDemandEvent& event) override;
     void StartCollect();
     void PostDelayTask(std::function<void()> callback, int32_t delayTime) override;
+    void PostDelayTask(std::function<void()> callback, int32_t delayTime, OnDemandEvent& event) override;
     int32_t GetOnDemandReasonExtraData(int64_t extraDataId, OnDemandReasonExtraData& extraData);
     int32_t GetOnDemandEvents(int32_t systemAbilityId, OnDemandPolicyType type,
         std::vector<OnDemandEvent>& events);

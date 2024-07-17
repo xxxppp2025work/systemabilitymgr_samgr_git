@@ -51,7 +51,7 @@ private:
     void ProcessPersistenceTimedTask(int64_t disTime, std::string timeString);
 
     void PostPersistenceDelayTask(std::function<void()> loopTask,
-        int32_t interval, int32_t disTime);
+        int32_t interval, int32_t disTime, OnDemandEvent& event);
 
     void RemoveNonPersistenceLoopTask(int32_t interval);
     void RemovePersistenceLoopTask(int32_t interval);
