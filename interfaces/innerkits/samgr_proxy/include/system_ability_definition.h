@@ -102,7 +102,6 @@ enum {
     COMM_MDNS_MANAGER_SYS_ABILITY_ID                 = 1161,
     COMM_NETSYS_EXT_SYS_ABILITY_ID                   = 1162,
     COMM_DISTRIBUTED_NET_ABILITY_ID                  = 1163,
-    //need reveive
     COMM_BTPROXY_MANAGER_SYS_ABILITY_ID              = 1166,
     SMART_COMM_SYS_ABILITY_ID                        = 1180,
     NEARLINK_HOST_SYS_ABILITY_ID                     = 1190,
