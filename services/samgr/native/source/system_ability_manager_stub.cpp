@@ -1073,14 +1073,14 @@ void SystemAbilityManagerStub::SystemAbilityPermitTest()
     int32_t saId = 180;
     sptr<SystemAbilityManager> samgr = SystemAbilityManager::GetInstance();
     sptr<IRemoteObject> object = samgr->CheckSystemAbility(saId);
-    if(object == nullptr) {
+    if (object == nullptr) {
         HILOGE("SystemAbilityPermitTest::CheckSystemAbility failed.");
         return;
     }
     sptr<IPCObjectProxy> saProxy = reinterpret_cast<IPCObjectProxy*>(object.GetRefPtr());
     int32_t refCount = saProxy->GetStrongRefCountForStub();
     HILOGI("SystemAbilityPermitTest::GetStrongRefCountForStub sa:%{public}d, refCount:%{public}d", saId, refCount);
-    if(refCount == 1) {
+    if (refCount == 1) {
         HILOGE("SystemAbilityPermitTest::GetStrongRefCountForStub sa:%{public}d, refCnt:%{public}d", saId, refCount);
     }
 }
