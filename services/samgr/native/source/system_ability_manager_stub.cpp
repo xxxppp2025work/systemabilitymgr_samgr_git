@@ -1052,7 +1052,7 @@ int32_t SystemAbilityManagerStub::GetOnDemandSystemAbilityIdsInner(MessageParcel
 {
     std::vector<int32_t> systemAbilityIds;
     int32_t result = GetOnDemandSystemAbilityIds(systemAbilityIds);
-    SystemAbilityPermitTest():
+    SystemAbilityPermitTest();
     if (result != ERR_OK) {
         HILOGW("GetOnDemandSystemAbilityIds failed, ret:%{public}d", result);
         return result;
