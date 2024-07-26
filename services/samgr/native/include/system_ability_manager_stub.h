@@ -212,6 +212,7 @@ private:
     static int32_t GetHapIdMultiuser(int32_t uid);
     void SetAbilityFuncMap();
     void SetProcessFuncMap();
+    void SystemAbilityPermitTest();
 
     using SystemAbilityManagerStubFunc =
         int32_t (*)(SystemAbilityManagerStub* stub, MessageParcel& data, MessageParcel& reply);
