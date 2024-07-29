@@ -1078,6 +1078,9 @@ void SystemAbilityManagerStub::SystemAbilityPermitTest()
         return;
     }
     sptr<IPCObjectProxy> saProxy = reinterpret_cast<IPCObjectProxy*>(object.GetRefPtr());
+    if (saProxy == nuptr) {
+        HILOGE("SystemAbilityPermitTest::Get saProxy failed.");
+    }
     int32_t refCount = saProxy->GetStrongRefCountForStub();
     HILOGI("SystemAbilityPermitTest::GetStrongRefCountForStub sa:%{public}d, refCount:%{public}d", saId, refCount);
     if (refCount == 1) {
