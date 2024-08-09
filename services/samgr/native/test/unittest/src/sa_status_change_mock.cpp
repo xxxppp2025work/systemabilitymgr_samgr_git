@@ -28,6 +28,16 @@ void SaStatusChangeMock::OnRemoveSystemAbility(int32_t systemAbilityId, const st
     HILOGI("OnRemoveSystemAbility systemAbilityId:%{public}d removed!", systemAbilityId);
 }
 
+void PublishSaStatusChangeMock::OnAddSystemAbility(int32_t systemAbilityId, const std::string& deviceId)
+{
+    HILOGI("OnAddSystemAbility systemAbilityId:%{public}d added!", systemAbilityId);
+}
+
+void PublishSaStatusChangeMock::OnRemoveSystemAbility(int32_t systemAbilityId, const std::string& deviceId)
+{
+    HILOGI("OnRemoveSystemAbility systemAbilityId:%{public}d removed!", systemAbilityId);
+}
+
 void SystemAbilityLoadCallbackMock::OnLoadSystemAbilitySuccess(int32_t systemAbilityId,
     const sptr<IRemoteObject>& remoteObject)
 {

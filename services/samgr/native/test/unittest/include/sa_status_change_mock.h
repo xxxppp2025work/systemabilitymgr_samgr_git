@@ -26,6 +26,27 @@ public:
     void OnRemoveSystemAbility(int32_t systemAbilityId, const std::string& deviceId) override;
 };
 
+
+class PublishSaStatusChangeMock : public SystemAbilityStatusChangeStub {
+public:
+    PublishSaStatusChangeMock() {
+        OnSetCallBackTimes();
+    }
+public:
+    void OnAddSystemAbility(int32_t systemAbilityId, const std::string& deviceId) override;
+    void OnRemoveSystemAbility(int32_t systemAbilityId, const std::string& deviceId) override;
+
+    int32_t OnGetCallBackTimes() {
+        return m_CallBackTimes;
+    }
+
+    void OnSetCallBackTimes() {
+        m_CallBackTimes++;
+    }
+private:
+   int32_t m_CallBackTimes = 0;
+};
+
 class SystemAbilityLoadCallbackMock : public SystemAbilityLoadCallbackStub {
 public:
     void OnLoadSystemAbilitySuccess(int32_t systemAbilityId, const sptr<IRemoteObject>& remoteObject) override;
