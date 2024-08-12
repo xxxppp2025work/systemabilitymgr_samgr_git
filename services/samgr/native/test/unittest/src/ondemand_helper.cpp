@@ -184,7 +184,7 @@ int32_t OnDemandHelper::AddSystemAbilityTwice(int32_t systemAbilityId)
         samgr->AddSystemAbility(systemAbilityId, remoteObject);
 
     std::this_thread::sleep_for(std::chrono::milliseconds(LOOP_TIME));
-    int32_t  callback->OnGetCallBackTimes()
+    int32_t callBackTimes = callback->OnGetCallBackTimes();
     samgr->RemoveSystemAbility(systemAbilityId);
     if ( callBackTimes == CheckTimes) {
         cout << "AddSystemAbilityTwice Succeed, spend:" << (GetTickCount() - begin) << " ms"
@@ -194,7 +194,7 @@ int32_t OnDemandHelper::AddSystemAbilityTwice(int32_t systemAbilityId)
 
     cout << "AddSystemAbilityTwice failed" << callBackTimes
          << " spend:" << (GetTickCount() - begin) << " ms"
-         << " systemAbilityId:" << systemAbilityId << endl
+         << " systemAbilityId:" << systemAbilityId << endl;
     return ERR_INVALID_DATA;
 }
 
