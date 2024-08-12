@@ -175,28 +175,26 @@ int32_t OnDemandHelper::AddSystemAbilityTwice(int32_t systemAbilityId)
     sptr<PublishSaStatusChangeMock> callback(new PublishSaStatusChangeMock());
     int result = samgr->SubscribeSystemAbility(systemAbilityId, callback);
     if (result != ERR_OK) {
-        cout << "SubscribeSystemAbility failed, systemAbilityId:" <<
-            systemAbilityId << " ,result code:" << result << endl;
+        cout << "SubscribeSystemAbility failed" << endl;
         return result;
     }
+
     sptr<IRemoteObject> remoteObject = nullptr;
-    for (int i = 0; i < CheckTimes; i++) {
+    for (int i = 0; i < CheckTimes; i++)
         samgr->AddSystemAbility(systemAbilityId, remoteObject);
-    }
 
     samgr->RemoveSystemAbility(systemAbilityId);
     std::this_thread::sleep_for(std::chrono::milliseconds(LOOP_TIME));
-    int callBackTimes = callback->OnGetCallBackTimes();
-    if (callBackTimes != CheckTimes) {
+    if (callback->OnGetCallBackTimes() == CheckTimes) {
         cout << "AddSystemAbilityTwice failed, callBackTimes:" << callBackTimes
             << " spend:" << (GetTickCount() - begin) << " ms"
             << " systemAbilityId:" << systemAbilityId << endl;
-            return ERR_INVALID_DATA;
+            return ERR_OK;
     }
 
     cout << "AddSystemAbilityTwice Succeed, spend:" << (GetTickCount() - begin) << " ms"
          << " systemAbilityId:" << systemAbilityId << endl;
-    return ERR_OK;
+    return ERR_INVALID_DATA;
 }
 
 int32_t OnDemandHelper::OnDemandAbility(int32_t systemAbilityId)

@@ -28,7 +28,7 @@ public:
 
 class PublishSaStatusChangeMock : public SystemAbilityStatusChangeStub {
 public:
-    PublishSaStatusChangeMock() 
+    PublishSaStatusChangeMock()
     {
         OnSetCallBackTimes();
     }
