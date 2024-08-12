@@ -161,7 +161,7 @@ int32_t OnDemandHelper::UnloadSystemAbility(int32_t systemAbilityId)
     return ERR_OK;
 }
 
-int32_t OnDemandHelper::PublishSystemAbility(int32_t systemAbilityId)
+int32_t OnDemandHelper::AddSystemAbilityTwice(int32_t systemAbilityId)
 {
     SamMockPermission::MockProcess("listen_test");
     int64_t begin = GetTickCount();
@@ -175,7 +175,8 @@ int32_t OnDemandHelper::PublishSystemAbility(int32_t systemAbilityId)
     sptr<PublishSaStatusChangeMock> callback(new PublishSaStatusChangeMock());
     int result = samgr->SubscribeSystemAbility(systemAbilityId,callback);
     if (result != ERR_OK) {
-        cout << "SubscribeSystemAbility failed, systemAbilityId:" << systemAbilityId << " ,result code:" << result << endl;
+        cout << "SubscribeSystemAbility failed, systemAbilityId:" << 
+            systemAbilityId << " ,result code:" << result << endl;
         return result;
     }
     sptr<IRemoteObject> remoteObject = nullptr;
@@ -184,16 +185,16 @@ int32_t OnDemandHelper::PublishSystemAbility(int32_t systemAbilityId)
     }
 
     samgr->RemoveSystemAbility(systemAbilityId);
-    std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+    std::this_thread::sleep_for(std::chrono::milliseconds(LOOP_TIME));
     int callBackTimes = callback->OnGetCallBackTimes();
-
     if (callBackTimes != CheckTimes) {
-            cout << "PublishSystemAbility failed, callBackTimes:" << callBackTimes << " spend:" << (GetTickCount() - begin) << " ms"
+        cout << "AddSystemAbilityTwice failed, callBackTimes:" << callBackTimes 
+            << " spend:" << (GetTickCount() - begin) << " ms"
             << " systemAbilityId:" << systemAbilityId << endl;
             return ERR_INVALID_DATA;
     }
 
-    cout << "PublishSystemAbility Succeed, spend:" << (GetTickCount() - begin) << " ms"
+    cout << "AddSystemAbilityTwice Succeed, spend:" << (GetTickCount() - begin) << " ms"
          << " systemAbilityId:" << systemAbilityId << endl;
     return ERR_OK;
 }
@@ -572,7 +573,7 @@ static void TestProcess(OHOS::OnDemandHelper& ondemandHelper)
 static void TestSystemAbility(OHOS::OnDemandHelper& ondemandHelper)
 {
     std::string cmd = "";
-    cout << "please input sa test case(get/load/unload/publish)" << endl;
+    cout << "please input sa test case(get/load/unload/publish-twice)" << endl;
     cin >> cmd;
     int32_t systemAbilityId = 0;
     std::string deviceId = ondemandHelper.GetFirstDevice();
@@ -607,8 +608,8 @@ static void TestSystemAbility(OHOS::OnDemandHelper& ondemandHelper)
         ondemandHelper.LoadRemoteAbilityPressure(systemAbilityId, deviceId);
     } else if (cmd == "unload") {
         ondemandHelper.UnloadSystemAbility(systemAbilityId);
-    } else if (cmd == "publish") {
-        ondemandHelper.PublishSystemAbility(systemAbilityId);
+    } else if (cmd == "publish-twice") {
+        ondemandHelper.AddSystemAbilityTwice(systemAbilityId);
     } else {
         cout << "invalid input" << endl;
     }
