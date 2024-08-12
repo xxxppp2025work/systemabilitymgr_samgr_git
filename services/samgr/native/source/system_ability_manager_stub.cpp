@@ -1052,7 +1052,6 @@ int32_t SystemAbilityManagerStub::GetOnDemandSystemAbilityIdsInner(MessageParcel
 {
     std::vector<int32_t> systemAbilityIds;
     int32_t result = GetOnDemandSystemAbilityIds(systemAbilityIds);
-    SystemAbilityPermitTest();
     if (result != ERR_OK) {
         HILOGW("GetOnDemandSystemAbilityIds failed, ret:%{public}d", result);
         return result;
@@ -1066,28 +1065,6 @@ int32_t SystemAbilityManagerStub::GetOnDemandSystemAbilityIdsInner(MessageParcel
         return ERR_FLATTEN_OBJECT;
     }
     return ERR_OK;
-}
-
-void SystemAbilityManagerStub::SystemAbilityPermitTest()
-{
-    int32_t saId = 180;
-    sptr<SystemAbilityManager> samgr = SystemAbilityManager::GetInstance();
-    sptr<IRemoteObject> object = samgr->CheckSystemAbility(saId);
-    if (object == nullptr) {
-        HILOGE("SystemAbilityPermitTest::CheckSystemAbility failed.");
-        return;
-    }
-
-    sptr<IPCObjectProxy> saProxy = reinterpret_cast<IPCObjectProxy*>(object.GetRefPtr());
-    if (saProxy == nullptr) {
-        HILOGE("SystemAbilityPermitTest::Get saProxy failed.");
-    }
-
-    int32_t refCount = saProxy->GetStrongRefCountForStub();
-    HILOGI("SystemAbilityPermitTest::GetStrongRefCountForStub sa:%{public}d, refCount:%{public}d", saId, refCount);
-    if (refCount == 1) {
-        HILOGE("SystemAbilityPermitTest::GetStrongRefCountForStub sa:%{public}d, refCnt:%{public}d", saId, refCount);
-    }
 }
 
 bool SystemAbilityManagerStub::CanRequest()
