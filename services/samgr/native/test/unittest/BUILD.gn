@@ -628,6 +628,7 @@ ohos_executable("ondemand") {
   testonly = true
   sources = [
     "${samgr_services_dir}/test/unittest/src/mock_permission.cpp",
+    "${samgr_services_dir}/test/unittest/src/sa_status_change_mock.cpp",
     "./src/ondemand_helper.cpp",
   ]
   configs = [
