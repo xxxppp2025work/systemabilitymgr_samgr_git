@@ -173,9 +173,9 @@ int32_t OnDemandHelper::AddSystemAbilityTwice(int32_t systemAbilityId)
     }
     
     sptr<PublishSaStatusChangeMock> callback(new PublishSaStatusChangeMock());
-    int result = samgr->SubscribeSystemAbility(systemAbilityId,callback);
+    int result = samgr->SubscribeSystemAbility(systemAbilityId, callback);
     if (result != ERR_OK) {
-        cout << "SubscribeSystemAbility failed, systemAbilityId:" << 
+        cout << "SubscribeSystemAbility failed, systemAbilityId:" <<
             systemAbilityId << " ,result code:" << result << endl;
         return result;
     }
@@ -188,7 +188,7 @@ int32_t OnDemandHelper::AddSystemAbilityTwice(int32_t systemAbilityId)
     std::this_thread::sleep_for(std::chrono::milliseconds(LOOP_TIME));
     int callBackTimes = callback->OnGetCallBackTimes();
     if (callBackTimes != CheckTimes) {
-        cout << "AddSystemAbilityTwice failed, callBackTimes:" << callBackTimes 
+        cout << "AddSystemAbilityTwice failed, callBackTimes:" << callBackTimes
             << " spend:" << (GetTickCount() - begin) << " ms"
             << " systemAbilityId:" << systemAbilityId << endl;
             return ERR_INVALID_DATA;
