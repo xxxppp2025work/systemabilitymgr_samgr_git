@@ -186,7 +186,7 @@ int32_t OnDemandHelper::AddSystemAbilityTwice(int32_t systemAbilityId)
     std::this_thread::sleep_for(std::chrono::milliseconds(LOOP_TIME));
     int32_t callBackTimes = callback->OnGetCallBackTimes();
     samgr->RemoveSystemAbility(systemAbilityId);
-    if ( callBackTimes == CheckTimes) {
+    if (callBackTimes == CheckTimes) {
         cout << "AddSystemAbilityTwice Succeed, spend:" << (GetTickCount() - begin) << " ms"
              << " systemAbilityId:" << systemAbilityId << endl;
             return ERR_OK;

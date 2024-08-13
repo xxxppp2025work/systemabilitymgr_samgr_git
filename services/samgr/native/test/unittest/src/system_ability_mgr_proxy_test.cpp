@@ -862,7 +862,7 @@ HWTEST_F(SystemAbilityMgrProxyTest, ReadSystemProcessFromParcel004, TestSize.Lev
 HWTEST_F(SystemAbilityMgrProxyTest, ReadSystemProcessFromParcel005, TestSize.Level3)
 {
     DTEST_LOG << " ReadSystemProcessFromParcel005 start " << std::endl;
-   sptr<SystemAbilityManagerProxy> sm = new SystemAbilityManagerProxy(nullptr);
+    sptr<SystemAbilityManagerProxy> sm = new SystemAbilityManagerProxy(nullptr);
     std::list<SystemProcessInfo> systemProcessInfos;
     MessageParcel reply;
     int32_t size = 1;
