@@ -14,8 +14,11 @@
  */
 
 #include "sa_status_change_mock.h"
+#include <iostream>
 
 #include "sam_log.h"
+
+int g_CallBackTimes = 0;
 
 namespace OHOS {
 void SaStatusChangeMock::OnAddSystemAbility(int32_t systemAbilityId, const std::string& deviceId)
@@ -28,12 +31,16 @@ void SaStatusChangeMock::OnRemoveSystemAbility(int32_t systemAbilityId, const st
     HILOGI("OnRemoveSystemAbility systemAbilityId:%{public}d removed!", systemAbilityId);
 }
 
+PublishSaStatusChangeMock::PublishSaStatusChangeMock()
+{
+    g_CallBackTimes++;
+    std::cout<<"PublishSaStatusChangeMock: " << g_CallBackTimes << std::endl;
+}
 
 void PublishSaStatusChangeMock::OnAddSystemAbility(int32_t systemAbilityId, const std::string& deviceId)
 {
     HILOGI("OnAddSystemAbility systemAbilityId:%{public}d added!", systemAbilityId);
 }
-
 
 void PublishSaStatusChangeMock::OnRemoveSystemAbility(int32_t systemAbilityId, const std::string& deviceId)
 {

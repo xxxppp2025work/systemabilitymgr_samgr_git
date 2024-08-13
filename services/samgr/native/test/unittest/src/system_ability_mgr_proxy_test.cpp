@@ -934,6 +934,25 @@ HWTEST_F(SystemAbilityMgrProxyTest, ReadOnDemandEventsFromParcel005, TestSize.Le
 }
 
 /**
+ * @tc.name: OnRemoteRequest003
+ * @tc.desc: OnRemoteRequest
+ * @tc.type: FUNC
+ * @tc.require: I5KMF7
+ */
+HWTEST_F(SystemAbilityMgrProxyTest, OnRemoteRequest003, TestSize.Level3)
+{
+    DTEST_LOG << " OnRemoteRequest003 start " << std::endl;
+    sptr<SystemProcessStatusChangeStub> procStub = new SystemProcessStatusChangeStub();
+    uint32_t code = 1000;
+    MessageParcel data;
+    data.WriteInterfaceToken(SAMANAGER_INTERFACE_TOKEN);
+    MessageParcel reply;
+    MessageOption option;
+    int32_t ret = procStub->OnRemoteRequest(code, data, reply, option);
+    EXPECT_NE(ret, ERR_NONE);
+}
+
+/**
  * @tc.name: SubscribeSystemProcess001
  * @tc.desc: SubscribeSystemProcess
  * @tc.type: FUNC
