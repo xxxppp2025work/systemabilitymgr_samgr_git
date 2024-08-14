@@ -854,7 +854,7 @@ HWTEST_F(CommonEventCollectTest, GenerateExtraDataIdLocked001, TestSize.Level3)
     sptr<CommonEventCollect> commonEventCollect = new CommonEventCollect(collect);
     commonEventCollect->extraDataId_ = MAX_EXTRA_DATA_ID;
     commonEventCollect->GenerateExtraDataIdLocked();
-    EXPECT_EQ(commonEventCollect->extraDataId_ , 1);
+    EXPECT_EQ(commonEventCollect->extraDataId_, 1);
     DTEST_LOG << " GenerateExtraDataIdLocked001 END" << std::endl;
 }
 } // namespace OHOS
