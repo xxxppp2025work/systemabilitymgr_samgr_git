@@ -34,6 +34,7 @@ namespace OHOS {
 namespace {
 constexpr uint32_t COMMON_DIED_EVENT = 11;
 constexpr const char* COMMON_EVENT_ACTION_NAME = "common_event_action_name";
+constexpr int64_t MAX_EXTRA_DATA_ID = 1000000000;
 }
 
 
@@ -177,6 +178,13 @@ HWTEST_F(CommonEventCollectTest, ProcessEvent002, TestSize.Level3)
     };
     commonHandler->ProcessEvent(COMMON_DIED_EVENT, 0);
     EXPECT_EQ(event, nullptr);
+    commonHandler->ProcessEvent(-1, 0);
+    EXPECT_EQ(event, nullptr);
+    commonHandler->handler_ = nullptr;
+    bool ret = commonHandler->SendEvent(COMMON_DIED_EVENT);
+    EXPECT_EQ(ret, false);
+    ret = commonHandler->SendEvent(COMMON_DIED_EVENT, 0, 0);
+    EXPECT_EQ(ret, false);
     DTEST_LOG << "ProcessEvent002 end" << std::endl;
 }
 
@@ -267,6 +275,7 @@ HWTEST_F(CommonEventCollectTest, AddCollectEvent001, TestSize.Level3)
 {
     DTEST_LOG << "AddCollectEvent001 begin" << std::endl;
     sptr<CommonEventCollect> commonEventCollect = new CommonEventCollect(nullptr);
+    commonEventCollect->commonEventNames_.clear();
     OnDemandEvent event = {COMMON_EVENT, "TEST", "TEST"};;
     int32_t ret = commonEventCollect->AddCollectEvent(event);
     EXPECT_EQ(ret, ERR_OK);
@@ -832,5 +841,20 @@ HWTEST_F(CommonEventCollectTest, OnRemoveSystemAbility001, TestSize.Level3)
     commonEventListener->OnAddSystemAbility(1, "test");
     EXPECT_NE(commonEventCollect, nullptr);
     DTEST_LOG << " OnRemoveSystemAbility001 END" << std::endl;
+}
+
+/**
+ * @tc.name: GenerateExtraDataIdLocked001
+ * @tc.desc: test GenerateExtraDataIdLocked
+ * @tc.type: FUNC
+ */
+HWTEST_F(CommonEventCollectTest, GenerateExtraDataIdLocked001, TestSize.Level3)
+{
+    sptr<DeviceStatusCollectManager> collect = new DeviceStatusCollectManager();
+    sptr<CommonEventCollect> commonEventCollect = new CommonEventCollect(collect);
+    commonEventCollect->extraDataId_ = MAX_EXTRA_DATA_ID;
+    commonEventCollect->GenerateExtraDataIdLocked();
+    EXPECT_EQ(commonEventCollect->extraDataId_ , 1);
+    DTEST_LOG << " GenerateExtraDataIdLocked001 END" << std::endl;
 }
 } // namespace OHOS

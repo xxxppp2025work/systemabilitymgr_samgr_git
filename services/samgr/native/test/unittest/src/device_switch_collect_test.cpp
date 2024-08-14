@@ -126,14 +126,19 @@ HWTEST_F(DeviceSwitchCollectTest, CheckSwitchEvent001, TestSize.Level3)
 HWTEST_F(DeviceSwitchCollectTest, DeviceSwitchCollectInit001, TestSize.Level3)
 {
     std::list<SaProfile> saProfiles;
-    SaProfile saProfile;
+    SaProfile saProfile1;
     OnDemandEvent onDemandEvent = {SETTING_SWITCH, WIFI_NAME, "on"};
-    saProfile.startOnDemand.onDemandEvents.emplace_back(onDemandEvent);
-    saProfile.stopOnDemand.onDemandEvents.emplace_back(onDemandEvent);
-    saProfiles.emplace_back(saProfile);
+    saProfile1.startOnDemand.onDemandEvents.emplace_back(onDemandEvent);
+    saProfiles.emplace_back(saProfile1);
     sptr<DeviceStatusCollectManager> collect = new DeviceStatusCollectManager();
     sptr<DeviceSwitchCollect> deviceSwitchCollect =
         new DeviceSwitchCollect(collect);
+    deviceSwitchCollect->Init(saProfiles);
+    EXPECT_TRUE(deviceSwitchCollect->needListenSwitchEvent_);
+    SaProfile saProfile2;
+    saProfile2.stopOnDemand.onDemandEvents.emplace_back(onDemandEvent);
+    saProfiles.clear();
+    saProfiles.emplace_back(saProfile2);
     deviceSwitchCollect->Init(saProfiles);
     EXPECT_TRUE(deviceSwitchCollect->needListenSwitchEvent_);
 }
