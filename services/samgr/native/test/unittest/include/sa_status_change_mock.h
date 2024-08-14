@@ -19,7 +19,7 @@
 #include "system_ability_status_change_stub.h"
 #include "system_ability_load_callback_stub.h"
 
-extern int g_CallBackTimes;
+extern int g_callBackTimes;
 
 namespace OHOS {
 class SaStatusChangeMock : public SystemAbilityStatusChangeStub {

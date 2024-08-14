@@ -165,8 +165,8 @@ int32_t OnDemandHelper::AddSystemAbilityTwice(int32_t systemAbilityId)
 {
     SamMockPermission::MockProcess("listen_test");
     int64_t begin = GetTickCount();
-    int32_t CheckTimes = 2;
-    g_CallBackTimes = 0;
+    int32_t checkTimes = 2;
+    g_callBackTimes = 0;
     sptr<ISystemAbilityManager> samgr = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
     if (samgr == nullptr) {
         cout << "GetSystemAbilityManager samgr object null!" << endl;
@@ -181,18 +181,18 @@ int32_t OnDemandHelper::AddSystemAbilityTwice(int32_t systemAbilityId)
     }
 
     sptr<IRemoteObject> remoteObject = new PublishSaStatusChangeMock();
-    for (int i = 0; i < CheckTimes; i++)
+    for (int i = 0; i < checkTimes; i++)
         samgr->AddSystemAbility(systemAbilityId, remoteObject);
 
     std::this_thread::sleep_for(std::chrono::milliseconds(LOOP_TIME));
     samgr->RemoveSystemAbility(systemAbilityId);
-    if (g_CallBackTimes == CheckTimes) {
+    if (g_callBackTimes == checkTimes) {
         cout << "AddSystemAbilityTwice Succeed, spend:" << (GetTickCount() - begin) << " ms"
              << " systemAbilityId:" << systemAbilityId << endl;
             return ERR_OK;
     }
 
-    cout << "AddSystemAbilityTwice failed, callBackTimes:" << g_CallBackTimes
+    cout << "AddSystemAbilityTwice failed, callBackTimes:" << g_callBackTimes
          << " spend:" << (GetTickCount() - begin) << " ms"
          << " systemAbilityId:" << systemAbilityId << endl;
     return ERR_INVALID_DATA;

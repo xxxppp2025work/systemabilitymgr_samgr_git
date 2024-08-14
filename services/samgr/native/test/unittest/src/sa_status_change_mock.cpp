@@ -17,7 +17,7 @@
 
 #include "sam_log.h"
 
-int g_CallBackTimes = 0;
+int g_callBackTimes = 0;
 
 namespace OHOS {
 void SaStatusChangeMock::OnAddSystemAbility(int32_t systemAbilityId, const std::string& deviceId)
@@ -32,7 +32,7 @@ void SaStatusChangeMock::OnRemoveSystemAbility(int32_t systemAbilityId, const st
 
 PublishSaStatusChangeMock::PublishSaStatusChangeMock()
 {
-    g_CallBackTimes++;
+    g_callBackTimes++;
 }
 
 void PublishSaStatusChangeMock::OnAddSystemAbility(int32_t systemAbilityId, const std::string& deviceId)
