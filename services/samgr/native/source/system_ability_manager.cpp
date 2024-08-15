@@ -925,7 +925,13 @@ int32_t SystemAbilityManager::SubscribeSystemAbility(int32_t systemAbilityId,
         HILOGI("Subscribe SA:%{public}d,size:%{public}zu,cnt:%{public}d,callpid:%{public}d",
             systemAbilityId, listeners.size(), count, callingPid);
     }
-    CheckListenerNotify(systemAbilityId, listener);
+    auto checkNotifyTask = [systemAbilityId, listener, this]() {
+        CheckListenerNotify(systemAbilityId, listener);
+    };
+    bool ret = workHandler_->PostTask(checkNotifyTask);
+    if (!ret) {
+        HILOGW("CheckListenerNotify PostTask fail");
+    }
     return ERR_OK;
 }
 
@@ -1566,8 +1572,7 @@ int32_t SystemAbilityManager::DoLoadSystemAbility(int32_t systemAbilityId, const
         lock_guard<mutex> autoLock(onDemandLock_);
         sptr<IRemoteObject> targetObject = CheckSystemAbility(systemAbilityId);
         if (targetObject != nullptr) {
-            HILOGI("DoLoadSystemAbility notify SA:%{public}d callpid:%{public}d!", systemAbilityId, callingPid);
-            NotifySystemAbilityLoaded(systemAbilityId, targetObject, callback);
+            SendLoadedSystemAbilityMsg(systemAbilityId, targetObject, callback);
             return ERR_OK;
         }
         auto& abilityItem = startingAbilityMap_[systemAbilityId];
