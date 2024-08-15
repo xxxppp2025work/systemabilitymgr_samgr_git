@@ -454,9 +454,6 @@ HWTEST_F(DeviceTimedCollectTest, AddCollectEvent007, TestSize.Level3)
     sptr<DeviceStatusCollectManager> collect = new DeviceStatusCollectManager();
     std::shared_ptr<DeviceTimedCollect> deviceTimedCollect =
         std::make_shared<DeviceTimedCollect>(collect);
-#ifdef PREFERENCES_ENABLE
-    deviceTimedCollect->preferencesUtil_ = PreferencesUtil::GetInstance();
-#endif
     OnDemandEvent event = {TIMED_EVENT, "timedevent", "2017-9-1-16:59:10", -1, true};
     int32_t ret = deviceTimedCollect->AddCollectEvent(event);
     EXPECT_EQ(ret, ERR_OK);
