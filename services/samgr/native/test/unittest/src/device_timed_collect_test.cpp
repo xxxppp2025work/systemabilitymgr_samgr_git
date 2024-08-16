@@ -663,7 +663,7 @@ HWTEST_F(DeviceTimedCollectTest, OnTime001, TestSize.Level3)
     event.events = EPOLLIN | EPOLLWAKEUP;
     event.data.u32 = 1;
     events[0] = event;
-    handler->OnTime(handler, 1, events);
+    handler->OnTime(&handler, 1, events);
     EXPECT_NE(handler, nullptr);
 }
 
@@ -676,7 +676,7 @@ HWTEST_F(DeviceTimedCollectTest, OnTime001, TestSize.Level3)
 HWTEST_F(DeviceTimedCollectTest, GetService001, TestSize.Level3)
 {
     sptr<IServiceRegistry> serviceRegistry = ServiceRegistry::GetInstance();
-    std::u16string name = "samgr";
+    std::u16string name;
     serviceRegistry->GetService(name);
     EXPECT_NE(serviceRegistry, nullptr);
 }
