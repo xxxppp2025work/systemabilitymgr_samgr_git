@@ -21,6 +21,8 @@
 #define private public
 #include "device_status_collect_manager.h"
 #include "device_timed_collect.h"
+#include "samgr_time_handler.h"
+#include "iservice_registry.h"
 #ifdef PREFERENCES_ENABLE
 #include "preferences_errno.h"
 #include "preferences_helper.h"
