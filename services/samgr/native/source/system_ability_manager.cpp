@@ -59,6 +59,7 @@ constexpr const char* LOCAL_DEVICE = "local";
 constexpr const char* ONDEMAND_PARAM = "persist.samgr.perf.ondemand";
 constexpr const char* DYNAMIC_CACHE_PARAM = "persist.samgr.cache.sa";
 constexpr const char* RESOURCE_SCHEDULE_PROCESS_NAME = "resource_schedule_service";
+constexpr const char* BGTASKMGR_PROCESS_NAME = "bgtaskmgr_service";
 constexpr const char* IPC_STAT_DUMP_PREFIX = "--ipc";
 constexpr const char* ONDEMAND_PERF_PARAM = "persist.samgr.perf.ondemand";
 constexpr const char* ONDEMAND_WORKER = "OndemandLoader";
@@ -2049,7 +2050,8 @@ int32_t SystemAbilityManager::SendStrategy(int32_t type, std::vector<int32_t>& s
     uint32_t accessToken = IPCSkeleton::GetCallingTokenID();
     Security::AccessToken::NativeTokenInfo nativeTokenInfo;
     int32_t result = Security::AccessToken::AccessTokenKit::GetNativeTokenInfo(accessToken, nativeTokenInfo);
-    if (result != ERR_OK || nativeTokenInfo.processName != RESOURCE_SCHEDULE_PROCESS_NAME) {
+    if (result != ERR_OK || (nativeTokenInfo.processName != RESOURCE_SCHEDULE_PROCESS_NAME &&
+        nativeTokenInfo.processName != BGTASKMGR_PROCESS_NAME)) {
         HILOGW("SendStrategy reject used by %{public}s", nativeTokenInfo.processName.c_str());
         return ERR_PERMISSION_DENIED;
     }
