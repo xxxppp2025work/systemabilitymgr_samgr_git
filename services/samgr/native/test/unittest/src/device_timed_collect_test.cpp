@@ -676,7 +676,7 @@ HWTEST_F(DeviceTimedCollectTest, OnTime001, TestSize.Level3)
 HWTEST_F(DeviceTimedCollectTest, GetService001, TestSize.Level3)
 {
     sptr<IServiceRegistry> serviceRegistry = ServiceRegistry::GetInstance();
-    std::u16string name;
+    std::u16string name = u"samgr";
     serviceRegistry->GetService(name);
     EXPECT_NE(serviceRegistry, nullptr);
 }
