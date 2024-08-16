@@ -19,10 +19,21 @@
 #include "system_ability_status_change_stub.h"
 #include "system_ability_load_callback_stub.h"
 
+extern int g_callBackTimes;
+
 namespace OHOS {
 class SaStatusChangeMock : public SystemAbilityStatusChangeStub {
 public:
     void OnAddSystemAbility(int32_t systemAbilityId, const std::string& deviceId) override;
+    void OnRemoveSystemAbility(int32_t systemAbilityId, const std::string& deviceId) override;
+};
+
+class PublishSaStatusChangeMock : public SystemAbilityStatusChangeStub {
+public:
+    PublishSaStatusChangeMock();
+public:
+    void OnAddSystemAbility(int32_t systemAbilityId, const std::string& deviceId) override;
+
     void OnRemoveSystemAbility(int32_t systemAbilityId, const std::string& deviceId) override;
 };
 
