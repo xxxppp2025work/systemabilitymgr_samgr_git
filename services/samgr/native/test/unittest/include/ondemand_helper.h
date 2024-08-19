@@ -29,6 +29,7 @@ public:
     int32_t OnDemandAbility(int32_t systemAbilityId);
     int32_t LoadSystemAbility(int32_t systemAbilityId, const sptr<ISystemAbilityLoadCallback>& callback);
     int32_t UnloadSystemAbility(int32_t systemAbilityId);
+    int32_t AddSystemAbilityTwice(int32_t systemAbilityId);
     void GetDeviceList();
     std::string GetFirstDevice();
     int32_t LoadRemoteAbility(int32_t systemAbilityId, const std::string& deviceId,
