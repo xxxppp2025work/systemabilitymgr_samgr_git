@@ -167,7 +167,7 @@ void ParseUtil::OpenSo(SaProfile& saProfile)
         if (handle == nullptr) {
             std::vector<string> libPathVec;
             string fileName = "";
-            SplitStr(saProfile.libPath, "/", libPathVec);
+            SplitStr(path, "/", libPathVec);
             if (libPathVec.size() > 0) {
                 fileName = libPathVec[libPathVec.size() - 1];
             }
