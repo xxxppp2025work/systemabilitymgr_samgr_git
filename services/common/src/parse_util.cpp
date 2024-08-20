@@ -151,7 +151,7 @@ void ParseUtil::OpenSo(SaProfile& saProfile)
         DlHandle handle = nullptr;
         char path[PATH_MAX] = {'\0'};
         if (realpath(saProfile.libPath.c_str(), path) == nullptr) {
-            HILOGE("openso realpath fail");
+            HILOGE("openso realpath fail, SA:%{public}d", saProfile.saId);
             return;
         }
         if (saProfile.runOnCreate) {
