@@ -149,11 +149,17 @@ void ParseUtil::OpenSo(SaProfile& saProfile)
         HITRACE_METER_NAME(HITRACE_TAG_SAMGR, dlopenTag);
         int64_t begin = GetTickCount();
         DlHandle handle = nullptr;
+        char path[PATH_MAX] = {'\0'};
+        if (realpath(saProfile.libPath.c_str(), path) == nullptr) {
+            HILOGE("openso realpath fail, SA:%{public}d", saProfile.saId);
+            return;
+        }
+        std::string libPath(path);
         if (saProfile.runOnCreate) {
-            handle = dlopen(saProfile.libPath.c_str(), RTLD_NOW);
+            handle = dlopen(libPath.c_str(), RTLD_NOW);
         } else {
             SamgrXCollie samgrXCollie("safwk--openso_" + ToString(saProfile.saId), MAX_DLOPEN_SECONDS);
-            handle = dlopen(saProfile.libPath.c_str(), RTLD_NOW);
+            handle = dlopen(libPath.c_str(), RTLD_NOW);
         }
         int64_t duration = GetTickCount() - begin;
         ReportSaLoadDuration(saProfile.saId, SA_LOAD_OPENSO, duration);
@@ -162,7 +168,7 @@ void ParseUtil::OpenSo(SaProfile& saProfile)
         if (handle == nullptr) {
             std::vector<string> libPathVec;
             string fileName = "";
-            SplitStr(saProfile.libPath, "/", libPathVec);
+            SplitStr(libPath.c_str(), "/", libPathVec);
             if (libPathVec.size() > 0) {
                 fileName = libPathVec[libPathVec.size() - 1];
             }
