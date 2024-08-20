@@ -21,6 +21,8 @@
 #define private public
 #include "device_status_collect_manager.h"
 #include "device_timed_collect.h"
+#include "samgr_time_handler.h"
+#include "iservice_registry.h"
 #ifdef PREFERENCES_ENABLE
 #include "preferences_errno.h"
 #include "preferences_helper.h"
@@ -645,5 +647,37 @@ HWTEST_F(DeviceTimedCollectTest, ObtainLong001, TestSize.Level3)
     const int64_t defValue = 0;
     preferencesUtil_->ObtainLong(key, defValue);
 #endif
+}
+
+/**
+ * @tc.name: OnTime001
+ * @tc.desc: test OnTime.
+ * @tc.type: FUNC
+ * @tc.require: I7VZ98
+ */
+HWTEST_F(DeviceTimedCollectTest, OnTime001, TestSize.Level3)
+{
+    SamgrTimeHandler* handler = SamgrTimeHandler::GetInstance();
+    struct epoll_event events[1];
+    epoll_event event {};
+    event.events = EPOLLIN | EPOLLWAKEUP;
+    event.data.u32 = 1;
+    events[0] = event;
+    handler->OnTime((*handler), 1, events);
+    EXPECT_NE(handler, nullptr);
+}
+
+/**
+ * @tc.name: GetService001
+ * @tc.desc: test GetService.
+ * @tc.type: FUNC
+ * @tc.require: I7VZ98
+ */
+HWTEST_F(DeviceTimedCollectTest, GetService001, TestSize.Level3)
+{
+    sptr<IServiceRegistry> serviceRegistry = ServiceRegistry::GetInstance();
+    std::u16string name = u"samgr";
+    serviceRegistry->GetService(name);
+    EXPECT_NE(serviceRegistry, nullptr);
 }
 }
