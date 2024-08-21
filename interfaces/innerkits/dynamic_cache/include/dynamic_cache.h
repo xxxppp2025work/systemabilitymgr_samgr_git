@@ -29,7 +29,6 @@
 
 namespace OHOS {
 using namespace std;
-template <class Query, class Result>
 class DynamicCache : public IRemoteObject::DeathRecipient {
 public:
     void OnRemoteDied(const wptr<IRemoteObject>& remote) override
@@ -37,7 +36,7 @@ public:
         HILOGD("DynamicCache OnRemoteDied called");
         ClearCache();
     }
-    Result QueryResult(Query query, int32_t code)
+    sptr<IRemoteObject> QueryResult(int32_t querySaId, int32_t code)
     {
         int32_t waterLineLength = 128;
         char waterLine[128] = {0};
@@ -45,23 +44,23 @@ public:
         GetParameter(key_.c_str(), defaultValue.c_str(), waterLine, waterLineLength);
         {
             std::lock_guard<std::mutex> autoLock(queryCacheLock_);
-            if (localPara_.count(key_) != 0 && cacheMap_.count(query) != 0 &&
+            if (localPara_.count(key_) != 0 && lastQuerySaId == querySaId &&
                 defaultValue != string(waterLine) && string(waterLine) == localPara_[key_] &&
-                !cacheMap_[query]->IsObjectDead()) {
+                !lastQuerySaProxy->IsObjectDead()) {
                 HILOGD("DynamicCache QueryResult Return Cache");
-                return cacheMap_[query];
+                return lastQuerySaProxy;
             }
         }
         HILOGD("DynamicCache QueryResult Recompute");
-        Result res = Recompute(query, code);
+        sptr<IRemoteObject> res = Recompute(querySaId, code);
         if (res == nullptr) {
             return nullptr;
         }
         res->AddDeathRecipient(this);
         {
             std::lock_guard<std::mutex> autoLock(queryCacheLock_);
-            localPara_[key_] = waterLine;
-            cacheMap_[query] = res;
+            lastQuerySaId = querySaId;
+            lastQuerySaProxy = res;
         }
         return res;
     }
@@ -70,13 +69,9 @@ public:
     void ClearCache()
     {
         std::lock_guard<std::mutex> autoLock(queryCacheLock_);
-        for (auto &it : cacheMap_) {
-            if (it.second != nullptr) {
-                HILOGD("DynamicCache RemoveDeathRecipient");
-                it.second->RemoveDeathRecipient(this);
-            }
-        }
-        cacheMap_.clear();
+        HILOGD("DynamicCache RemoveDeathRecipient");
+        lastQuerySaId = -1;
+        lastQuerySaProxy = nullptr;
     }
 
     bool InvalidateCache()
@@ -103,17 +98,18 @@ public:
         return true;
     }
 
-    virtual Result Recompute(Query query, int32_t code)
+    virtual sptr<IRemoteObject> Recompute(int32_t querySaId, int32_t code)
     {
-        if (cacheMap_.count(query) == 0) {
+        if (lastQuerySaId != querySaId) {
             return nullptr;
         }
-        return cacheMap_[query];
+        return lastQuerySaProxy;
     }
 private:
     map<string, string> localPara_;
     string key_;
-    map<Query, Result> cacheMap_;
+    int32_t lastQuerySaId;
+    sptr<IRemoteObject> lastQuerySaProxy;
     std::mutex queryCacheLock_;
 };
 }
