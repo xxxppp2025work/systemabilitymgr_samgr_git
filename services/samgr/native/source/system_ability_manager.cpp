@@ -929,9 +929,8 @@ int32_t SystemAbilityManager::SubscribeSystemAbility(int32_t systemAbilityId,
         HILOGI("Subscribe SA:%{public}d,size:%{public}zu,cnt:%{public}d,callpid:%{public}d",
             systemAbilityId, listeners.size(), count, callingPid);
     }
-
     if (workHandler_ == nullptr) {
-        HILOGI("CommonEventCollect workHandler is nullptr");
+        HILOGE("CommonEventCollect workHandler is nullptr");
         return ERR_NULL_OBJECT;
     }
     auto listenerNotifyTask = [systemAbilityId, listener, this]() {
@@ -939,9 +938,8 @@ int32_t SystemAbilityManager::SubscribeSystemAbility(int32_t systemAbilityId,
     };
     bool ret = workHandler_->PostTask(listenerNotifyTask);
     if (!ret) {
-        HILOGI("Send  listenerNotifyMsg PostTask fail");
+        HILOGE("Send listenerNotifyMsg PostTask fail");
     }
-
     return ERR_OK;
 }
 
@@ -1373,16 +1371,15 @@ void SystemAbilityManager::CleanCallbackForLoadFailed(int32_t systemAbilityId, c
     for (auto& callbackItem : abilityItem.callbackMap[srcDeviceId]) {
         if (callback->AsObject() == callbackItem.first->AsObject()) {
             if (workHandler_ == nullptr) {
-                HILOGI("CleanCallbackForLoadFailed workHandler is nullptr");
+                HILOGE("CleanCallbackForLoadFailed workHandler is nullptr");
                 return;
             }
             auto listenerNotifyTask = [systemAbilityId, callbackItem, this]() {
                 NotifySystemAbilityLoadFail(systemAbilityId, callbackItem.first);
             };
-            
             bool ret = workHandler_->PostTask(listenerNotifyTask);
             if (!ret) {
-                HILOGI("Send NotifySaLoadFailMsg PostTask fail");
+                HILOGE("Send NotifySaLoadFailMsg PostTask fail");
             }
             RemoveStartingAbilityCallbackLocked(callbackItem);
             abilityItem.callbackMap[srcDeviceId].remove(callbackItem);
@@ -1461,7 +1458,7 @@ void SystemAbilityManager::NotifySystemAbilityLoaded(int32_t systemAbilityId, co
         for (auto& callbackItem : callbackList) {
             HILOGI("notify SA:%{public}d,SaSize:%{public}zu,ProcSize:%{public}zu,CbSize:%{public}d",
                 systemAbilityId, abilityMap_.size(), systemProcessMap_.size(), callbackItem.second);
-            SendLoadedSystemAbilityMsg(systemAbilityId, remoteObject, callbackItem.first);
+            NotifySystemAbilityLoaded(systemAbilityId, remoteObject, callbackItem.first);
             RemoveStartingAbilityCallbackLocked(callbackItem);
         }
     }
@@ -1601,7 +1598,7 @@ int32_t SystemAbilityManager::DoLoadSystemAbility(int32_t systemAbilityId, const
 {
     sptr<IRemoteObject> targetObject = CheckSystemAbility(systemAbilityId);
     if (targetObject != nullptr) {
-            SendLoadedSystemAbilityMsg(systemAbilityId, targetObject, callback);
+        SendLoadedSystemAbilityMsg(systemAbilityId, targetObject, callback);
         return ERR_OK;
     }
     int32_t result = ERR_INVALID_VALUE;
