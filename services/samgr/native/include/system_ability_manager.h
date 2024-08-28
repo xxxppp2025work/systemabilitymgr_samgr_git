@@ -62,7 +62,7 @@ struct SAListener {
         :listener(lst), callingPid(cpid), state(sta) {}
 };
 
-class SystemAbilityManager : public DynamicCache<int32_t, sptr<IRemoteObject>>, public SystemAbilityManagerStub {
+class SystemAbilityManager : public DynamicCache, public SystemAbilityManagerStub {
 public:
     virtual ~SystemAbilityManager();
     static sptr<SystemAbilityManager> GetInstance();
@@ -225,6 +225,7 @@ private:
     void StartOnDemandAbility(const std::u16string& name, int32_t systemAbilityId);
     void StartOnDemandAbilityLocked(const std::u16string& name, int32_t systemAbilityId);
     int32_t StartOnDemandAbilityInner(const std::u16string& name, int32_t systemAbilityId, AbilityItem& abilityItem);
+    bool IsInitBootFinished();
     int32_t StartDynamicSystemProcess(const std::u16string& name, int32_t systemAbilityId, const OnDemandEvent& event);
     bool StopOnDemandAbility(const std::u16string& name, int32_t systemAbilityId, const OnDemandEvent& event);
     bool StopOnDemandAbilityInner(const std::u16string& name, int32_t systemAbilityId, const OnDemandEvent& event);
