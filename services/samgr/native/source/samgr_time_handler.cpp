@@ -23,6 +23,7 @@ namespace {
 constexpr uint32_t INIT_NUM = 4;
 constexpr uint32_t MAX_EVENT = 8;
 constexpr int32_t RETRY_TIMES = 3;
+constexpr const char* ORDER_TIMED_EVENT = "timedevent";
 }
 SamgrTimeHandler* volatile SamgrTimeHandler::singleton = nullptr;
 SamgrTimeHandler::Deletor SamgrTimeHandler::deletor;
@@ -113,6 +114,7 @@ int SamgrTimeHandler::CreateAndRetry()
 
 void SamgrTimeHandler::ReleaseFD(std::string timeString)
 {
+    HILOGI("SamgrTimeHandler ReleaseFD: %{public}s", timeString.c_str());
     auto iter = fdMap_.find(timeString);
     if (iter != fdMap_.end()) {
         uint32_t fd = fdMap_[timeString];
@@ -152,7 +154,9 @@ bool SamgrTimeHandler::PostTask(TaskType func, uint64_t delayTime, std::string t
         return false;
     }
     timeFunc.EnsureInsert(timerfd, func);
-    fdMap_[timeString] = timerfd;
+    if (timeString != ORDER_TIMED_EVENT) {
+        fdMap_[timeString] = timerfd;
+    }
     if (!flag) {
         StartThread();
     }
