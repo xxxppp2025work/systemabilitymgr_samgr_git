@@ -930,7 +930,7 @@ int32_t SystemAbilityManager::SubscribeSystemAbility(int32_t systemAbilityId,
             systemAbilityId, listeners.size(), count, callingPid);
     }
     if (workHandler_ == nullptr) {
-        HILOGE("CommonEventCollect workHandler is nullptr");
+        HILOGE("SubscribeSystemAbility workHandler is nullptr");
         return ERR_NULL_OBJECT;
     }
     auto listenerNotifyTask = [systemAbilityId, listener, this]() {
