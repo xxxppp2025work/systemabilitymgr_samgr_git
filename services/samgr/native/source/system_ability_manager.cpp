@@ -929,7 +929,16 @@ int32_t SystemAbilityManager::SubscribeSystemAbility(int32_t systemAbilityId,
         HILOGI("Subscribe SA:%{public}d,size:%{public}zu,cnt:%{public}d,callpid:%{public}d",
             systemAbilityId, listeners.size(), count, callingPid);
     }
-    CheckListenerNotify(systemAbilityId, listener);
+    if (workHandler_ == nullptr) {
+        HILOGE("CommonEventCollect workHandler is nullptr");
+        return ERR_NULL_OBJECT;
+    }
+    auto listenerNotifyTask = [systemAbilityId, listener, this]() {
+        CheckListenerNotify(systemAbilityId, listener);
+    };
+    if (!reworkHandler_->PostTask(listenerNotifyTask);t) {
+        HILOGE("Send listenerNotifyMsg PostTask fail");
+    }
     return ERR_OK;
 }
 
@@ -1360,7 +1369,16 @@ void SystemAbilityManager::CleanCallbackForLoadFailed(int32_t systemAbilityId, c
     auto& abilityItem = iter->second;
     for (auto& callbackItem : abilityItem.callbackMap[srcDeviceId]) {
         if (callback->AsObject() == callbackItem.first->AsObject()) {
-            NotifySystemAbilityLoadFail(systemAbilityId, callbackItem.first);
+            if (workHandler_ == nullptr) {
+                HILOGE("CleanCallbackForLoadFailed workHandler is nullptr");
+                return;
+            }
+            auto listenerNotifyTask = [systemAbilityId, callbackItem, this]() {
+                NotifySystemAbilityLoadFail(systemAbilityId, callbackItem.first);
+            };
+            if (!workHandler_->PostTask(listenerNotifyTask)) {
+                HILOGE("Send NotifySaLoadFailMsg PostTask fail");
+            }
             RemoveStartingAbilityCallbackLocked(callbackItem);
             abilityItem.callbackMap[srcDeviceId].remove(callbackItem);
             break;
@@ -1578,8 +1596,7 @@ int32_t SystemAbilityManager::DoLoadSystemAbility(int32_t systemAbilityId, const
 {
     sptr<IRemoteObject> targetObject = CheckSystemAbility(systemAbilityId);
     if (targetObject != nullptr) {
-        HILOGI("DoLoadSystemAbility notify SA:%{public}d callpid:%{public}d!", systemAbilityId, callingPid);
-        NotifySystemAbilityLoaded(systemAbilityId, targetObject, callback);
+        SendLoadedSystemAbilityMsg(systemAbilityId, targetObject, callback);
         return ERR_OK;
     }
     int32_t result = ERR_INVALID_VALUE;
