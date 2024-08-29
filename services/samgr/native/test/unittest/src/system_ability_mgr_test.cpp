@@ -627,6 +627,7 @@ HWTEST_F(SystemAbilityMgrTest, ReportSubscribeOverflow001, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     ASSERT_TRUE(saMgr != nullptr);
+    saMgr->workHandler_ = make_shared<FFRTHandler>("workHandler");
     std::vector<sptr<SaStatusChangeMock>> tmpCallbak;
     sptr<SaStatusChangeMock> callback = nullptr;
     for (int i = 0; i < OVERFLOW_TIME; ++i) {
