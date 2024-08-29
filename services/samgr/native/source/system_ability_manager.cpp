@@ -936,7 +936,7 @@ int32_t SystemAbilityManager::SubscribeSystemAbility(int32_t systemAbilityId,
     auto listenerNotifyTask = [systemAbilityId, listener, this]() {
         CheckListenerNotify(systemAbilityId, listener);
     };
-    if (!reworkHandler_->PostTask(listenerNotifyTask);t) {
+    if (!workHandler_->PostTask(listenerNotifyTask)) {
         HILOGE("Send listenerNotifyMsg PostTask fail");
     }
     return ERR_OK;
