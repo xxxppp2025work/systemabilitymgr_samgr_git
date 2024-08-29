@@ -23,7 +23,6 @@ namespace {
 constexpr uint32_t INIT_NUM = 4;
 constexpr uint32_t MAX_EVENT = 8;
 constexpr int32_t RETRY_TIMES = 3;
-constexpr const char* ORDER_TIMED_EVENT = "timedevent";
 }
 SamgrTimeHandler* volatile SamgrTimeHandler::singleton = nullptr;
 SamgrTimeHandler::Deletor SamgrTimeHandler::deletor;
@@ -154,9 +153,7 @@ bool SamgrTimeHandler::PostTask(TaskType func, uint64_t delayTime, std::string t
         return false;
     }
     timeFunc.EnsureInsert(timerfd, func);
-    if (timeString != ORDER_TIMED_EVENT) {
-        fdMap_[timeString] = timerfd;
-    }
+    fdMap_[timeString] = timerfd;
     if (!flag) {
         StartThread();
     }
