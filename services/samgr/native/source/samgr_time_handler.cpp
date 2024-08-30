@@ -116,7 +116,7 @@ void SamgrTimeHandler::ReleaseFD(std::string timeString)
     HILOGI("SamgrTimeHandler ReleaseFD: %{public}s", timeString.c_str());
     auto iter = fdMap_.find(timeString);
     if (iter != fdMap_.end()) {
-        uint32_t fd = fdMap_[timeString];
+        uint32_t fd = iter->second;
         epoll_ctl(this->epollfd, EPOLL_CTL_DEL, fd, nullptr);
         ::close(fd);
     }
