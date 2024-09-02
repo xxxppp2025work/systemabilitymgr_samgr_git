@@ -241,6 +241,7 @@ HWTEST_F(DeviceTimedCollectTest, OnStart002, TestSize.Level3)
 #ifdef PREFERENCES_ENABLE
     std::shared_ptr<PreferencesUtil> preferencesUtil_ = PreferencesUtil::GetInstance();
     sptr<DeviceStatusCollectManager> collect = new DeviceStatusCollectManager();
+    collect->collectHandler_ = std::make_shared<FFRTHandler>("collect");
     std::shared_ptr<DeviceTimedCollect> deviceTimedCollect =
         std::make_shared<DeviceTimedCollect>(collect);
     int64_t currentTime = TimeUtils::GetTimestamp();
