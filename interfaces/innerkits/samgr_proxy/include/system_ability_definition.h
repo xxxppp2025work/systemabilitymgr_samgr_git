@@ -19,7 +19,6 @@
 #include<map>
 #include<string>
 
-
 namespace OHOS {
 /*
 System ability definition should be a number between FIRST_SYS_ABILITY_ID and LAST_SYS_ABILITY_ID.
@@ -311,6 +310,7 @@ enum {
     SUBSYS_TESTPLATFORM_SYS_ABILITY_ID_BEGIN         = 5500,
     DEVICE_ATTEST_PROFILE_SA_ID                      = 5501,
     TEST_SERVER_SA_ID                                = 5502,
+    MIRACAST_SERVICE_SA_ID                           = 5527,
     DISTRIBUTED_DEVICE_PROFILE_SA_ID                 = 6001,
     ADVERTISING_SA_ID                                = 6104,
     ECOLOGICAL_RULE_MANAGER_SA_ID                    = 6105,
