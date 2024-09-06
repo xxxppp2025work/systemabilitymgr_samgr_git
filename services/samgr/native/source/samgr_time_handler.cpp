@@ -119,6 +119,7 @@ void SamgrTimeHandler::ReleaseFD(std::string timeString)
         uint32_t fd = iter->second;
         epoll_ctl(this->epollfd, EPOLL_CTL_DEL, fd, nullptr);
         ::close(fd);
+		fdMap_.erase(iter);
     }
 }
 
