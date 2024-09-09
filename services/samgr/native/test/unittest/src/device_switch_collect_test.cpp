@@ -226,7 +226,7 @@ HWTEST_F(DeviceSwitchCollectTest, OnStart002, TestSize.Level3)
         new DeviceSwitchCollect(collect);
     deviceSwitchCollect->InitCommonEventSubscriber();
     deviceSwitchCollect->needListenSwitchEvent_ = true;
-   sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     saMgr->workHandler_ = make_shared<FFRTHandler>("workHandler");
     saMgr->subscribeCountMap_.clear();
     int32_t ret = deviceSwitchCollect->OnStart();
@@ -636,3 +636,4 @@ HWTEST_F(DeviceSwitchCollectTest, OnReceiveEvent003, TestSize.Level3)
     EXPECT_NE(deviceSwitchCollect->switchEventSubscriber_->deviceSwitchCollect_, nullptr);
 }
 }
+
