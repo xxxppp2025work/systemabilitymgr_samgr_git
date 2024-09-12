@@ -636,4 +636,3 @@ HWTEST_F(DeviceSwitchCollectTest, OnReceiveEvent003, TestSize.Level3)
     EXPECT_NE(deviceSwitchCollect->switchEventSubscriber_->deviceSwitchCollect_, nullptr);
 }
 }
-
