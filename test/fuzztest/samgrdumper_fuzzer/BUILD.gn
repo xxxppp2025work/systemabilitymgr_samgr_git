@@ -84,7 +84,6 @@ ohos_fuzztest("SamgrDumperFuzzTest") {
     "init:libbegetutil",
     "ipc:ipc_core",
     "ipc:libdbinder",
-    "safwk:system_ability_fwk",
     "samgr:samgr_common",
     "samgr:samgr_proxy",
   ]

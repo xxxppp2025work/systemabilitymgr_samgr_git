@@ -48,6 +48,7 @@ ohos_shared_library("samgr_proxy") {
   version_script = "libsamgr_proxy.versionscript"
   defines = [ "SAMGR_PROXY" ]
   sources = [
+    "//foundation/systemabilitymgr/samgr/frameworks/native/source/ondemand_reason_extra_data.cpp",
     "//foundation/systemabilitymgr/samgr/frameworks/native/source/system_ability_load_callback_stub.cpp",
     "//foundation/systemabilitymgr/samgr/frameworks/native/source/system_ability_manager_proxy.cpp",
     "//foundation/systemabilitymgr/samgr/frameworks/native/source/system_ability_on_demand_event.cpp",

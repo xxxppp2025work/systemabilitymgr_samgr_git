@@ -30,7 +30,7 @@
 #include "nativetoken_kit.h"
 #include "sam_mock_permission.h"
 #include "softbus_bus_center.h"
-#include "system_ability_ondemand_reason.h"
+#include "ondemand_reason_extra_data.h"
 #include "system_ability_definition.h"
 #include "token_setproc.h"
 #include "parameter.h"
