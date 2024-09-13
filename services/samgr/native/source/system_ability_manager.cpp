@@ -872,8 +872,7 @@ void SystemAbilityManager::NotifySystemAbilityChangedBySync(int32_t systemAbilit
 {
     if (workHandler_ == nullptr) {
         HILOGE("SubscribeSystemAbility workHandler is nullptr");
-        NotifySystemAbilityChanged(systemAbilityId, "",
-            static_cast<uint32_t>(SamgrInterfaceCode::ADD_SYSTEM_ABILITY_TRANSACTION), listener);
+        return;
     } else {
         auto listenerNotifyTask = [systemAbilityId, listener, this]() {
             NotifySystemAbilityChanged(systemAbilityId, "",
