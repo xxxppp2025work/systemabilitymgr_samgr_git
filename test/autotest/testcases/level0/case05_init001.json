@@ -1,0 +1,15 @@
+{
+  "description": "查看系统能否查到启动事件",
+  "environment": [
+    {
+      "type": "device",
+      "label": "phone"
+    }
+  ],
+  "driver": {
+    "type": "DeviceTest",
+    "py_file": [
+      "testcases/level0/case05_init001.py"
+    ]
+  }
+}

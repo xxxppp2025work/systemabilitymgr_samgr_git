@@ -1,0 +1,15 @@
+{
+  "description": "动态更新卸载配置文件",
+  "environment": [
+    {
+      "type": "device",
+      "label": "phone"
+    }
+  ],
+  "driver": {
+    "type": "DeviceTest",
+    "py_file": [
+      "testcases/level0/case15_dysaprofile004.py"
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "description": "广播插件正常使用",
+  "environment": [
+    {
+      "type": "device",
+      "label": "phone"
+    }
+  ],
+  "driver": {
+    "type": "DeviceTest",
+    "py_file": [
+      "testcases/level0/case06_commonevent001.py"
+    ]
+  }
+}

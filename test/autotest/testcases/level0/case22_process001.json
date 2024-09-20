@@ -1,0 +1,15 @@
+{
+  "description": "SA进程创建销毁相关信息",
+  "environment": [
+    {
+      "type": "device",
+      "label": "phone"
+    }
+  ],
+  "driver": {
+    "type": "DeviceTest",
+    "py_file": [
+      "testcases/level0/case22_process001.py"
+    ]
+  }
+}
