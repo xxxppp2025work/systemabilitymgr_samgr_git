@@ -1,0 +1,15 @@
+{
+  "description": "系统正常启动配置samgr selinux策略",
+  "environment": [
+    {
+      "type": "device",
+      "label": "phone"
+    }
+  ],
+  "driver": {
+    "type": "DeviceTest",
+    "py_file": [
+      "testcases/level0/case25_selinux001.py"
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<user_config>
+    <environment>
+        <device type="usb-hdc" label="ohos">
+            <info ip="" port="" sn="" alias=""/>
+        </device>
+    </environment>
+    <testcases>
+        <dir>testcases</dir>
+        <server label="NfsServer">
+            <ip></ip>
+            <port></port>
+            <dir></dir>
+            <username></username>
+            <password></password>
+            <remote></remote>
+        </server>
+    </testcases>
+    <resource>
+        <dir></dir>
+    </resource>
+    <loglevel>DEBUG</loglevel>
+    <devcelog>ON</devcelog>
+</user_config>

@@ -1,0 +1,15 @@
+{
+  "description": "进程延迟退出功能边界验证",
+  "environment": [
+    {
+      "type": "device",
+      "label": "phone"
+    }
+  ],
+  "driver": {
+    "type": "DeviceTest",
+    "py_file": [
+      "testcases/level0/case10_delay_time002.py"
+    ]
+  }
+}

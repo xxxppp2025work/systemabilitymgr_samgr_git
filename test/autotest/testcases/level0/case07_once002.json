@@ -1,0 +1,15 @@
+{
+  "description": "只生效一次正常使用（定时器）",
+  "environment": [
+    {
+      "type": "device",
+      "label": "phone"
+    }
+  ],
+  "driver": {
+    "type": "DeviceTest",
+    "py_file": [
+      "testcases/level0/case07_once002.py"
+    ]
+  }
+}

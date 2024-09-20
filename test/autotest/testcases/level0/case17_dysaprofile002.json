@@ -1,0 +1,15 @@
+{
+  "description": "获取按需启停卸载信息",
+  "environment": [
+    {
+      "type": "device",
+      "label": "phone"
+    }
+  ],
+  "driver": {
+    "type": "DeviceTest",
+    "py_file": [
+      "testcases/level0/case17_dysaprofile002.py"
+    ]
+  }
+}
