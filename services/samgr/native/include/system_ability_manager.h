@@ -117,7 +117,7 @@ public:
     }
     void Init();
 
-    void SystemAbilityManager::CleanFfrt()
+    void CleanFfrt()
     {
         if (workHandler_ != nullptr) {
             workHandler_->CleanFfrt();
@@ -130,7 +130,7 @@ public:
         }
     }
 
-    void SystemAbilityManager::SetFfrt()
+    void SetFfrt()
     {
         if (workHandler_ != nullptr) {
             workHandler_->SetFfrt("workHandler");
