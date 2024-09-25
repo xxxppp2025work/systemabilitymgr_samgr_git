@@ -22,7 +22,7 @@
 
 #include "ffrt_handler.h"
 #include "icollect_plugin.h"
-#include "system_ability_ondemand_reason.h"
+#include "ondemand_reason_extra_data.h"
 #include "system_ability_on_demand_event.h"
 
 namespace OHOS {

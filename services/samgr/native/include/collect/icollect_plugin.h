@@ -22,7 +22,7 @@
 #include "ireport.h"
 #include "refbase.h"
 #include "sa_profiles.h"
-#include "system_ability_ondemand_reason.h"
+#include "ondemand_reason_extra_data.h"
 
 namespace OHOS {
 class ICollectPlugin : public virtual RefBase {

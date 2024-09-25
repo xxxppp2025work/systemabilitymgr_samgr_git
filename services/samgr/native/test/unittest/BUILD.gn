@@ -97,6 +97,7 @@ ohos_unittest("SystemAbilityMgrTest") {
   deps = [
     ":samgr_proxy_tdd",
     "${samgr_dir}/interfaces/innerkits/common:samgr_common",
+    "${samgr_dir}/interfaces/innerkits/samgr_proxy:samgr_proxy",
   ]
 
   external_deps = [
@@ -115,7 +116,6 @@ ohos_unittest("SystemAbilityMgrTest") {
     "ipc:ipc_core",
     "ipc:libdbinder",
     "json:nlohmann_json_static",
-    "safwk:system_ability_fwk",
   ]
   defines = []
   if (use_musl) {
@@ -198,6 +198,7 @@ ohos_unittest("SystemAbilityMgrCollectTest") {
   deps = [
     ":samgr_proxy_tdd",
     "${samgr_dir}/interfaces/innerkits/common:samgr_common",
+    "${samgr_dir}/interfaces/innerkits/samgr_proxy:samgr_proxy",
   ]
 
   external_deps = [
@@ -216,7 +217,6 @@ ohos_unittest("SystemAbilityMgrCollectTest") {
     "ipc:ipc_core",
     "ipc:libdbinder",
     "json:nlohmann_json_static",
-    "safwk:system_ability_fwk",
   ]
   defines = []
   if (use_musl) {
@@ -312,6 +312,7 @@ ohos_unittest("SystemAbilityMgrDeviceNetworkingTest") {
   deps = [
     ":samgr_proxy_tdd",
     "${samgr_dir}/interfaces/innerkits/common:samgr_common",
+    "${samgr_dir}/interfaces/innerkits/samgr_proxy:samgr_proxy",
   ]
 
   external_deps = [
@@ -330,7 +331,6 @@ ohos_unittest("SystemAbilityMgrDeviceNetworkingTest") {
     "ipc:ipc_single",
     "ipc:libdbinder",
     "json:nlohmann_json_static",
-    "safwk:system_ability_fwk",
   ]
   defines = []
   if (use_musl) {
@@ -397,6 +397,7 @@ ohos_unittest("SystemAbilityMgrStubTest") {
   deps = [
     ":samgr_proxy_tdd",
     "${samgr_dir}/interfaces/innerkits/common:samgr_common",
+    "${samgr_dir}/interfaces/innerkits/samgr_proxy:samgr_proxy",
   ]
 
   external_deps = [
@@ -415,7 +416,6 @@ ohos_unittest("SystemAbilityMgrStubTest") {
     "ipc:ipc_core",
     "ipc:libdbinder",
     "json:nlohmann_json_static",
-    "safwk:system_ability_fwk",
   ]
   defines = []
   if (use_musl) {
@@ -564,6 +564,7 @@ ohos_unittest("SystemAbilityStateSchedulerTest") {
   deps = [
     ":samgr_proxy_tdd",
     "${samgr_dir}/interfaces/innerkits/common:samgr_common",
+    "${samgr_dir}/interfaces/innerkits/samgr_proxy:samgr_proxy",
   ]
 
   external_deps = [
@@ -582,7 +583,6 @@ ohos_unittest("SystemAbilityStateSchedulerTest") {
     "ipc:ipc_single",
     "ipc:libdbinder",
     "json:nlohmann_json_static",
-    "safwk:system_ability_fwk",
   ]
 
   if (support_device_manager) {
@@ -627,7 +627,10 @@ ohos_unittest("SystemAbilityMgrDumperTest") {
     cflags = [ "-DBINDER_IPC_32BIT" ]
   }
 
-  deps = [ ":samgr_proxy_tdd" ]
+  deps = [
+    ":samgr_proxy_tdd",
+    "${samgr_dir}/interfaces/innerkits/samgr_proxy:samgr_proxy",
+  ]
 
   external_deps = [
     "access_token:libaccesstoken_sdk",
@@ -644,7 +647,6 @@ ohos_unittest("SystemAbilityMgrDumperTest") {
     "ipc:ipc_single",
     "ipc:libdbinder",
     "json:nlohmann_json_static",
-    "safwk:system_ability_fwk",
   ]
 }
 
@@ -658,7 +660,10 @@ ohos_executable("manual_ondemand") {
     ":sam_test_config",
     "//foundation/systemabilitymgr/samgr/test/resource:coverage_flags",
   ]
-  deps = [ ":samgr_proxy_tdd" ]
+  deps = [
+    ":samgr_proxy_tdd",
+    "${samgr_dir}/interfaces/innerkits/samgr_proxy:samgr_proxy",
+  ]
 
   cflags = []
   if (target_cpu == "arm") {
@@ -674,7 +679,6 @@ ohos_executable("manual_ondemand") {
     "init:libbegetutil",
     "ipc:ipc_single",
     "json:nlohmann_json_static",
-    "safwk:system_ability_fwk",
   ]
   part_name = "samgr"
   subsystem_name = "systemabilitymgr"
@@ -690,7 +694,10 @@ ohos_executable("ondemand") {
     ":sam_test_config",
     "//foundation/systemabilitymgr/samgr/test/resource:coverage_flags",
   ]
-  deps = [ ":samgr_proxy_tdd" ]
+  deps = [
+    ":samgr_proxy_tdd",
+    "${samgr_dir}/interfaces/innerkits/samgr_proxy:samgr_proxy",
+  ]
 
   cflags = []
   if (target_cpu == "arm") {
@@ -706,7 +713,6 @@ ohos_executable("ondemand") {
     "init:libbegetutil",
     "ipc:ipc_single",
     "json:nlohmann_json_static",
-    "safwk:system_ability_fwk",
   ]
   part_name = "samgr"
   subsystem_name = "systemabilitymgr"
@@ -752,6 +758,7 @@ ohos_executable("TestTool") {
   deps = [
     ":samgr_proxy_tdd",
     "${samgr_dir}/interfaces/innerkits/common:samgr_common",
+    "${samgr_dir}/interfaces/innerkits/samgr_proxy:samgr_proxy",
   ]
   external_deps = [ "hilog:libhilog" ]
 
@@ -792,7 +799,6 @@ ohos_executable("TestTool") {
     "ipc:ipc_core",
     "ipc:libdbinder",
     "json:nlohmann_json_static",
-    "safwk:system_ability_fwk",
   ]
   part_name = "samgr"
   subsystem_name = "systemabilitymgr"
