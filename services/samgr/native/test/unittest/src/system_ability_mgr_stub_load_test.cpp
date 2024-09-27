@@ -1273,6 +1273,7 @@ HWTEST_F(SystemAbilityMgrStubTest, SubscribeSystemProcessInner001, TestSize.Leve
 {
     DTEST_LOG << "SubscribeSystemProcessInner001" << std::endl;
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     MessageParcel data;
     MessageParcel reply;
     int32_t ret = saMgr->SubscribeSystemProcessInner(data, reply);
