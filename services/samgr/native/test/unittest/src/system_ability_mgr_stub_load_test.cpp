@@ -512,6 +512,7 @@ HWTEST_F(SystemAbilityMgrStubTest, SubsSystemAbilityInner004, TestSize.Level1)
     EXPECT_EQ(result, ERR_OK);
 }
 
+
 HWTEST_F(SystemAbilityMgrStubTest, SubscribeSystemAbility001, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -521,6 +522,11 @@ HWTEST_F(SystemAbilityMgrStubTest, SubscribeSystemAbility001, TestSize.Level1)
     EXPECT_EQ(res, ERR_INVALID_VALUE);
 }
 
+/**
+ * @tc.name: SubscribeSystemAbility002
+ * @tc.desc: test SubscribeSystemAbility, systemAbilityId or listener invalid!
+ * @tc.type: FUNC
+ */
 HWTEST_F(SystemAbilityMgrStubTest, SubscribeSystemAbility002, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -530,6 +536,11 @@ HWTEST_F(SystemAbilityMgrStubTest, SubscribeSystemAbility002, TestSize.Level1)
     EXPECT_EQ(res, ERR_INVALID_VALUE);
 }
 
+/**
+ * @tc.name: SubscribeSystemAbility003
+ * @tc.desc: test SubscribeSystemAbility, systemAbilityId or listener invalid!
+ * @tc.type: FUNC
+ */
 HWTEST_F(SystemAbilityMgrStubTest, SubscribeSystemAbility003, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -539,6 +550,11 @@ HWTEST_F(SystemAbilityMgrStubTest, SubscribeSystemAbility003, TestSize.Level1)
     EXPECT_EQ(res, ERR_INVALID_VALUE);
 }
 
+/**
+ * @tc.name: SubscribeSystemAbility004
+ * @tc.desc: test SubscribeSystemAbility, already exist listener!
+ * @tc.type: FUNC
+ */
 HWTEST_F(SystemAbilityMgrStubTest, SubscribeSystemAbility004, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -549,6 +565,12 @@ HWTEST_F(SystemAbilityMgrStubTest, SubscribeSystemAbility004, TestSize.Level3)
     EXPECT_EQ(res, ERR_OK);
 }
 
+/**
+ * @tc.name: Test SubscribeSystemProcessInner002
+ * @tc.desc: SubscribeSystemProcessInner002
+ * @tc.type: FUNC
+ * @tc.require: I6H10P
+ */
 HWTEST_F(SystemAbilityMgrStubTest, SubscribeSystemProcessInner002, TestSize.Level3)
 {
     DTEST_LOG << "SubscribeSystemProcessInner002" << std::endl;
@@ -561,6 +583,12 @@ HWTEST_F(SystemAbilityMgrStubTest, SubscribeSystemProcessInner002, TestSize.Leve
     EXPECT_EQ(ret, ERR_NULL_OBJECT);
 }
 
+/**
+ * @tc.name: Test SubscribeSystemProcessInner003
+ * @tc.desc: SubscribeSystemProcessInner003
+ * @tc.type: FUNC
+ * @tc.require: I6H10P
+ */
 HWTEST_F(SystemAbilityMgrStubTest, SubscribeSystemProcessInner003, TestSize.Level3)
 {
     DTEST_LOG << "SubscribeSystemProcessInner003" << std::endl;
@@ -574,6 +602,11 @@ HWTEST_F(SystemAbilityMgrStubTest, SubscribeSystemProcessInner003, TestSize.Leve
     EXPECT_EQ(ret, ERR_OK);
 }
 
+/**
+ * @tc.name: AddOndemandSystemAbilityInner001
+ * @tc.desc: test AddOndemandSystemAbilityInner, permission denied!
+ * @tc.type: FUNC
+ */
 HWTEST_F(SystemAbilityMgrStubTest, AddOndemandSystemAbilityInner001, TestSize.Level4)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -584,6 +617,11 @@ HWTEST_F(SystemAbilityMgrStubTest, AddOndemandSystemAbilityInner001, TestSize.Le
     EXPECT_EQ(result, ERR_PERMISSION_DENIED);
 }
 
+/**
+ * @tc.name: AddOndemandSystemAbilityInner002
+ * @tc.desc: test AddOndemandSystemAbilityInner, read systemAbilityId failed!
+ * @tc.type: FUNC
+ */
 HWTEST_F(SystemAbilityMgrStubTest, AddOndemandSystemAbilityInner002, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -595,6 +633,11 @@ HWTEST_F(SystemAbilityMgrStubTest, AddOndemandSystemAbilityInner002, TestSize.Le
     EXPECT_EQ(result, ERR_NULL_OBJECT);
 }
 
+/**
+ * @tc.name: AddOndemandSystemAbilityInner003
+ * @tc.desc: test AddOndemandSystemAbilityInner, read localName failed!
+ * @tc.type: FUNC
+ */
 HWTEST_F(SystemAbilityMgrStubTest, AddOndemandSystemAbilityInner003, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -606,6 +649,11 @@ HWTEST_F(SystemAbilityMgrStubTest, AddOndemandSystemAbilityInner003, TestSize.Le
     EXPECT_EQ(result, ERR_NULL_OBJECT);
 }
 
+/**
+ * @tc.name: AddOndemandSystemAbilityInner004
+ * @tc.desc: test AddOndemandSystemAbilityInner!
+ * @tc.type: FUNC
+ */
 HWTEST_F(SystemAbilityMgrStubTest, AddOndemandSystemAbilityInner004, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
