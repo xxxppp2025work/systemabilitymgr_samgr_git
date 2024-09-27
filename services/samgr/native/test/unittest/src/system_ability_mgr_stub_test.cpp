@@ -162,6 +162,7 @@ HWTEST_F(SystemAbilityMgrStubTest, GetSystemProcessInfoInner001, TestSize.Level3
 {
     DTEST_LOG << "GetSystemProcessInfoInner001" << std::endl;
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     MessageParcel data;
     MessageParcel reply;
     int32_t ret = saMgr->GetSystemProcessInfoInner(data, reply);
@@ -178,6 +179,7 @@ HWTEST_F(SystemAbilityMgrStubTest, GetRunningSystemProcessInner001, TestSize.Lev
 {
     DTEST_LOG << "GetRunningSystemProcessInner001" << std::endl;
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     MessageParcel data;
     MessageParcel reply;
     int32_t ret = saMgr->GetRunningSystemProcessInner(data, reply);
@@ -194,6 +196,7 @@ HWTEST_F(SystemAbilityMgrStubTest, GetOnDemandPolicyInner001, TestSize.Level3)
 {
     DTEST_LOG << "GetOnDemandPolicyInner001" << std::endl;
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     MessageParcel data;
     MessageParcel reply;
     int32_t ret = saMgr->GetOnDemandPolicyInner(data, reply);
@@ -210,6 +213,7 @@ HWTEST_F(SystemAbilityMgrStubTest, UpdateOnDemandPolicyInner001, TestSize.Level3
 {
     DTEST_LOG << "UpdateOnDemandPolicyInner001" << std::endl;
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     MessageParcel data;
     MessageParcel reply;
     int32_t ret = saMgr->UpdateOnDemandPolicyInner(data, reply);
@@ -225,6 +229,7 @@ HWTEST_F(SystemAbilityMgrStubTest, UpdateOnDemandPolicyInner001, TestSize.Level3
 HWTEST_F(SystemAbilityMgrStubTest, GetOnDemandReasonExtraDataInner001, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     MessageParcel data;
     MessageParcel reply;
     int32_t ret = saMgr->GetOnDemandReasonExtraDataInner(data, reply);
@@ -240,6 +245,7 @@ HWTEST_F(SystemAbilityMgrStubTest, GetOnDemandReasonExtraDataInner001, TestSize.
 HWTEST_F(SystemAbilityMgrStubTest, GetExtensionSaIdsInner001, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     MessageParcel data;
     MessageParcel reply;
     int32_t ret = saMgr->GetExtensionSaIdsInner(data, reply);
@@ -255,6 +261,7 @@ HWTEST_F(SystemAbilityMgrStubTest, GetExtensionSaIdsInner001, TestSize.Level3)
 HWTEST_F(SystemAbilityMgrStubTest, GetExtensionRunningSaListInner001, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     MessageParcel data;
     MessageParcel reply;
     int32_t ret = saMgr->GetExtensionRunningSaListInner(data, reply);
@@ -270,6 +277,7 @@ HWTEST_F(SystemAbilityMgrStubTest, GetExtensionRunningSaListInner001, TestSize.L
 HWTEST_F(SystemAbilityMgrStubTest, GetCommonEventExtraDataIdlistInner001, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     MessageParcel data;
     MessageParcel reply;
     int32_t ret = saMgr->GetCommonEventExtraDataIdlistInner(data, reply);
@@ -316,6 +324,7 @@ HWTEST_F(SystemAbilityMgrStubTest, ListSystemAbilityInner003, TestSize.Level3)
 HWTEST_F(SystemAbilityMgrStubTest, ListSystemAbilityInner004, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     SAInfo saInfo;
     saMgr->abilityMap_[SAID] = saInfo;
     EXPECT_TRUE(saMgr != nullptr);
@@ -614,6 +623,7 @@ HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbilityInner003, TestSize.Level1)
 HWTEST_F(SystemAbilityMgrStubTest, InitSaProfile001, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     saMgr->workHandler_ = make_shared<FFRTHandler>("workHandler1");
     saMgr->InitSaProfile();
     EXPECT_NE(saMgr->workHandler_, nullptr);
@@ -627,6 +637,7 @@ HWTEST_F(SystemAbilityMgrStubTest, InitSaProfile001, TestSize.Level1)
 HWTEST_F(SystemAbilityMgrStubTest, InitSaProfile002, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     saMgr->workHandler_ = nullptr;
     saMgr->InitSaProfile();
     EXPECT_EQ(saMgr->workHandler_, nullptr);
@@ -640,6 +651,7 @@ HWTEST_F(SystemAbilityMgrStubTest, InitSaProfile002, TestSize.Level3)
 HWTEST_F(SystemAbilityMgrStubTest, GetSaProfile001, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     CommonSaProfile saProfilein;
     CommonSaProfile SaProfileout;
     saMgr->saProfileMap_[SAID] = saProfilein;
@@ -656,6 +668,7 @@ HWTEST_F(SystemAbilityMgrStubTest, GetSaProfile001, TestSize.Level3)
 HWTEST_F(SystemAbilityMgrStubTest, GetSystemAbility001, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     sptr<IRemoteObject> res = saMgr->GetSystemAbility(INVALID_SAID);
     EXPECT_EQ(res, nullptr);
 }
@@ -668,6 +681,7 @@ HWTEST_F(SystemAbilityMgrStubTest, GetSystemAbility001, TestSize.Level3)
 HWTEST_F(SystemAbilityMgrStubTest, GetSystemAbility002, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     string deviceId = "test";
     sptr<IRemoteObject> res = saMgr->GetSystemAbility(SAID, deviceId);
     EXPECT_EQ(res, nullptr);
@@ -681,6 +695,7 @@ HWTEST_F(SystemAbilityMgrStubTest, GetSystemAbility002, TestSize.Level3)
 HWTEST_F(SystemAbilityMgrStubTest, GetSystemAbilityFromRemote001, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     sptr<IRemoteObject> res = saMgr->GetSystemAbilityFromRemote(INVALID_SAID);
     EXPECT_EQ(res, nullptr);
 }
@@ -693,6 +708,7 @@ HWTEST_F(SystemAbilityMgrStubTest, GetSystemAbilityFromRemote001, TestSize.Level
 HWTEST_F(SystemAbilityMgrStubTest, GetSystemAbilityFromRemote002, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     sptr<IRemoteObject> res = saMgr->GetSystemAbilityFromRemote(SAID);
     EXPECT_EQ(res, nullptr);
 }
@@ -705,6 +721,7 @@ HWTEST_F(SystemAbilityMgrStubTest, GetSystemAbilityFromRemote002, TestSize.Level
 HWTEST_F(SystemAbilityMgrStubTest, GetSystemAbilityFromRemote003, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     SAInfo saInfo;
     saInfo.isDistributed = false;
     saMgr->abilityMap_[SAID] = saInfo;
@@ -721,6 +738,7 @@ HWTEST_F(SystemAbilityMgrStubTest, GetSystemAbilityFromRemote003, TestSize.Level
 HWTEST_F(SystemAbilityMgrStubTest, GetSystemAbilityFromRemote004, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     SAInfo saInfo;
     saInfo.isDistributed = true;
     saInfo.remoteObj = saMgr;
@@ -738,6 +756,7 @@ HWTEST_F(SystemAbilityMgrStubTest, GetSystemAbilityFromRemote004, TestSize.Level
 HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbility001, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     sptr<IRemoteObject> res = saMgr->CheckSystemAbility(INVALID_SAID);
     EXPECT_EQ(res, nullptr);
 }
@@ -750,6 +769,7 @@ HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbility001, TestSize.Level3)
 HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbility002, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     SAInfo saInfo;
     saInfo.remoteObj = saMgr;
     saMgr->abilityMap_[SAID] = saInfo;
@@ -766,6 +786,7 @@ HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbility002, TestSize.Level3)
 HWTEST_F(SystemAbilityMgrStubTest, NotifySystemAbilityChanged001, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     string deviceId = "test";
     int32_t code = 1;
     saMgr->NotifySystemAbilityChanged(SAID, deviceId, code, nullptr);
@@ -780,6 +801,7 @@ HWTEST_F(SystemAbilityMgrStubTest, NotifySystemAbilityChanged001, TestSize.Level
 HWTEST_F(SystemAbilityMgrStubTest, NotifySystemAbilityChanged002, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     sptr<SaStatusChangeMock> testAbility(new SaStatusChangeMock());
     string deviceId = "test";
     int32_t code = 1;
@@ -795,6 +817,7 @@ HWTEST_F(SystemAbilityMgrStubTest, NotifySystemAbilityChanged002, TestSize.Level
 HWTEST_F(SystemAbilityMgrStubTest, FindSystemAbilityNotify001, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     int32_t pid = 1;
     saMgr->listenerMap_[SAID].push_back({nullptr, pid});
     string deviceId = "test";
@@ -812,6 +835,7 @@ HWTEST_F(SystemAbilityMgrStubTest, FindSystemAbilityNotify001, TestSize.Level1)
 HWTEST_F(SystemAbilityMgrStubTest, FindSystemAbilityNotify002, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     saMgr->listenerMap_.clear();
     string deviceId = "test";
     int32_t code = 1;
@@ -828,6 +852,7 @@ HWTEST_F(SystemAbilityMgrStubTest, FindSystemAbilityNotify002, TestSize.Level1)
 HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbility003, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     bool isExist = false;
     sptr<IRemoteObject> res = saMgr->CheckSystemAbility(INVALID_SAID, isExist);
     EXPECT_EQ(res, nullptr);
@@ -841,6 +866,7 @@ HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbility003, TestSize.Level3)
 HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbility004, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     SAInfo saInfo;
     saInfo.remoteObj = saMgr;
     saMgr->abilityMap_[SAID] = saInfo;
@@ -858,6 +884,7 @@ HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbility004, TestSize.Level1)
 HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbility005, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     bool isExist = false;
     sptr<IRemoteObject> res = saMgr->CheckSystemAbility(SAID, isExist);
     EXPECT_EQ(res, nullptr);
@@ -871,6 +898,7 @@ HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbility005, TestSize.Level3)
 HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbility006, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     SystemAbilityManager::AbilityItem abilityItem;
     abilityItem.state = SystemAbilityManager::AbilityState::STARTING;
     saMgr->startingAbilityMap_[SAID] = abilityItem;
@@ -892,6 +920,7 @@ HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbility006, TestSize.Level3)
 HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbility007, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     SystemAbilityManager::AbilityItem abilityItem;
     abilityItem.state = SystemAbilityManager::AbilityState::INIT;
     saMgr->startingAbilityMap_[SAID] = abilityItem;
@@ -916,6 +945,7 @@ HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbility007, TestSize.Level3)
 HWTEST_F(SystemAbilityMgrStubTest, GetSystemProcess001, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     sptr<IRemoteObject> testAbility(new SaStatusChangeMock());
     u16string procName = u"proTest";
     int32_t res = saMgr->AddSystemProcess(procName, testAbility);
@@ -932,6 +962,7 @@ HWTEST_F(SystemAbilityMgrStubTest, GetSystemProcess001, TestSize.Level1)
 HWTEST_F(SystemAbilityMgrStubTest, DoMakeRemoteBinder001, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     sptr<SystemAbilityLoadCallbackMock> callback = nullptr;
     string deviceId = "deviceId";
     auto callingPid = IPCSkeleton::GetCallingPid();
@@ -950,6 +981,7 @@ HWTEST_F(SystemAbilityMgrStubTest, DoMakeRemoteBinder001, TestSize.Level3)
 HWTEST_F(SystemAbilityMgrStubTest, DoMakeRemoteBinder002, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     sptr<SystemAbilityLoadCallbackMock> callback = new SystemAbilityLoadCallbackMock();
     string deviceId = "deviceId";
     auto callingPid = IPCSkeleton::GetCallingPid();
@@ -1043,6 +1075,7 @@ HWTEST_F(SystemAbilityMgrStubTest, GetRunningSystemProcessInner002, TestSize.Lev
 {
     DTEST_LOG << "GetRunningSystemProcessInner002" << std::endl;
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     MessageParcel data;
     MessageParcel reply;
     int32_t ret = saMgr->GetRunningSystemProcessInner(data, reply);
@@ -1059,6 +1092,7 @@ HWTEST_F(SystemAbilityMgrStubTest, GetSystemProcessInfoInner002, TestSize.Level3
 {
     DTEST_LOG << "GetSystemProcessInfoInner002" << std::endl;
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     MessageParcel data;
     MessageParcel reply;
     data.WriteInt32(INVALID_SAID);
@@ -1076,6 +1110,7 @@ HWTEST_F(SystemAbilityMgrStubTest, GetSystemProcessInfoInner003, TestSize.Level3
 {
     DTEST_LOG << "GetSystemProcessInfoInner003" << std::endl;
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     MessageParcel data;
     MessageParcel reply;
     int32_t systemAbilityId = -1;
