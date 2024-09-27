@@ -619,6 +619,11 @@ HWTEST_F(SystemAbilityMgrStubTest, AddOndemandSystemAbilityInner004, TestSize.Le
     EXPECT_EQ(result, ERR_INVALID_VALUE);
 }
 
+/**
+ * @tc.name: AddOnDemandSystemAbilityInfo001
+ * @tc.desc: test AddOnDemandSystemAbilityInfo, map size error!
+ * @tc.type: FUNC
+ */
 HWTEST_F(SystemAbilityMgrStubTest, AddOnDemandSystemAbilityInfo001, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -633,6 +638,11 @@ HWTEST_F(SystemAbilityMgrStubTest, AddOnDemandSystemAbilityInfo001, TestSize.Lev
     EXPECT_EQ(res, ERR_INVALID_VALUE);
 }
 
+/**
+ * @tc.name: AddOnDemandSystemAbilityInfo002
+ * @tc.desc: test AddOnDemandSystemAbilityInfo, onDemand systemAbilityId!
+ * @tc.type: FUNC
+ */
 HWTEST_F(SystemAbilityMgrStubTest, AddOnDemandSystemAbilityInfo002, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -644,6 +654,11 @@ HWTEST_F(SystemAbilityMgrStubTest, AddOnDemandSystemAbilityInfo002, TestSize.Lev
     EXPECT_EQ(res, ERR_OK);
 }
 
+/**
+ * @tc.name: AddOnDemandSystemAbilityInfo003
+ * @tc.desc: test AddOnDemandSystemAbilityInfo!
+ * @tc.type: FUNC
+ */
 HWTEST_F(SystemAbilityMgrStubTest, AddOnDemandSystemAbilityInfo003, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -659,6 +674,11 @@ HWTEST_F(SystemAbilityMgrStubTest, AddOnDemandSystemAbilityInfo003, TestSize.Lev
     EXPECT_EQ(res, ERR_OK);
 }
 
+/**
+ * @tc.name: AddOnDemandSystemAbilityInfo004
+ * @tc.desc: test AddOnDemandSystemAbilityInfo!
+ * @tc.type: FUNC
+ */
 HWTEST_F(SystemAbilityMgrStubTest, AddOnDemandSystemAbilityInfo004, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -675,6 +695,11 @@ HWTEST_F(SystemAbilityMgrStubTest, AddOnDemandSystemAbilityInfo004, TestSize.Lev
     EXPECT_EQ(res, ERR_OK);
 }
 
+/**
+ * @tc.name: StartOnDemandAbility001
+ * @tc.desc: test StartOnDemandAbility!
+ * @tc.type: FUNC
+ */
 HWTEST_F(SystemAbilityMgrStubTest, StartOnDemandAbility001, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -684,6 +709,11 @@ HWTEST_F(SystemAbilityMgrStubTest, StartOnDemandAbility001, TestSize.Level3)
     EXPECT_NE(saMgr, nullptr);
 }
 
+/**
+ * @tc.name: StartOnDemandAbility002
+ * @tc.desc: test StartOnDemandAbility!
+ * @tc.type: FUNC
+ */
 HWTEST_F(SystemAbilityMgrStubTest, StartOnDemandAbility002, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -697,6 +727,11 @@ HWTEST_F(SystemAbilityMgrStubTest, StartOnDemandAbility002, TestSize.Level3)
     EXPECT_NE(saMgr, nullptr);
 }
 
+/**
+ * @tc.name: StartOnDemandAbilityInner001
+ * @tc.desc: test StartOnDemandAbilityInner!
+ * @tc.type: FUNC
+ */
 HWTEST_F(SystemAbilityMgrStubTest, StartOnDemandAbilityInner001, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
