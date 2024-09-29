@@ -143,11 +143,6 @@ HWTEST_F(SystemAbilityMgrStubTest, RemoveSystemAbility005, TestSize.Level3)
     EXPECT_EQ(res, ERR_INVALID_VALUE);
 }
 
-/**
- * @tc.name: RemoveSystemAbility006
- * @tc.desc: test RemoveSystemAbility, abilityDeath_ is nullptr!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, RemoveSystemAbility006, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -159,11 +154,6 @@ HWTEST_F(SystemAbilityMgrStubTest, RemoveSystemAbility006, TestSize.Level3)
     EXPECT_EQ(res, ERR_OK);
 }
 
-/**
- * @tc.name: RemoveSystemAbility007
- * @tc.desc: test RemoveSystemAbility, saId is zero!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, RemoveSystemAbility007, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -176,11 +166,6 @@ HWTEST_F(SystemAbilityMgrStubTest, RemoveSystemAbility007, TestSize.Level3)
     EXPECT_EQ(res, ERR_OK);
 }
 
-/**
- * @tc.name: UnSubscribeSystemAbility001
- * @tc.desc: test UnSubscribeSystemAbility, UnSubscribeSystemAbility systemAbilityId or listener invalid!!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, UnSubscribeSystemAbility001, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -191,11 +176,6 @@ HWTEST_F(SystemAbilityMgrStubTest, UnSubscribeSystemAbility001, TestSize.Level1)
     EXPECT_EQ(res, ERR_INVALID_VALUE);
 }
 
-/**
- * @tc.name: UnSubscribeSystemAbility002
- * @tc.desc: test UnSubscribeSystemAbility, UnSubscribeSystemAbility systemAbilityId or listener invalid!!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, UnSubscribeSystemAbility002, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -208,11 +188,6 @@ HWTEST_F(SystemAbilityMgrStubTest, UnSubscribeSystemAbility002, TestSize.Level1)
     EXPECT_EQ(res, ERR_INVALID_VALUE);
 }
 
-/**
- * @tc.name: UnSubscribeSystemAbility003
- * @tc.desc: test UnSubscribeSystemAbility, UnSubscribeSystemAbility systemAbilityId or listener invalid!!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, UnSubscribeSystemAbility003, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -223,11 +198,6 @@ HWTEST_F(SystemAbilityMgrStubTest, UnSubscribeSystemAbility003, TestSize.Level1)
     EXPECT_EQ(res, ERR_INVALID_VALUE);
 }
 
-/**
- * @tc.name: UnSubscribeSystemAbility004
- * @tc.desc: test UnSubscribeSystemAbility
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, UnSubscribeSystemAbility004, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -243,11 +213,6 @@ HWTEST_F(SystemAbilityMgrStubTest, UnSubscribeSystemAbility004, TestSize.Level1)
     EXPECT_EQ(res, ERR_OK);
 }
 
-/**
- * @tc.name: UnSubscribeSystemAbility005
- * @tc.desc: test UnSubscribeSystemAbility
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, UnSubscribeSystemAbility005, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -260,11 +225,6 @@ HWTEST_F(SystemAbilityMgrStubTest, UnSubscribeSystemAbility005, TestSize.Level3)
     EXPECT_EQ(res, ERR_OK);
 }
 
-/**
- * @tc.name: RemoveSystemProcess001
- * @tc.desc: test RemoveSystemProcess, return ERR_INVALID_VALUE
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, RemoveSystemProcess001, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();

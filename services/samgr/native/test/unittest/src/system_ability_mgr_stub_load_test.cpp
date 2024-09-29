@@ -221,11 +221,6 @@ HWTEST_F(SystemAbilityMgrStubTest, LoadRemoteSystemAbilityInner002, TestSize.Lev
     EXPECT_EQ(result, ERR_INVALID_VALUE);
 }
 
-/**
- * @tc.name: LoadRemoteSystemAbilityInner003
- * @tc.desc: test LoadRemoteSystemAbilityInner, read callback failed!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, LoadRemoteSystemAbilityInner003, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -239,11 +234,6 @@ HWTEST_F(SystemAbilityMgrStubTest, LoadRemoteSystemAbilityInner003, TestSize.Lev
     EXPECT_EQ(result, ERR_INVALID_VALUE);
 }
 
-/**
- * @tc.name: LoadRemoteSystemAbilityInner004
- * @tc.desc: test LoadRemoteSystemAbilityInner!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, LoadRemoteSystemAbilityInner004, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -259,11 +249,6 @@ HWTEST_F(SystemAbilityMgrStubTest, LoadRemoteSystemAbilityInner004, TestSize.Lev
     EXPECT_EQ(result, ERR_OK);
 }
 
-/**
- * @tc.name: LoadRemoteSystemAbilityInner005
- * @tc.desc: test LoadRemoteSystemAbilityInner, systemAbilityId invalid!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, LoadRemoteSystemAbilityInner005, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -275,11 +260,6 @@ HWTEST_F(SystemAbilityMgrStubTest, LoadRemoteSystemAbilityInner005, TestSize.Lev
     EXPECT_EQ(result, ERR_INVALID_VALUE);
 }
 
-/**
- * @tc.name: InitSaProfile001
- * @tc.desc: test InitSaProfile! InitSaProfile.
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, InitSaProfile001, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -288,11 +268,6 @@ HWTEST_F(SystemAbilityMgrStubTest, InitSaProfile001, TestSize.Level1)
     EXPECT_NE(saMgr->workHandler_, nullptr);
 }
 
-/**
- * @tc.name: InitSaProfile002
- * @tc.desc: test InitSaProfile! parseHandler_ not init!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, InitSaProfile002, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -301,11 +276,6 @@ HWTEST_F(SystemAbilityMgrStubTest, InitSaProfile002, TestSize.Level3)
     EXPECT_EQ(saMgr->workHandler_, nullptr);
 }
 
-/**
- * @tc.name: GetSaProfile001
- * @tc.desc: test GetSaProfile! return true
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, GetSaProfile001, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -317,11 +287,6 @@ HWTEST_F(SystemAbilityMgrStubTest, GetSaProfile001, TestSize.Level3)
     EXPECT_EQ(res, true);
 }
 
-/**
- * @tc.name: GetSystemAbility001
- * @tc.desc: test GetSystemAbility! return nullptr
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, GetSystemAbility001, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -329,11 +294,6 @@ HWTEST_F(SystemAbilityMgrStubTest, GetSystemAbility001, TestSize.Level3)
     EXPECT_EQ(res, nullptr);
 }
 
-/**
- * @tc.name: GetSystemAbility002
- * @tc.desc: test GetSystemAbility! return nullptr
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, GetSystemAbility002, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -342,11 +302,6 @@ HWTEST_F(SystemAbilityMgrStubTest, GetSystemAbility002, TestSize.Level3)
     EXPECT_EQ(res, nullptr);
 }
 
-/**
- * @tc.name: GetSystemAbilityFromRemote001
- * @tc.desc: test GetSystemAbilityFromRemote! GetSystemAbilityFromRemote invalid!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, GetSystemAbilityFromRemote001, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -597,11 +552,6 @@ HWTEST_F(SystemAbilityMgrStubTest, AddOnDemandSystemAbilityInfo001, TestSize.Lev
     EXPECT_EQ(res, ERR_INVALID_VALUE);
 }
 
-/**
- * @tc.name: AddOnDemandSystemAbilityInfo002
- * @tc.desc: test AddOnDemandSystemAbilityInfo, onDemand systemAbilityId!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, AddOnDemandSystemAbilityInfo002, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -612,11 +562,6 @@ HWTEST_F(SystemAbilityMgrStubTest, AddOnDemandSystemAbilityInfo002, TestSize.Lev
     EXPECT_EQ(res, ERR_OK);
 }
 
-/**
- * @tc.name: AddOnDemandSystemAbilityInfo003
- * @tc.desc: test AddOnDemandSystemAbilityInfo!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, AddOnDemandSystemAbilityInfo003, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -631,11 +576,6 @@ HWTEST_F(SystemAbilityMgrStubTest, AddOnDemandSystemAbilityInfo003, TestSize.Lev
     EXPECT_EQ(res, ERR_OK);
 }
 
-/**
- * @tc.name: AddOnDemandSystemAbilityInfo004
- * @tc.desc: test AddOnDemandSystemAbilityInfo!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, AddOnDemandSystemAbilityInfo004, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -651,11 +591,6 @@ HWTEST_F(SystemAbilityMgrStubTest, AddOnDemandSystemAbilityInfo004, TestSize.Lev
     EXPECT_EQ(res, ERR_OK);
 }
 
-/**
- * @tc.name: StartOnDemandAbility003
- * @tc.desc: test StartOnDemandAbility!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, StartOnDemandAbility003, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -667,11 +602,6 @@ HWTEST_F(SystemAbilityMgrStubTest, StartOnDemandAbility003, TestSize.Level3)
     EXPECT_EQ(res, ERR_INVALID_VALUE);
 }
 
-/**
- * @tc.name: CheckSystemAbility003
- * @tc.desc: test CheckSystemAbility!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbility003, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -680,11 +610,6 @@ HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbility003, TestSize.Level3)
     EXPECT_EQ(res, nullptr);
 }
 
-/**
- * @tc.name: CheckSystemAbility004
- * @tc.desc: test CheckSystemAbility!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbility004, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -697,11 +622,6 @@ HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbility004, TestSize.Level1)
     EXPECT_NE(res, nullptr);
 }
 
-/**
- * @tc.name: CheckSystemAbility005
- * @tc.desc: test CheckSystemAbility!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbility005, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -710,11 +630,6 @@ HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbility005, TestSize.Level3)
     EXPECT_EQ(res, nullptr);
 }
 
-/**
- * @tc.name: CheckSystemAbility006
- * @tc.desc: test CheckSystemAbility!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbility006, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -731,11 +646,6 @@ HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbility006, TestSize.Level3)
     EXPECT_EQ(isExist, true);
 }
 
-/**
- * @tc.name: CheckSystemAbility007
- * @tc.desc: test CheckSystemAbility!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbility007, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -755,11 +665,6 @@ HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbility007, TestSize.Level3)
     EXPECT_EQ(isExist, true);
 }
 
-/**
- * @tc.name: SubscribeSystemAbility001
- * @tc.desc: test SubscribeSystemAbility, systemAbilityId or listener invalid!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, SubscribeSystemAbility001, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -768,11 +673,6 @@ HWTEST_F(SystemAbilityMgrStubTest, SubscribeSystemAbility001, TestSize.Level1)
     EXPECT_EQ(res, ERR_INVALID_VALUE);
 }
 
-/**
- * @tc.name: SubscribeSystemAbility002
- * @tc.desc: test SubscribeSystemAbility, systemAbilityId or listener invalid!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, SubscribeSystemAbility002, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -781,11 +681,6 @@ HWTEST_F(SystemAbilityMgrStubTest, SubscribeSystemAbility002, TestSize.Level1)
     EXPECT_EQ(res, ERR_INVALID_VALUE);
 }
 
-/**
- * @tc.name: SubscribeSystemAbility003
- * @tc.desc: test SubscribeSystemAbility, systemAbilityId or listener invalid!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, SubscribeSystemAbility003, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -794,11 +689,6 @@ HWTEST_F(SystemAbilityMgrStubTest, SubscribeSystemAbility003, TestSize.Level1)
     EXPECT_EQ(res, ERR_INVALID_VALUE);
 }
 
-/**
- * @tc.name: SubscribeSystemAbility004
- * @tc.desc: test SubscribeSystemAbility, already exist listener!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, SubscribeSystemAbility004, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -808,11 +698,6 @@ HWTEST_F(SystemAbilityMgrStubTest, SubscribeSystemAbility004, TestSize.Level3)
     EXPECT_EQ(res, ERR_OK);
 }
 
-/**
- * @tc.name: AddSystemAbility001
- * @tc.desc: test AddSystemAbility, input params is invalid
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, AddSystemAbility001, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();

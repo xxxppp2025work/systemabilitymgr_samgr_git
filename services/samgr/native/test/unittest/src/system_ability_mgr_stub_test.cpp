@@ -107,11 +107,6 @@ void SystemAbilityMgrStubTest::AddSystemAbilityContext(int32_t systemAbilityId, 
     saMgr->abilityStateScheduler_->abilityContextMap_[systemAbilityId] = abilityContext;
 }
 
-/**
- * @tc.name: OnRemoteRequest001
- * @tc.desc: test OnRemoteRequest, code not exist
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, OnRemoteRequest001, TestSize.Level4)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -124,11 +119,6 @@ HWTEST_F(SystemAbilityMgrStubTest, OnRemoteRequest001, TestSize.Level4)
     EXPECT_EQ(result, IPC_STUB_UNKNOW_TRANS_ERR);
 }
 
-/**
- * @tc.name: ListSystemAbilityInner001
- * @tc.desc: test ListSystemAbilityInner, permission denied!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, ListSystemAbilityInner001, TestSize.Level4)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -139,11 +129,6 @@ HWTEST_F(SystemAbilityMgrStubTest, ListSystemAbilityInner001, TestSize.Level4)
     EXPECT_EQ(result, ERR_PERMISSION_DENIED);
 }
 
-/**
- * @tc.name: SubsSystemAbilityInner001
- * @tc.desc: test SubsSystemAbilityInner, permission denied!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, SubsSystemAbilityInner001, TestSize.Level4)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -154,11 +139,6 @@ HWTEST_F(SystemAbilityMgrStubTest, SubsSystemAbilityInner001, TestSize.Level4)
     EXPECT_EQ(result, ERR_NULL_OBJECT);
 }
 
-/**
- * @tc.name: UnSubsSystemAbilityInner001
- * @tc.desc: test UnSubsSystemAbilityInner, permission denied!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, UnSubsSystemAbilityInner001, TestSize.Level4)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -169,11 +149,6 @@ HWTEST_F(SystemAbilityMgrStubTest, UnSubsSystemAbilityInner001, TestSize.Level4)
     EXPECT_EQ(result, ERR_NULL_OBJECT);
 }
 
-/**
- * @tc.name: CheckRemtSystemAbilityInner001
- * @tc.desc: test CheckRemtSystemAbilityInner, permission denied!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, CheckRemtSystemAbilityInner001, TestSize.Level4)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -184,11 +159,6 @@ HWTEST_F(SystemAbilityMgrStubTest, CheckRemtSystemAbilityInner001, TestSize.Leve
     EXPECT_EQ(result, ERR_PERMISSION_DENIED);
 }
 
-/**
- * @tc.name: AddOndemandSystemAbilityInner001
- * @tc.desc: test AddOndemandSystemAbilityInner, permission denied!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, AddOndemandSystemAbilityInner001, TestSize.Level4)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -199,11 +169,6 @@ HWTEST_F(SystemAbilityMgrStubTest, AddOndemandSystemAbilityInner001, TestSize.Le
     EXPECT_EQ(result, ERR_PERMISSION_DENIED);
 }
 
-/**
- * @tc.name: RemoveSystemAbilityInner001
- * @tc.desc: test RemoveSystemAbilityInner, permission denied!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, RemoveSystemAbilityInner001, TestSize.Level4)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -214,12 +179,6 @@ HWTEST_F(SystemAbilityMgrStubTest, RemoveSystemAbilityInner001, TestSize.Level4)
     EXPECT_EQ(result, ERR_PERMISSION_DENIED);
 }
 
-/**
- * @tc.name: Test GetSystemProcessInfoInner001
- * @tc.desc: GetSystemProcessInfoInner001, permission denied!
- * @tc.type: FUNC
- * @tc.require: I7VQQG
- */
 HWTEST_F(SystemAbilityMgrStubTest, GetSystemProcessInfoInner001, TestSize.Level3)
 {
     DTEST_LOG << "GetSystemProcessInfoInner001" << std::endl;
@@ -230,12 +189,6 @@ HWTEST_F(SystemAbilityMgrStubTest, GetSystemProcessInfoInner001, TestSize.Level3
     EXPECT_EQ(ret, ERR_PERMISSION_DENIED);
 }
 
-/**
- * @tc.name: Test GetRunningSystemProcessInner001
- * @tc.desc: GetRunningSystemProcessInner001, permission denied!
- * @tc.type: FUNC
- * @tc.require: I6H10P
- */
 HWTEST_F(SystemAbilityMgrStubTest, GetRunningSystemProcessInner001, TestSize.Level3)
 {
     DTEST_LOG << "GetRunningSystemProcessInner001" << std::endl;
@@ -246,12 +199,6 @@ HWTEST_F(SystemAbilityMgrStubTest, GetRunningSystemProcessInner001, TestSize.Lev
     EXPECT_EQ(ret, ERR_PERMISSION_DENIED);
 }
 
-/**
- * @tc.name: Test UnSubscribeSystemProcessInner001
- * @tc.desc: UnSubscribeSystemProcessInner001, permission denied!
- * @tc.type: FUNC
- * @tc.require: I6H10P
- */
 HWTEST_F(SystemAbilityMgrStubTest, UnSubscribeSystemProcessInner001, TestSize.Level3)
 {
     DTEST_LOG << "UnSubscribeSystemProcessInner001" << std::endl;
@@ -262,12 +209,6 @@ HWTEST_F(SystemAbilityMgrStubTest, UnSubscribeSystemProcessInner001, TestSize.Le
     EXPECT_EQ(ret, ERR_PERMISSION_DENIED);
 }
 
-/**
- * @tc.name: Test GetOnDemandPolicyInner001
- * @tc.desc: GetOnDemandPolicyInner001
- * @tc.type: FUNC
- * @tc.require: I6T116
- */
 HWTEST_F(SystemAbilityMgrStubTest, GetOnDemandPolicyInner001, TestSize.Level3)
 {
     DTEST_LOG << "GetOnDemandPolicyInner001" << std::endl;
