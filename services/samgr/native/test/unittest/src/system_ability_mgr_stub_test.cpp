@@ -37,1021 +37,660 @@ using namespace OHOS;
 namespace OHOS {
 namespace {
 
+const std::u16string SAMANAGER_INTERFACE_TOKEN = u"ohos.samgr.accessToken";
 const string DEFAULT_LOAD_NAME = "loadevent";
 constexpr uint32_t SAID = 1499;
 constexpr int64_t DEFAULT_EVENTID = 0;
 constexpr int32_t INVALID_SAID = -1;
+constexpr uint32_t INVALID_CODE = 50;
 }
 
-/**
- * @tc.name: AddSystemAbility001
- * @tc.desc: test AddSystemAbility, input params is invalid
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrStubTest, AddSystemAbility001, TestSize.Level1)
+void SystemProcessStatusChange::OnSystemProcessStarted(SystemProcessInfo& systemProcessInfo)
+{
+    cout << "OnSystemProcessStarted, processName: ";
+}
+
+void SystemProcessStatusChange::OnSystemProcessStopped(SystemProcessInfo& systemProcessInfo)
+{
+    cout << "OnSystemProcessStopped, processName: ";
+}
+
+void SystemAbilityMgrStubTest::SetUpTestCase()
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     EXPECT_TRUE(saMgr != nullptr);
-    sptr<IRemoteObject> testAbility(new SaStatusChangeMock());
-    SystemAbilityManager::SAExtraProp extraProp;
-    int32_t res = saMgr->AddSystemAbility(INVALID_SAID, testAbility, extraProp);
-    saMgr->workHandler_ = nullptr;
-    saMgr->SendSystemAbilityRemovedMsg(SAID);
-    EXPECT_EQ(res, ERR_INVALID_VALUE);
+    saMgr->abilityStateScheduler_ = std::make_shared<SystemAbilityStateScheduler>();
+    std::list<SaProfile> saProfiles;
+    saMgr->abilityStateScheduler_->Init(saProfiles);
+    DTEST_LOG << "SetUpTestCase" << std::endl;
 }
 
-/**
- * @tc.name: AddSystemAbility002
- * @tc.desc: test AddSystemAbility, input params is invalid, work handler not initialized
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrStubTest, AddSystemAbility002, TestSize.Level1)
+void SystemAbilityMgrStubTest::TearDownTestCase()
+{
+    DTEST_LOG << "TearDownTestCase" << std::endl;
+}
+
+void SystemAbilityMgrStubTest::SetUp()
+{
+    DTEST_LOG << "SetUp" << std::endl;
+}
+
+void SystemAbilityMgrStubTest::TearDown()
+{
+    DTEST_LOG << "TearDown" << std::endl;
+}
+
+void SystemAbilityMgrStubTest::AddSystemAbilityContext(int32_t systemAbilityId, const std::u16string& processName)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     EXPECT_TRUE(saMgr != nullptr);
-    sptr<IRemoteObject> testAbility(nullptr);
-    SystemAbilityManager::SAExtraProp extraProp;
-    int32_t res = saMgr->AddSystemAbility(SAID, testAbility, extraProp);
-    u16string name;
-    string srcDeviceId;
-    sptr<SystemAbilityLoadCallbackMock> callback = new SystemAbilityLoadCallbackMock();
-    saMgr->SendCheckLoadedMsg(SAID, name, srcDeviceId, callback);
-    saMgr->SendLoadedSystemAbilityMsg(SAID, testAbility, callback);
-    EXPECT_EQ(res, ERR_INVALID_VALUE);
+    EXPECT_TRUE(saMgr->abilityStateScheduler_ != nullptr);
+    std::unique_lock<std::shared_mutex> processWriteLock(saMgr->abilityStateScheduler_->processMapLock_);
+    if (saMgr->abilityStateScheduler_->processContextMap_.count(processName) == 0) {
+        auto processContext = std::make_shared<SystemProcessContext>();
+        processContext->processName = processName;
+        processContext->abilityStateCountMap[SystemAbilityState::NOT_LOADED] = 0;
+        processContext->abilityStateCountMap[SystemAbilityState::LOADING] = 0;
+        processContext->abilityStateCountMap[SystemAbilityState::LOADED] = 0;
+        processContext->abilityStateCountMap[SystemAbilityState::UNLOADABLE] = 0;
+        processContext->abilityStateCountMap[SystemAbilityState::UNLOADING] = 0;
+        saMgr->abilityStateScheduler_->processContextMap_[processName] = processContext;
+    }
+    saMgr->abilityStateScheduler_->processContextMap_[processName]->saList.push_back(systemAbilityId);
+    saMgr->abilityStateScheduler_->processContextMap_[processName]
+        ->abilityStateCountMap[SystemAbilityState::NOT_LOADED]++;
+
+    auto abilityContext = std::make_shared<SystemAbilityContext>();
+    abilityContext->systemAbilityId = systemAbilityId;
+    abilityContext->ownProcessContext = saMgr->abilityStateScheduler_->processContextMap_[processName];
+    std::unique_lock<std::shared_mutex> abiltyWriteLock(saMgr->abilityStateScheduler_->abiltyMapLock_);
+    saMgr->abilityStateScheduler_->abilityContextMap_[systemAbilityId] = abilityContext;
 }
 
 /**
- * @tc.name: AddSystemAbility003
- * @tc.desc: test AddSystemAbility, input params is invalid
+ * @tc.name: OnRemoteRequest001
+ * @tc.desc: test OnRemoteRequest, code not exist
  * @tc.type: FUNC
  */
-HWTEST_F(SystemAbilityMgrStubTest, AddSystemAbility003, TestSize.Level1)
+HWTEST_F(SystemAbilityMgrStubTest, OnRemoteRequest001, TestSize.Level4)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     EXPECT_TRUE(saMgr != nullptr);
-    sptr<IRemoteObject> testAbility(nullptr);
-    SystemAbilityManager::SAExtraProp extraProp;
-    int32_t res = saMgr->AddSystemAbility(INVALID_SAID, testAbility, extraProp);
-    saMgr->workHandler_ = make_shared<FFRTHandler>("workHandler3");
-    u16string name;
-    string srcDeviceId;
-    sptr<SystemAbilityLoadCallbackMock> callback = new SystemAbilityLoadCallbackMock();
-    saMgr->SendCheckLoadedMsg(SAID, name, srcDeviceId, callback);
-    EXPECT_EQ(res, ERR_INVALID_VALUE);
-    saMgr->workHandler_->CleanFfrt();
-    saMgr->workHandler_ = nullptr;
-}
-
-/**
- * @tc.name: AddSystemAbility004
- * @tc.desc: test AddSystemAbility, return ERR_OK,SendCheckLoadedMsg SA loaded
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrStubTest, AddSystemAbility004, TestSize.Level3)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    sptr<IRemoteObject> testAbility(new SaStatusChangeMock());
-    SystemAbilityManager::SAExtraProp extraProp;
-    extraProp.isDistributed = false;
-    saMgr->dBinderService_ = nullptr;
-    int32_t res = saMgr->AddSystemAbility(SAID, testAbility, extraProp);
-    saMgr->dBinderService_ = DBinderService::GetInstance();
-    u16string name;
-    string srcDeviceId;
-    sptr<SystemAbilityLoadCallbackMock> callback = new SystemAbilityLoadCallbackMock();
-    SAInfo saInfo;
-    saMgr->abilityMap_[SAID] = saInfo;
-    saMgr->SendCheckLoadedMsg(SAID, name, srcDeviceId, callback);
-    EXPECT_EQ(res, ERR_OK);
-}
-
-/**
- * @tc.name: AddSystemAbility005
- * @tc.desc: test AddSystemAbility, return ERR_OK
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrStubTest, AddSystemAbility005, TestSize.Level3)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    saMgr->workHandler_ = make_shared<FFRTHandler>("workHandler");
-    sptr<IRemoteObject> testAbility(new SaStatusChangeMock());
-    SystemAbilityManager::SAExtraProp extraProp;
-    saMgr->dBinderService_ = nullptr;
-    int32_t res = saMgr->AddSystemAbility(SOFTBUS_SERVER_SA_ID, testAbility, extraProp);
-    saMgr->dBinderService_ = DBinderService::GetInstance();
-    u16string name = u"test";
-    string srcDeviceId;
-    int64_t id = 1;
-    saMgr->startingProcessMap_[name] = id;
-    saMgr->startingAbilityMap_.clear();
-    sptr<SystemAbilityLoadCallbackMock> callback = new SystemAbilityLoadCallbackMock();
-    saMgr->CleanCallbackForLoadFailed(SAID, name, srcDeviceId, callback);
-    EXPECT_EQ(res, ERR_OK);
-}
-
-/**
- * @tc.name: AddSystemAbility006
- * @tc.desc: test AddSystemAbility, return ERR_OK
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrStubTest, AddSystemAbility006, TestSize.Level3)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    saMgr->workHandler_ = make_shared<FFRTHandler>("workHandler");
-    sptr<IRemoteObject> testAbility(new SaStatusChangeMock());
-    SystemAbilityManager::SAExtraProp extraProp;
-    saMgr->rpcCallbackImp_ = nullptr;
-    int32_t res = saMgr->AddSystemAbility(SOFTBUS_SERVER_SA_ID, testAbility, extraProp);
-    saMgr->rpcCallbackImp_ = make_shared<RpcCallbackImp>();
-    u16string name = u"test";
-    string srcDeviceId = "srcDeviceId";
-    saMgr->startingProcessMap_.clear();
-    sptr<SystemAbilityLoadCallbackMock> callback = new SystemAbilityLoadCallbackMock();
-    SystemAbilityManager::AbilityItem abilityItem;
-    abilityItem.callbackMap[srcDeviceId].push_back(make_pair(callback, SAID));
-    saMgr->startingAbilityMap_[SAID] = abilityItem;
-    saMgr->CleanCallbackForLoadFailed(SAID, name, srcDeviceId, callback);
-    EXPECT_EQ(res, ERR_OK);
-}
-
-/**
- * @tc.name: AddSystemProcess001
- * @tc.desc: test AddSystemProcess, return ERR_INVALID_VALUE
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrStubTest, AddSystemProcess001, TestSize.Level1)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    saMgr->workHandler_ = make_shared<FFRTHandler>("workHandler");
-    sptr<IRemoteObject> testAbility(new SaStatusChangeMock());
-    u16string procName = u"";
-    int32_t res = saMgr->AddSystemProcess(procName, testAbility);
-    u16string name = u"test";
-    string srcDeviceId = "srcDeviceId";
-    saMgr->startingProcessMap_.clear();
-    sptr<SystemAbilityLoadCallbackMock> callbackOne = new SystemAbilityLoadCallbackMock();
-    sptr<SystemAbilityLoadCallbackMock> callbackTwo = new SystemAbilityLoadCallbackMock();
-    SystemAbilityManager::AbilityItem abilityItem;
-    abilityItem.callbackMap[srcDeviceId].push_back(make_pair(callbackOne, SAID));
-    abilityItem.callbackMap[srcDeviceId].push_back(make_pair(callbackTwo, SAID));
-    saMgr->startingAbilityMap_[SAID] = abilityItem;
-    saMgr->CleanCallbackForLoadFailed(SAID, name, srcDeviceId, callbackOne);
-    EXPECT_EQ(res, ERR_INVALID_VALUE);
-}
-
-/**
- * @tc.name: AddSystemProcess002
- * @tc.desc: test AddSystemProcess, return ERR_INVALID_VALUE
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrStubTest, AddSystemProcess002, TestSize.Level1)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    saMgr->workHandler_ = make_shared<FFRTHandler>("workHandler");
-    sptr<IRemoteObject> testAbility(nullptr);
-    u16string procName = u"proname";
-    int32_t res = saMgr->AddSystemProcess(procName, testAbility);
-    sptr<SystemAbilityLoadCallbackMock> callback = new SystemAbilityLoadCallbackMock();
-    saMgr->SendLoadedSystemAbilityMsg(SAID, testAbility, callback);
-    u16string name = u"test";
-    string srcDeviceId = "srcDeviceId";
-    saMgr->startingProcessMap_.clear();
-    sptr<SystemAbilityLoadCallbackMock> callbackOne = new SystemAbilityLoadCallbackMock();
-    sptr<SystemAbilityLoadCallbackMock> callbackTwo = new SystemAbilityLoadCallbackMock();
-    SystemAbilityManager::AbilityItem abilityItem;
-    abilityItem.callbackMap[srcDeviceId].push_back(make_pair(callbackOne, SAID));
-    abilityItem.callbackMap[srcDeviceId].push_back(make_pair(callbackTwo, SAID));
-    saMgr->startingAbilityMap_[SAID] = abilityItem;
-    saMgr->CleanCallbackForLoadFailed(SAID, name, srcDeviceId, callbackTwo);
-    EXPECT_EQ(res, ERR_INVALID_VALUE);
-}
-
-/**
- * @tc.name: RemoveSystemProcess001
- * @tc.desc: test RemoveSystemProcess, return ERR_INVALID_VALUE
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrStubTest, RemoveSystemProcess001, TestSize.Level1)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    saMgr->workHandler_ = make_shared<FFRTHandler>("workHandler");
-    sptr<IRemoteObject> testAbility(nullptr);
-    int32_t res = saMgr->RemoveSystemProcess(testAbility);
-    saMgr->NotifySystemAbilityLoadFail(SAID, nullptr);
-    u16string name = u"test";
-    string srcDeviceId = "srcDeviceId";
-    saMgr->startingProcessMap_.clear();
-    sptr<SystemAbilityLoadCallbackMock> callback = new SystemAbilityLoadCallbackMock();
-    SystemAbilityManager::AbilityItem abilityItem;
-    saMgr->startingAbilityMap_[SAID] = abilityItem;
-    saMgr->CleanCallbackForLoadFailed(SAID, name, srcDeviceId, callback);
-    EXPECT_EQ(res, ERR_INVALID_VALUE);
-}
-
-/**
- * @tc.name: RemoveSystemProcess002
- * @tc.desc: test RemoveSystemProcess, return ERR_OK
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrStubTest, RemoveSystemProcess002, TestSize.Level3)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    sptr<IRemoteObject> testAbility(new SaStatusChangeMock());
-    u16string procName = u"proname";
-    int32_t res = saMgr->AddSystemProcess(procName, testAbility);
-    EXPECT_EQ(res, ERR_OK);
-    saMgr->systemProcessDeath_ = nullptr;
-    res = saMgr->RemoveSystemProcess(testAbility);
-    sptr<SystemAbilityLoadCallbackMock> callback = new SystemAbilityLoadCallbackMock();
-    saMgr->NotifySystemAbilityLoadFail(SAID, callback);
-    EXPECT_EQ(res, ERR_OK);
-}
-
-/**
- * @tc.name: RemoveSystemProcess003
- * @tc.desc: test RemoveSystemProcess, return ERR_INVALID_VALUE
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrStubTest, RemoveSystemProcess003, TestSize.Level3)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    sptr<IRemoteObject> testAbility(new SaStatusChangeMock());
-    saMgr->systemProcessMap_.clear();
-    int32_t res = saMgr->RemoveSystemProcess(testAbility);
-    EXPECT_EQ(res, ERR_INVALID_VALUE);
-}
-
-/**
- * @tc.name: GetSystemProcess001
- * @tc.desc: test GetSystemProcess, process found
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrStubTest, GetSystemProcess001, TestSize.Level1)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    sptr<IRemoteObject> testAbility(new SaStatusChangeMock());
-    u16string procName = u"proTest";
-    int32_t res = saMgr->AddSystemProcess(procName, testAbility);
-    EXPECT_EQ(res, ERR_OK);
-    sptr<IRemoteObject> resObj = saMgr->GetSystemProcess(procName);
-    EXPECT_NE(resObj, nullptr);
-}
-
-/**
- * @tc.name: StartingSystemProcess001
- * @tc.desc: test StartingSystemProcess, process already starting!
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrStubTest, StartingSystemProcess001, TestSize.Level1)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    u16string procName = u"proTest";
-    saMgr->startingProcessMap_.clear();
-    int countNum = 2;
-    saMgr->startingProcessMap_[procName] = countNum;
-    OnDemandEvent defaultevent = {DEFAULT_EVENTID, DEFAULT_LOAD_NAME, ""};
-    int32_t res = saMgr->StartingSystemProcess(procName, SAID, defaultevent);
-    EXPECT_EQ(res, ERR_OK);
-}
-
-/**
- * @tc.name: StartingSystemProcess002
- * @tc.desc: test StartingSystemProcess, return ERR_OK!
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrStubTest, StartingSystemProcess002, TestSize.Level1)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    sptr<IRemoteObject> testAbility(new SaStatusChangeMock());
-    u16string procName = u"proTest";
-    saMgr->startingProcessMap_.clear();
-    saMgr->systemProcessMap_[procName] = testAbility;
-    OnDemandEvent defaultevent = {DEFAULT_EVENTID, DEFAULT_LOAD_NAME, ""};
-    int32_t res = saMgr->StartingSystemProcess(procName, SAID, defaultevent);
-    EXPECT_EQ(res, ERR_OK);
-}
-
-/**
- * @tc.name: LoadSystemAbilityFromRpc001
- * @tc.desc: test LoadSystemAbilityFromRpc, not supported!
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrStubTest, LoadSystemAbilityFromRpc001, TestSize.Level1)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    SaProfile saProfile;
-    string srcDeviceId;
-    sptr<SystemAbilityLoadCallbackMock> callback = new SystemAbilityLoadCallbackMock();
-    saMgr->saProfileMap_.clear();
-    bool res = saMgr->LoadSystemAbilityFromRpc(srcDeviceId, SAID, callback);
-    EXPECT_FALSE(res);
-}
-
-/**
- * @tc.name: LoadSystemAbilityFromRpc002
- * @tc.desc: test LoadSystemAbilityFromRpc, not distributed!
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrStubTest, LoadSystemAbilityFromRpc002, TestSize.Level1)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    CommonSaProfile saProfile;
-    saProfile.distributed = false;
-    string srcDeviceId;
-    sptr<SystemAbilityLoadCallbackMock> callback = new SystemAbilityLoadCallbackMock();
-    saMgr->saProfileMap_[SAID] = saProfile;
-    bool res = saMgr->LoadSystemAbilityFromRpc(srcDeviceId, SAID, callback);
-    EXPECT_FALSE(res);
-}
-
-/**
- * @tc.name: LoadSystemAbilityFromRpc003
- * @tc.desc: test LoadSystemAbilityFromRpc, return true!
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrStubTest, LoadSystemAbilityFromRpc003, TestSize.Level3)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    sptr<IRemoteObject> testAbility(new SaStatusChangeMock());
-    sptr<SystemAbilityLoadCallbackMock> callback = new SystemAbilityLoadCallbackMock();
-    CommonSaProfile saProfile;
-    saProfile.distributed = true;
-    SAInfo saInfo;
-    saInfo.remoteObj = testAbility;
-    string srcDeviceId;
-    saMgr->saProfileMap_[SAID] = saProfile;
-    saMgr->abilityMap_[SAID] = saInfo;
-    AddSystemAbilityContext(SAID, u"listen_test");
-    bool res = saMgr->LoadSystemAbilityFromRpc(srcDeviceId, SAID, callback);
-    saMgr->abilityStateScheduler_->processContextMap_.clear();
-    saMgr->abilityStateScheduler_->abilityContextMap_.clear();
-    EXPECT_TRUE(res);
-}
-
-/**
- * @tc.name: LoadSystemAbilityFromRpc004
- * @tc.desc: test LoadSystemAbilityFromRpc, return true!
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrStubTest, LoadSystemAbilityFromRpc004, TestSize.Level3)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    sptr<SystemAbilityLoadCallbackMock> callback = new SystemAbilityLoadCallbackMock();
-    CommonSaProfile saProfile;
-    u16string procName = u"procname";
-    int countNum = 2;
-    saProfile.distributed = true;
-    saProfile.process = procName;
-    SAInfo saInfo;
-    SystemAbilityManager::AbilityItem abilityItem;
-    saInfo.remoteObj = nullptr;
-    string srcDeviceId = "srcDeviceId";
-    saMgr->saProfileMap_[SAID] = saProfile;
-    saMgr->abilityMap_[SAID] = saInfo;
-    saMgr->startingAbilityMap_[SAID] = abilityItem;
-    saMgr->startingProcessMap_[procName] = countNum;
-    AddSystemAbilityContext(SAID, procName);
-    bool res = saMgr->LoadSystemAbilityFromRpc(srcDeviceId, SAID, callback);
-    saMgr->abilityStateScheduler_->processContextMap_.clear();
-    saMgr->abilityStateScheduler_->abilityContextMap_.clear();
-    EXPECT_TRUE(res);
-}
-
-/**
- * @tc.name: LoadSystemAbilityFromRpc005
- * @tc.desc: test LoadSystemAbilityFromRpc, LoadSystemAbility said or callback invalid!!
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrStubTest, LoadSystemAbilityFromRpc005, TestSize.Level1)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    sptr<SystemAbilityLoadCallbackMock> callback = nullptr;
-    string srcDeviceId = "srcDeviceId";
-    bool res = saMgr->LoadSystemAbilityFromRpc(srcDeviceId, SAID, callback);
-    EXPECT_FALSE(res);
-}
-
-/**
- * @tc.name: LoadSystemAbilityFromRpc006
- * @tc.desc: test LoadSystemAbilityFromRpc, LoadSystemAbility said or callback invalid!!
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrStubTest, LoadSystemAbilityFromRpc006, TestSize.Level1)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    sptr<SystemAbilityLoadCallbackMock> callback = new SystemAbilityLoadCallbackMock();
-    string srcDeviceId = "srcDeviceId";
-    bool res = saMgr->LoadSystemAbilityFromRpc(srcDeviceId, INVALID_SAID, callback);
-    EXPECT_FALSE(res);
-}
-
-/**
- * @tc.name: LoadSystemAbility001
- * @tc.desc: test LoadSystemAbility001, systemAbilityId or callback invalid!
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrStubTest, LoadSystemAbility001, TestSize.Level1)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    sptr<SystemAbilityLoadCallbackMock> callback = new SystemAbilityLoadCallbackMock();
-    pair<sptr<ISystemAbilityLoadCallback>, int32_t> itemPair;
-    int countNum = 2;
-    itemPair.first = callback;
-    itemPair.second = SAID;
-    saMgr->callbackCountMap_[itemPair.second] = countNum;
-    saMgr->RemoveStartingAbilityCallbackLocked(itemPair);
-    int32_t res = saMgr->LoadSystemAbility(INVALID_SAID, callback);
-    EXPECT_EQ(res, INVALID_INPUT_PARA);
-}
-
-/**
- * @tc.name: LoadSystemAbility002
- * @tc.desc: test LoadSystemAbility002, systemAbilityId or callback invalid!
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrStubTest, LoadSystemAbility002, TestSize.Level1)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    saMgr->OnRemoteCallbackDied(nullptr);
-    int32_t res = saMgr->LoadSystemAbility(SAID, nullptr);
-    EXPECT_EQ(res, INVALID_INPUT_PARA);
-}
-
-/**
- * @tc.name: LoadSystemAbility003
- * @tc.desc: test LoadSystemAbility003, systemAbilityId or callback invalid!
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrStubTest, LoadSystemAbility003, TestSize.Level1)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    sptr<SystemAbilityLoadCallbackMock> callback = new SystemAbilityLoadCallbackMock();
-    list<sptr<ISystemAbilityLoadCallback>> callbacks;
-    callbacks.push_back(callback);
-    saMgr->remoteCallbackDeath_ = sptr<IRemoteObject::DeathRecipient>(new RemoteCallbackDeathRecipient());
-    saMgr->RemoveRemoteCallbackLocked(callbacks, callback);
-    int32_t res = saMgr->LoadSystemAbility(INVALID_SAID, nullptr);
-    EXPECT_EQ(res, INVALID_INPUT_PARA);
-}
-
-/**
- * @tc.name: LoadSystemAbility004
- * @tc.desc: test LoadSystemAbility004, LoadSystemAbility already existed callback object systemAbilityId!
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrStubTest, LoadSystemAbility004, TestSize.Level1)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    CommonSaProfile saProfile;
-    SAInfo saInfo;
-    sptr<SystemAbilityLoadCallbackMock> callback = new SystemAbilityLoadCallbackMock();
-    SystemAbilityManager::AbilityItem abilityItem;
-    saMgr->saProfileMap_[SAID] = saProfile;
-    saMgr->abilityMap_[SAID] = saInfo;
-    saMgr->startingAbilityMap_[SAID] = abilityItem;
-    abilityItem.callbackMap["local"].push_back(make_pair(callback, SAID));
-    AddSystemAbilityContext(SAID, u"listen_test");
-    int32_t res = saMgr->LoadSystemAbility(SAID, callback);
-    saMgr->abilityStateScheduler_->processContextMap_.clear();
-    saMgr->abilityStateScheduler_->abilityContextMap_.clear();
-    EXPECT_EQ(res, ERR_OK);
-}
-
-/**
- * @tc.name: LoadSystemAbility005
- * @tc.desc: test LoadSystemAbility005, LoadSystemAbility systemAbilityId!
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrStubTest, LoadSystemAbility005, TestSize.Level3)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    CommonSaProfile saProfile;
-    SAInfo saInfo;
-    sptr<SystemAbilityLoadCallbackMock> callback = new SystemAbilityLoadCallbackMock();
-    SystemAbilityManager::AbilityItem abilityItem;
-    saMgr->saProfileMap_[SAID] = saProfile;
-    saMgr->abilityMap_[SAID] = saInfo;
-    saMgr->startingAbilityMap_[SAID] = abilityItem;
-    saMgr->abilityCallbackDeath_ = nullptr;
-    AddSystemAbilityContext(SAID, u"listen_test");
-    int32_t res = saMgr->LoadSystemAbility(SAID, callback);
-    saMgr->abilityStateScheduler_->processContextMap_.clear();
-    saMgr->abilityStateScheduler_->abilityContextMap_.clear();
-    EXPECT_EQ(res, ERR_OK);
-}
-
-/**
- * @tc.name: LoadSystemAbility006
- * @tc.desc: test LoadSystemAbility006, LoadSystemAbility already existed callback!
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrStubTest, LoadSystemAbility006, TestSize.Level1)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    sptr<SystemAbilityLoadCallbackMock> callback = new SystemAbilityLoadCallbackMock();
-    string deviceId = "deviceId";
-    saMgr->remoteCallbacks_["1499_deviceId"].push_back(callback);
-    int32_t res = saMgr->LoadSystemAbility(SAID, deviceId, callback);
-    EXPECT_EQ(res, ERR_OK);
-}
-
-/**
- * @tc.name: LoadSystemAbility007
- * @tc.desc: test LoadSystemAbility007, LoadSystemAbility AddDeathRecipient succeed!
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrStubTest, LoadSystemAbility007, TestSize.Level3)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    sptr<SystemAbilityLoadCallbackMock> callback = new SystemAbilityLoadCallbackMock();
-    string deviceId = "deviceId";
-    saMgr->remoteCallbacks_.clear();
-    saMgr->remoteCallbackDeath_ = sptr<IRemoteObject::DeathRecipient>(new RemoteCallbackDeathRecipient());
-    int32_t res = saMgr->LoadSystemAbility(SAID, deviceId, callback);
-    EXPECT_EQ(res, ERR_OK);
-}
-
-/**
- * @tc.name: LoadSystemAbility008
- * @tc.desc: test LoadSystemAbility008, LoadSystemAbility already existed callback!
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrStubTest, LoadSystemAbility008, TestSize.Level3)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    CommonSaProfile saProfile;
-    SAInfo saInfo;
-    sptr<SystemAbilityLoadCallbackMock> callback = new SystemAbilityLoadCallbackMock();
-    sptr<SystemAbilityLoadCallbackMock> callbackTwo = new SystemAbilityLoadCallbackMock();
-    SystemAbilityManager::AbilityItem abilityItem;
-    abilityItem.callbackMap["local"].push_back(make_pair(callback, SAID));
-    abilityItem.callbackMap["local"].push_back(make_pair(callbackTwo, SAID));
-    saMgr->saProfileMap_[SAID] = saProfile;
-    saMgr->startingAbilityMap_[SAID] = abilityItem;
-    AddSystemAbilityContext(SAID, u"listen_test");
-    int32_t res = saMgr->LoadSystemAbility(SAID, callbackTwo);
-    saMgr->abilityStateScheduler_->processContextMap_.clear();
-    saMgr->abilityStateScheduler_->abilityContextMap_.clear();
-    EXPECT_EQ(res, ERR_OK);
-}
-
-/**
- * @tc.name: DoMakeRemoteBinder001
- * @tc.desc: test DoMakeRemoteBinder, callback is nullptr
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrStubTest, DoMakeRemoteBinder001, TestSize.Level3)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    sptr<SystemAbilityLoadCallbackMock> callback = nullptr;
-    string deviceId = "deviceId";
-    auto callingPid = IPCSkeleton::GetCallingPid();
-    auto callingUid = IPCSkeleton::GetCallingUid();
-    saMgr->dBinderService_ = nullptr;
-    saMgr->DoLoadRemoteSystemAbility(SAID, callingPid, callingUid, deviceId, callback);
-    sptr<DBinderServiceStub> res = saMgr->DoMakeRemoteBinder(SAID, callingPid, callingUid, deviceId);
-    EXPECT_EQ(res, nullptr);
-}
-
-/**
- * @tc.name: DoMakeRemoteBinder002
- * @tc.desc: test DoMakeRemoteBinder, callback is nullptr
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrStubTest, DoMakeRemoteBinder002, TestSize.Level3)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    sptr<SystemAbilityLoadCallbackMock> callback = new SystemAbilityLoadCallbackMock();
-    string deviceId = "deviceId";
-    auto callingPid = IPCSkeleton::GetCallingPid();
-    auto callingUid = IPCSkeleton::GetCallingUid();
-    saMgr->dBinderService_ = nullptr;
-    saMgr->remoteCallbackDeath_ = sptr<IRemoteObject::DeathRecipient>(new RemoteCallbackDeathRecipient());
-    saMgr->DoLoadRemoteSystemAbility(SAID, callingPid, callingUid, deviceId, callback);
-    sptr<DBinderServiceStub> res = saMgr->DoMakeRemoteBinder(SAID, callingPid, callingUid, deviceId);
-    EXPECT_EQ(res, nullptr);
-}
-
-/**
- * @tc.name: OnRemoteRequest002
- * @tc.desc: test SystemAbilityStatusChangeStub::OnRemoteRequest002
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrStubTest, OnRemoteRequest002, TestSize.Level3)
-{
-    sptr<SaStatusChangeMock> testAbility(new SaStatusChangeMock());
-    EXPECT_TRUE(testAbility != nullptr);
     MessageParcel data;
+    data.WriteInterfaceToken(SAMANAGER_INTERFACE_TOKEN);
     MessageParcel reply;
     MessageOption option;
-    int32_t code = 1;
-    int32_t result = testAbility->OnRemoteRequest(code, data, reply, option);
-    EXPECT_EQ(result, ERR_PERMISSION_DENIED);
-}
-
-/**
- * @tc.name: OnRemoteRequest003
- * @tc.desc: test SystemAbilityStatusChangeStub::OnRemoteRequest003
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrStubTest, OnRemoteRequest003, TestSize.Level3)
-{
-    std::u16string StatuschangeToken = u"OHOS.ISystemAbilityStatusChange";
-    uint32_t code = 3;
-    sptr<SaStatusChangeMock> testAbility(new SaStatusChangeMock());
-    EXPECT_TRUE(testAbility != nullptr);
-    MessageParcel data;
-    data.WriteInterfaceToken(StatuschangeToken);
-    MessageParcel reply;
-    MessageOption option;
-    int32_t result = testAbility->OnRemoteRequest(code, data, reply, option);
+    int32_t result = saMgr->OnRemoteRequest(INVALID_CODE, data, reply, option);
     EXPECT_EQ(result, IPC_STUB_UNKNOW_TRANS_ERR);
 }
 
 /**
- * @tc.name: OnRemoteRequest004
- * @tc.desc: test SystemAbilityLoadCallbackStub::OnRemoteRequest004
+ * @tc.name: ListSystemAbilityInner001
+ * @tc.desc: test ListSystemAbilityInner, permission denied!
  * @tc.type: FUNC
  */
-HWTEST_F(SystemAbilityMgrStubTest, OnRemoteRequest004, TestSize.Level3)
+HWTEST_F(SystemAbilityMgrStubTest, ListSystemAbilityInner001, TestSize.Level4)
 {
-    int32_t code = 1;
-    sptr<SystemAbilityLoadCallbackMock> testAbility(new SystemAbilityLoadCallbackMock());
-    EXPECT_TRUE(testAbility != nullptr);
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     MessageParcel data;
     MessageParcel reply;
-    MessageOption option;
-    int32_t result = testAbility->OnRemoteRequest(code, data, reply, option);
+    int32_t result = saMgr->ListSystemAbilityInner(data, reply);
     EXPECT_EQ(result, ERR_PERMISSION_DENIED);
 }
 
 /**
- * @tc.name: OnRemoteRequest005
- * @tc.desc: test SystemAbilityLoadCallbackStub::OnRemoteRequest005
+ * @tc.name: SubsSystemAbilityInner001
+ * @tc.desc: test SubsSystemAbilityInner, permission denied!
  * @tc.type: FUNC
  */
-HWTEST_F(SystemAbilityMgrStubTest, OnRemoteRequest005, TestSize.Level3)
+HWTEST_F(SystemAbilityMgrStubTest, SubsSystemAbilityInner001, TestSize.Level4)
 {
-    std::u16string loadToken = u"OHOS.ISystemAbilityLoadCallback";
-    uint32_t code = 4;
-    sptr<SystemAbilityLoadCallbackMock> testAbility(new SystemAbilityLoadCallbackMock());
-    EXPECT_TRUE(testAbility != nullptr);
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     MessageParcel data;
-    data.WriteInterfaceToken(loadToken);
     MessageParcel reply;
-    MessageOption option;
-    int32_t result = testAbility->OnRemoteRequest(code, data, reply, option);
-    EXPECT_EQ(result, IPC_STUB_UNKNOW_TRANS_ERR);
-}
-
-/**
- * @tc.name: OnAddSystemAbilityInner001
- * @tc.desc: test SystemAbilityStatusChangeStub::OnAddSystemAbilityInner
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrStubTest, OnAddSystemAbilityInner001, TestSize.Level3)
-{
-    sptr<SaStatusChangeMock> testAbility(new SaStatusChangeMock());
-    EXPECT_TRUE(testAbility != nullptr);
-    MessageParcel data;
-    data.WriteInt32(INVALID_SAID);
-    MessageParcel reply;
-    int32_t result = testAbility->OnAddSystemAbilityInner(data, reply);
+    int32_t result = saMgr->SubsSystemAbilityInner(data, reply);
     EXPECT_EQ(result, ERR_NULL_OBJECT);
 }
 
 /**
- * @tc.name: OnRemoveSystemAbilityInner001
- * @tc.desc: test SystemAbilityStatusChangeStub::OnRemoveSystemAbilityInner001
+ * @tc.name: UnSubsSystemAbilityInner001
+ * @tc.desc: test UnSubsSystemAbilityInner, permission denied!
  * @tc.type: FUNC
  */
-HWTEST_F(SystemAbilityMgrStubTest, OnRemoveSystemAbilityInner001, TestSize.Level3)
+HWTEST_F(SystemAbilityMgrStubTest, UnSubsSystemAbilityInner001, TestSize.Level4)
 {
-    sptr<SaStatusChangeMock> testAbility(new SaStatusChangeMock());
-    EXPECT_TRUE(testAbility != nullptr);
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     MessageParcel data;
-    data.WriteInt32(INVALID_SAID);
     MessageParcel reply;
-    int32_t result = testAbility->OnRemoveSystemAbilityInner(data, reply);
+    int32_t result = saMgr->UnSubsSystemAbilityInner(data, reply);
     EXPECT_EQ(result, ERR_NULL_OBJECT);
 }
 
 /**
- * @tc.name: OnRemoveSystemAbilityInner002
- * @tc.desc: test SystemAbilityStatusChangeStub::OnRemoveSystemAbilityInner002
+ * @tc.name: CheckRemtSystemAbilityInner001
+ * @tc.desc: test CheckRemtSystemAbilityInner, permission denied!
  * @tc.type: FUNC
  */
-HWTEST_F(SystemAbilityMgrStubTest, OnRemoveSystemAbilityInner002, TestSize.Level3)
+HWTEST_F(SystemAbilityMgrStubTest, CheckRemtSystemAbilityInner001, TestSize.Level4)
 {
-    sptr<SaStatusChangeMock> testAbility(new SaStatusChangeMock());
-    EXPECT_TRUE(testAbility != nullptr);
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
     MessageParcel data;
-    data.WriteInt32(SAID);
-    std::string deviceId = "";
-    data.WriteString(deviceId);
     MessageParcel reply;
-    int32_t result = testAbility->OnRemoveSystemAbilityInner(data, reply);
+    int32_t result = saMgr->CheckRemtSystemAbilityInner(data, reply);
+    EXPECT_EQ(result, ERR_PERMISSION_DENIED);
+}
+
+/**
+ * @tc.name: AddOndemandSystemAbilityInner001
+ * @tc.desc: test AddOndemandSystemAbilityInner, permission denied!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, AddOndemandSystemAbilityInner001, TestSize.Level4)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    MessageParcel data;
+    MessageParcel reply;
+    int32_t result = saMgr->AddOndemandSystemAbilityInner(data, reply);
+    EXPECT_EQ(result, ERR_PERMISSION_DENIED);
+}
+
+/**
+ * @tc.name: RemoveSystemAbilityInner001
+ * @tc.desc: test RemoveSystemAbilityInner, permission denied!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, RemoveSystemAbilityInner001, TestSize.Level4)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    MessageParcel data;
+    MessageParcel reply;
+    int32_t result = saMgr->RemoveSystemAbilityInner(data, reply);
+    EXPECT_EQ(result, ERR_PERMISSION_DENIED);
+}
+
+/**
+ * @tc.name: Test GetSystemProcessInfoInner001
+ * @tc.desc: GetSystemProcessInfoInner001, permission denied!
+ * @tc.type: FUNC
+ * @tc.require: I7VQQG
+ */
+HWTEST_F(SystemAbilityMgrStubTest, GetSystemProcessInfoInner001, TestSize.Level3)
+{
+    DTEST_LOG << "GetSystemProcessInfoInner001" << std::endl;
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    MessageParcel data;
+    MessageParcel reply;
+    int32_t ret = saMgr->GetSystemProcessInfoInner(data, reply);
+    EXPECT_EQ(ret, ERR_PERMISSION_DENIED);
+}
+
+/**
+ * @tc.name: Test GetRunningSystemProcessInner001
+ * @tc.desc: GetRunningSystemProcessInner001, permission denied!
+ * @tc.type: FUNC
+ * @tc.require: I6H10P
+ */
+HWTEST_F(SystemAbilityMgrStubTest, GetRunningSystemProcessInner001, TestSize.Level3)
+{
+    DTEST_LOG << "GetRunningSystemProcessInner001" << std::endl;
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    MessageParcel data;
+    MessageParcel reply;
+    int32_t ret = saMgr->GetRunningSystemProcessInner(data, reply);
+    EXPECT_EQ(ret, ERR_PERMISSION_DENIED);
+}
+
+/**
+ * @tc.name: Test UnSubscribeSystemProcessInner001
+ * @tc.desc: UnSubscribeSystemProcessInner001, permission denied!
+ * @tc.type: FUNC
+ * @tc.require: I6H10P
+ */
+HWTEST_F(SystemAbilityMgrStubTest, UnSubscribeSystemProcessInner001, TestSize.Level3)
+{
+    DTEST_LOG << "UnSubscribeSystemProcessInner001" << std::endl;
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    MessageParcel data;
+    MessageParcel reply;
+    int32_t ret = saMgr->UnSubscribeSystemProcessInner(data, reply);
+    EXPECT_EQ(ret, ERR_PERMISSION_DENIED);
+}
+
+/**
+ * @tc.name: Test GetOnDemandPolicyInner001
+ * @tc.desc: GetOnDemandPolicyInner001
+ * @tc.type: FUNC
+ * @tc.require: I6T116
+ */
+HWTEST_F(SystemAbilityMgrStubTest, GetOnDemandPolicyInner001, TestSize.Level3)
+{
+    DTEST_LOG << "GetOnDemandPolicyInner001" << std::endl;
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    MessageParcel data;
+    MessageParcel reply;
+    int32_t ret = saMgr->GetOnDemandPolicyInner(data, reply);
+    EXPECT_EQ(ret, ERR_PERMISSION_DENIED);
+}
+
+/**
+ * @tc.name: Test UpdateOnDemandPolicyInner001
+ * @tc.desc: UpdateOnDemandPolicyInner001
+ * @tc.type: FUNC
+ * @tc.require: I6T116
+ */
+HWTEST_F(SystemAbilityMgrStubTest, UpdateOnDemandPolicyInner001, TestSize.Level3)
+{
+    DTEST_LOG << "UpdateOnDemandPolicyInner001" << std::endl;
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    MessageParcel data;
+    MessageParcel reply;
+    int32_t ret = saMgr->UpdateOnDemandPolicyInner(data, reply);
+    EXPECT_EQ(ret, ERR_PERMISSION_DENIED);
+}
+
+/**
+ * @tc.name: GetOnDemandReasonExtraDataInner001
+ * @tc.desc: test GetOnDemandReasonExtraDataInner with permission is denied
+ * @tc.type: FUNC
+ * @tc.require: I6XB42
+ */
+HWTEST_F(SystemAbilityMgrStubTest, GetOnDemandReasonExtraDataInner001, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    MessageParcel data;
+    MessageParcel reply;
+    int32_t ret = saMgr->GetOnDemandReasonExtraDataInner(data, reply);
+    EXPECT_EQ(ret, ERR_PERMISSION_DENIED);
+}
+
+/**
+ * @tc.name: GetExtensionSaIdsInner001
+ * @tc.desc: test GetExtensionSaIdsInner with permission is denied
+ * @tc.type: FUNC
+ * @tc.require: I6XB42
+ */
+HWTEST_F(SystemAbilityMgrStubTest, GetExtensionSaIdsInner001, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    MessageParcel data;
+    MessageParcel reply;
+    int32_t ret = saMgr->GetExtensionSaIdsInner(data, reply);
+    EXPECT_EQ(ret, ERR_PERMISSION_DENIED);
+}
+
+/**
+ * @tc.name: GetExtensionRunningSaListInner001
+ * @tc.desc: test GetExtensionRunningSaListInner with permission is denied
+ * @tc.type: FUNC
+ * @tc.require: I6XB42
+ */
+HWTEST_F(SystemAbilityMgrStubTest, GetExtensionRunningSaListInner001, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    MessageParcel data;
+    MessageParcel reply;
+    int32_t ret = saMgr->GetExtensionRunningSaListInner(data, reply);
+    EXPECT_EQ(ret, ERR_PERMISSION_DENIED);
+}
+
+/**
+ * @tc.name: GetCommonEventExtraDataIdlistInner001
+ * @tc.desc: test GetCommonEventExtraDataIdlistInner with permission is denied
+ * @tc.type: FUNC
+ * @tc.require: I6XB42
+ */
+HWTEST_F(SystemAbilityMgrStubTest, GetCommonEventExtraDataIdlistInner001, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    MessageParcel data;
+    MessageParcel reply;
+    int32_t ret = saMgr->GetCommonEventExtraDataIdlistInner(data, reply);
+    EXPECT_EQ(ret, ERR_PERMISSION_DENIED);
+}
+
+/**
+ * @tc.name: ListSystemAbilityInner002
+ * @tc.desc: test ListSystemAbilityInner, read dumpflag failed!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, ListSystemAbilityInner002, TestSize.Level3)
+{
+    SamMockPermission::MockPermission();
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    MessageParcel data;
+    MessageParcel reply;
+    int32_t result = saMgr->ListSystemAbilityInner(data, reply);
+    EXPECT_EQ(result, ERR_FLATTEN_OBJECT);
+}
+
+/**
+ * @tc.name: ListSystemAbilityInner003
+ * @tc.desc: test ListSystemAbilityInner, list empty!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, ListSystemAbilityInner003, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    MessageParcel data;
+    MessageParcel reply;
+    int32_t invalidDump = 1;
+    data.WriteInt32(invalidDump);
+    int32_t result = saMgr->ListSystemAbilityInner(data, reply);
     EXPECT_EQ(result, ERR_NONE);
 }
 
 /**
- * @tc.name: OnLoadSystemAbilitySuccessInner001
- * @tc.desc: test SystemAbilityLoadCallbackStub::OnLoadSystemAbilitySuccessInner
+ * @tc.name: ListSystemAbilityInner004
+ * @tc.desc: test ListSystemAbilityInner, list no empty!
  * @tc.type: FUNC
  */
-HWTEST_F(SystemAbilityMgrStubTest, OnLoadSystemAbilitySuccessInner001, TestSize.Level3)
+HWTEST_F(SystemAbilityMgrStubTest, ListSystemAbilityInner004, TestSize.Level1)
 {
-    sptr<SystemAbilityLoadCallbackMock> testAbility(new SystemAbilityLoadCallbackMock());
-    EXPECT_TRUE(testAbility != nullptr);
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    SAInfo saInfo;
+    saMgr->abilityMap_[SAID] = saInfo;
+    EXPECT_TRUE(saMgr != nullptr);
     MessageParcel data;
-    data.WriteInt32(INVALID_SAID);
     MessageParcel reply;
-    int32_t result = testAbility-> OnLoadSystemAbilitySuccessInner(data, reply);
-    EXPECT_EQ(result, ERR_INVALID_VALUE);
+    int32_t invalidDump = 1;
+    data.WriteInt32(invalidDump);
+    int32_t result = saMgr->ListSystemAbilityInner(data, reply);
+    EXPECT_EQ(result, ERR_NONE);
 }
 
 /**
- * @tc.name: OnLoadSystemAbilityFailInner001
- * @tc.desc: test SystemAbilityLoadCallbackStub::OnLoadSystemAbilityFailInner
+ * @tc.name: CheckRemtSystemAbilityInner002
+ * @tc.desc: test CheckRemtSystemAbilityInner, read systemAbilityId failed!
  * @tc.type: FUNC
  */
-HWTEST_F(SystemAbilityMgrStubTest, OnLoadSystemAbilityFailInner001, TestSize.Level3)
-{
-    sptr<SystemAbilityLoadCallbackMock> testAbility(new SystemAbilityLoadCallbackMock());
-    EXPECT_TRUE(testAbility != nullptr);
-    MessageParcel data;
-    data.WriteInt32(INVALID_SAID);
-    MessageParcel reply;
-    int32_t result = testAbility->OnLoadSystemAbilityFailInner(data, reply);
-    EXPECT_EQ(result, ERR_INVALID_VALUE);
-}
-
-/**
- * @tc.name: OnLoadSACompleteForRemoteInner001
- * @tc.desc: test SystemAbilityLoadCallbackStub::OnLoadSACompleteForRemoteInner001
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrStubTest, OnLoadSACompleteForRemoteInner001, TestSize.Level3)
-{
-    sptr<SystemAbilityLoadCallbackMock> testAbility(new SystemAbilityLoadCallbackMock());
-    EXPECT_TRUE(testAbility != nullptr);
-    MessageParcel data;
-    data.WriteInt32(INVALID_SAID);
-    MessageParcel reply;
-    int32_t result = testAbility->OnLoadSACompleteForRemoteInner(data, reply);
-    EXPECT_EQ(result, ERR_INVALID_VALUE);
-}
-
-/**
- * @tc.name: UnloadSystemAbilityInner001
- * @tc.desc: call UnloadSystemAbility with invalid said
- * @tc.type: FUNC
- * @tc.require: I6AJ3S
- */
-HWTEST_F(SystemAbilityMgrStubTest, UnloadSystemAbilityInner001, TestSize.Level3)
+HWTEST_F(SystemAbilityMgrStubTest, CheckRemtSystemAbilityInner002, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     EXPECT_TRUE(saMgr != nullptr);
     MessageParcel data;
     MessageParcel reply;
     data.WriteInt32(INVALID_SAID);
-    int32_t result = saMgr->UnloadSystemAbilityInner(data, reply);
-    EXPECT_EQ(result, ERR_INVALID_VALUE);
+    int32_t result = saMgr->CheckRemtSystemAbilityInner(data, reply);
+    EXPECT_EQ(result, ERR_NULL_OBJECT);
 }
 
 /**
- * @tc.name: UnloadSystemAbilityInner002
- * @tc.desc: call UnloadSystemAbility
+ * @tc.name: CheckRemtSystemAbilityInner003
+ * @tc.desc: test CheckRemtSystemAbilityInner, read deviceId failed!
  * @tc.type: FUNC
- * @tc.require: I6AJ3S
  */
-HWTEST_F(SystemAbilityMgrStubTest, UnloadSystemAbilityInner002, TestSize.Level3)
+HWTEST_F(SystemAbilityMgrStubTest, CheckRemtSystemAbilityInner003, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     EXPECT_TRUE(saMgr != nullptr);
     MessageParcel data;
     MessageParcel reply;
     data.WriteInt32(SAID);
-    int32_t result = saMgr->UnloadSystemAbilityInner(data, reply);
-    EXPECT_EQ(result, INVALID_CALL_PROC);
+    int32_t result = saMgr->CheckRemtSystemAbilityInner(data, reply);
+    EXPECT_EQ(result, ERR_FLATTEN_OBJECT);
 }
 
 /**
- * @tc.name: UnloadSystemAbility001
- * @tc.desc: call UnloadSystemAbility with invalid said
+ * @tc.name: CheckRemtSystemAbilityInner004
+ * @tc.desc: test CheckRemtSystemAbilityInner!
  * @tc.type: FUNC
- * @tc.require: I6AJ3S
  */
-HWTEST_F(SystemAbilityMgrStubTest, UnloadSystemAbility001, TestSize.Level3)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    int32_t result = saMgr->UnloadSystemAbility(INVALID_SAID);
-    EXPECT_EQ(result, PROFILE_NOT_EXIST);
-}
-
-/**
- * @tc.name: UnloadSystemAbility002
- * @tc.desc: call UnloadSystemAbility with sa profile is not exist
- * @tc.type: FUNC
- * @tc.require: I6AJ3S
- */
-HWTEST_F(SystemAbilityMgrStubTest, UnloadSystemAbility002, TestSize.Level3)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    int32_t result = saMgr->UnloadSystemAbility(SAID);
-    EXPECT_EQ(result, INVALID_CALL_PROC);
-}
-
-/**
- * @tc.name: UnloadSystemAbility003
- * @tc.desc: call UnloadSystemAbility not from native process
- * @tc.type: FUNC
- * @tc.require: I6AJ3S
- */
-HWTEST_F(SystemAbilityMgrStubTest, UnloadSystemAbility003, TestSize.Level3)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    CommonSaProfile saProfile;
-    saMgr->saProfileMap_[SAID] = saProfile;
-    int32_t result = saMgr->UnloadSystemAbility(SAID);
-    EXPECT_EQ(result, INVALID_CALL_PROC);
-}
-
-/**
- * @tc.name: UnloadSystemAbility004
- * @tc.desc: call UnloadSystemAbility from invalid process
- * @tc.type: FUNC
- * @tc.require: I6AJ3S
- */
-HWTEST_F(SystemAbilityMgrStubTest, UnloadSystemAbility004, TestSize.Level3)
-{
-    SamMockPermission::MockProcess("invalidProcess");
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    CommonSaProfile saProfile;
-    saProfile.process = u"testProcess";
-    saMgr->saProfileMap_[SAID] = saProfile;
-    int32_t result = saMgr->UnloadSystemAbility(SAID);
-    EXPECT_EQ(result, INVALID_CALL_PROC);
-}
-
-/**
- * @tc.name: UnloadSystemAbility005
- * @tc.desc: call UnloadSystemAbility
- * @tc.type: FUNC
- * @tc.require: I6AJ3S
- */
-HWTEST_F(SystemAbilityMgrStubTest, UnloadSystemAbility005, TestSize.Level3)
-{
-    SamMockPermission::MockProcess("memmgrservice");
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    saMgr->abilityStateScheduler_->processContextMap_.clear();
-    saMgr->abilityStateScheduler_->abilityContextMap_.clear();
-    EXPECT_TRUE(saMgr != nullptr);
-    CommonSaProfile saProfile;
-    saProfile.process = u"memmgrservice";
-    saMgr->saProfileMap_[SAID] = saProfile;
-    int32_t result = saMgr->UnloadSystemAbility(SAID);
-    EXPECT_EQ(result, GET_SA_CONTEXT_FAIL);
-}
-
-/**
- * @tc.name: Test GetRunningSystemProcessInner002
- * @tc.desc: GetRunningSystemProcessInner002
- * @tc.type: FUNC
- * @tc.require: I6H10P
- */
-HWTEST_F(SystemAbilityMgrStubTest, GetRunningSystemProcessInner002, TestSize.Level3)
-{
-    DTEST_LOG << "GetRunningSystemProcessInner002" << std::endl;
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    MessageParcel data;
-    MessageParcel reply;
-    int32_t ret = saMgr->GetRunningSystemProcessInner(data, reply);
-    EXPECT_EQ(ret, ERR_OK);
-}
-
-/**
- * @tc.name: Test SubscribeSystemProcessInner002
- * @tc.desc: SubscribeSystemProcessInner002
- * @tc.type: FUNC
- * @tc.require: I6H10P
- */
-HWTEST_F(SystemAbilityMgrStubTest, SubscribeSystemProcessInner002, TestSize.Level3)
-{
-    DTEST_LOG << "SubscribeSystemProcessInner002" << std::endl;
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    MessageParcel data;
-    data.WriteRemoteObject(nullptr);
-    MessageParcel reply;
-    int32_t ret = saMgr->SubscribeSystemProcessInner(data, reply);
-    EXPECT_EQ(ret, ERR_NULL_OBJECT);
-}
-
-/**
- * @tc.name: Test SubscribeSystemProcessInner003
- * @tc.desc: SubscribeSystemProcessInner003
- * @tc.type: FUNC
- * @tc.require: I6H10P
- */
-HWTEST_F(SystemAbilityMgrStubTest, SubscribeSystemProcessInner003, TestSize.Level3)
-{
-    DTEST_LOG << "SubscribeSystemProcessInner003" << std::endl;
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    MessageParcel data;
-    sptr<IRemoteObject> ptr = new SystemProcessStatusChange();
-    data.WriteRemoteObject(ptr);
-    MessageParcel reply;
-    int32_t ret = saMgr->SubscribeSystemProcessInner(data, reply);
-    EXPECT_EQ(ret, ERR_OK);
-}
-
-/**
- * @tc.name: Test UnSubscribeSystemProcessInner002
- * @tc.desc: UnSubscribeSystemProcessInner002
- * @tc.type: FUNC
- * @tc.require: I6H10P
- */
-HWTEST_F(SystemAbilityMgrStubTest, UnSubscribeSystemProcessInner002, TestSize.Level3)
-{
-    DTEST_LOG << "UnSubscribeSystemProcessInner002" << std::endl;
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    MessageParcel data;
-    data.WriteRemoteObject(nullptr);
-    MessageParcel reply;
-    int32_t ret = saMgr->UnSubscribeSystemProcessInner(data, reply);
-    EXPECT_EQ(ret, ERR_NULL_OBJECT);
-}
-
-/**
- * @tc.name: Test UnSubscribeSystemProcessInner003
- * @tc.desc: UnSubscribeSystemProcessInner003
- * @tc.type: FUNC
- * @tc.require: I6H10P
- */
-HWTEST_F(SystemAbilityMgrStubTest, UnSubscribeSystemProcessInner003, TestSize.Level3)
-{
-    DTEST_LOG << "UnSubscribeSystemProcessInner003" << std::endl;
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    MessageParcel data;
-    sptr<IRemoteObject> ptr = new SystemProcessStatusChange();
-    data.WriteRemoteObject(ptr);
-    MessageParcel reply;
-    int32_t ret = saMgr->UnSubscribeSystemProcessInner(data, reply);
-    EXPECT_EQ(ret, ERR_OK);
-}
-
-/**
- * @tc.name: UnloadSystemAbilityInner003
- * @tc.desc: call UnloadSystemAbility
- * @tc.type: FUNC
- * @tc.require: I6AJ3S
- */
-HWTEST_F(SystemAbilityMgrStubTest, UnloadSystemAbilityInner003, TestSize.Level3)
+HWTEST_F(SystemAbilityMgrStubTest, CheckRemtSystemAbilityInner004, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     EXPECT_TRUE(saMgr != nullptr);
     MessageParcel data;
     MessageParcel reply;
     data.WriteInt32(SAID);
-    int32_t result = saMgr->UnloadSystemAbilityInner(data, reply);
-    EXPECT_EQ(result, GET_SA_CONTEXT_FAIL);
+    std::string deviceId = "test";
+    data.WriteString(deviceId);
+    int32_t result = saMgr->CheckRemtSystemAbilityInner(data, reply);
+    EXPECT_EQ(result, ERR_NULL_OBJECT);
+}
+
+/**
+ * @tc.name: AddOndemandSystemAbilityInner002
+ * @tc.desc: test AddOndemandSystemAbilityInner, read systemAbilityId failed!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, AddOndemandSystemAbilityInner002, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    MessageParcel data;
+    MessageParcel reply;
+    data.WriteInt32(INVALID_SAID);
+    int32_t result = saMgr->AddOndemandSystemAbilityInner(data, reply);
+    EXPECT_EQ(result, ERR_NULL_OBJECT);
+}
+
+/**
+ * @tc.name: AddOndemandSystemAbilityInner003
+ * @tc.desc: test AddOndemandSystemAbilityInner, read localName failed!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, AddOndemandSystemAbilityInner003, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    MessageParcel data;
+    MessageParcel reply;
+    data.WriteInt32(SAID);
+    int32_t result = saMgr->AddOndemandSystemAbilityInner(data, reply);
+    EXPECT_EQ(result, ERR_NULL_OBJECT);
+}
+
+/**
+ * @tc.name: AddOndemandSystemAbilityInner004
+ * @tc.desc: test AddOndemandSystemAbilityInner!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, AddOndemandSystemAbilityInner004, TestSize.Level1)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    MessageParcel data;
+    MessageParcel reply;
+    data.WriteInt32(SAID);
+    u16string localManagerName = u"test";
+    data.WriteString16(localManagerName);
+    int32_t result = saMgr->AddOndemandSystemAbilityInner(data, reply);
+    EXPECT_EQ(result, ERR_INVALID_VALUE);
+}
+
+/**
+ * @tc.name: UnmarshalingSaExtraProp001
+ * @tc.desc: test UnmarshalingSaExtraProp, read isDistributed failed!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, UnmarshalingSaExtraProp001, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    MessageParcel data;
+    SystemAbilityManager::SAExtraProp extraProp;
+    int32_t result = saMgr->UnmarshalingSaExtraProp(data, extraProp);
+    EXPECT_EQ(result, ERR_FLATTEN_OBJECT);
+}
+
+/**
+ * @tc.name: UnmarshalingSaExtraProp002
+ * @tc.desc: test UnmarshalingSaExtraProp,  UnmarshalingSaExtraProp dumpFlags failed!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, UnmarshalingSaExtraProp002, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    MessageParcel data;
+    SystemAbilityManager::SAExtraProp extraProp;
+    data.WriteBool(false);
+    int32_t result = saMgr->UnmarshalingSaExtraProp(data, extraProp);
+    EXPECT_EQ(result, ERR_FLATTEN_OBJECT);
+}
+
+/**
+ * @tc.name: CheckSystemAbilityImmeInner001
+ * @tc.desc: test CheckSystemAbilityImmeInner, read systemAbilityId failed!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbilityImmeInner001, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    MessageParcel data;
+    MessageParcel reply;
+    data.WriteInt32(INVALID_SAID);
+    int32_t result = saMgr->CheckSystemAbilityImmeInner(data, reply);
+    EXPECT_EQ(result, ERR_NULL_OBJECT);
+}
+
+/**
+ * @tc.name: CheckSystemAbilityImmeInner002
+ * @tc.desc: test CheckSystemAbilityImmeInner,  read isExist failed!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbilityImmeInner002, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    MessageParcel data;
+    MessageParcel reply;
+    data.WriteInt32(SAID);
+    int32_t result = saMgr->CheckSystemAbilityImmeInner(data, reply);
+    EXPECT_EQ(result, ERR_FLATTEN_OBJECT);
+}
+
+/**
+ * @tc.name: CheckSystemAbilityImmeInner003
+ * @tc.desc: test CheckSystemAbilityImmeInner, WriteRemoteObject failed!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbilityImmeInner003, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    MessageParcel data;
+    MessageParcel reply;
+    data.WriteInt32(SAID);
+    data.WriteBool(false);
+    int32_t result = saMgr->CheckSystemAbilityImmeInner(data, reply);
+    EXPECT_EQ(result, ERR_NULL_OBJECT);
+}
+
+/**
+ * @tc.name: GetSystemAbilityInner001
+ * @tc.desc: test GetSystemAbilityInner, read systemAbilityId failed!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, GetSystemAbilityInner001, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    MessageParcel data;
+    MessageParcel reply;
+    int32_t result = saMgr->GetSystemAbilityInner(data, reply);
+    EXPECT_EQ(result, ERR_NULL_OBJECT);
+}
+
+/**
+ * @tc.name: CheckSystemAbilityInner001
+ * @tc.desc: test CheckSystemAbilityInner, read systemAbilityId failed!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbilityInner001, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    MessageParcel data;
+    MessageParcel reply;
+    int32_t result = saMgr->CheckSystemAbilityInner(data, reply);
+    EXPECT_EQ(result, ERR_NULL_OBJECT);
+}
+
+/**
+ * @tc.name: AddSystemAbilityInner002
+ * @tc.desc: test AddSystemAbilityInner, read systemAbilityId failed!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, AddSystemAbilityInner002, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    MessageParcel data;
+    MessageParcel reply;
+    data.WriteInt32(INVALID_SAID);
+    int32_t result = saMgr->AddSystemAbilityInner(data, reply);
+    EXPECT_EQ(result, ERR_NULL_OBJECT);
+}
+
+/**
+ * @tc.name: AddSystemAbilityInner003
+ * @tc.desc: test AddSystemAbilityInner, readParcelable failed!!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, AddSystemAbilityInner003, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    MessageParcel data;
+    MessageParcel reply;
+    data.WriteInt32(SAID);
+    int32_t result = saMgr->AddSystemAbilityInner(data, reply);
+    EXPECT_EQ(result, ERR_NULL_OBJECT);
+}
+
+/**
+ * @tc.name: AddSystemAbilityInner004
+ * @tc.desc: test AddSystemAbilityInner, UnmarshalingSaExtraProp failed!!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, AddSystemAbilityInner004, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    sptr<IRemoteObject> testAbility(new SaStatusChangeMock());
+    EXPECT_TRUE(saMgr != nullptr);
+    MessageParcel data;
+    MessageParcel reply;
+    data.WriteInt32(SAID);
+    data.WriteRemoteObject(testAbility);
+    int32_t result = saMgr->AddSystemAbilityInner(data, reply);
+    EXPECT_EQ(result, ERR_FLATTEN_OBJECT);
+}
+
+/**
+ * @tc.name: AddSystemAbilityInner005
+ * @tc.desc: test AddSystemAbilityInner!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, AddSystemAbilityInner005, TestSize.Level1)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    sptr<IRemoteObject> testAbility(new SaStatusChangeMock());
+    EXPECT_TRUE(saMgr != nullptr);
+    SystemAbilityManager::SAExtraProp extraProp;
+    bool isExist = false;
+    int32_t dumpFlags = 0;
+    std::u16string capability = u"capability";
+    std::u16string permission = u"permission";
+    MessageParcel data;
+    MessageParcel reply;
+    data.WriteInt32(SAID);
+    data.WriteRemoteObject(testAbility);
+    data.WriteBool(isExist);
+    data.WriteInt32(dumpFlags);
+    data.WriteString16(capability);
+    data.WriteString16(permission);
+    int32_t result = saMgr->AddSystemAbilityInner(data, reply);
+    EXPECT_EQ(result, ERR_OK);
 }
 
 /**
@@ -1064,7 +703,6 @@ HWTEST_F(SystemAbilityMgrStubTest, GetSystemProcessInfoInner002, TestSize.Level3
 {
     DTEST_LOG << "GetSystemProcessInfoInner002" << std::endl;
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
     MessageParcel data;
     MessageParcel reply;
     data.WriteInt32(INVALID_SAID);
@@ -1082,7 +720,6 @@ HWTEST_F(SystemAbilityMgrStubTest, GetSystemProcessInfoInner003, TestSize.Level3
 {
     DTEST_LOG << "GetSystemProcessInfoInner003" << std::endl;
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
     MessageParcel data;
     MessageParcel reply;
     int32_t systemAbilityId = -1;
@@ -1091,55 +728,105 @@ HWTEST_F(SystemAbilityMgrStubTest, GetSystemProcessInfoInner003, TestSize.Level3
 }
 
 /**
- * @tc.name: Test CancelUnloadSystemAbilityInner001
- * @tc.desc: CancelUnloadSystemAbilityInner001, permission denied!
- * @tc.type: FUNC
- * @tc.require: I7VQQG
- */
-HWTEST_F(SystemAbilityMgrStubTest, CancelUnloadSystemAbilityInner001, TestSize.Level3)
-{
-    DTEST_LOG << "CancelUnloadSystemAbilityInner001" << std::endl;
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    MessageParcel data;
-    MessageParcel reply;
-    data.WriteInt32(INVALID_SAID);
-    int32_t ret = saMgr->CancelUnloadSystemAbilityInner(data, reply);
-    EXPECT_EQ(ret, ERR_INVALID_VALUE);
-}
-
-/**
- * @tc.name: Test CancelUnloadSystemAbilityInner002
- * @tc.desc: CancelUnloadSystemAbilityInner002, permission denied!
- * @tc.type: FUNC
- * @tc.require: I7VQQG
- */
-HWTEST_F(SystemAbilityMgrStubTest, CancelUnloadSystemAbilityInner002, TestSize.Level3)
-{
-    DTEST_LOG << "CancelUnloadSystemAbilityInner002" << std::endl;
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    EXPECT_TRUE(saMgr != nullptr);
-    MessageParcel data;
-    MessageParcel reply;
-    data.WriteInt32(SAID);
-    int32_t ret = saMgr->CancelUnloadSystemAbilityInner(data, reply);
-    EXPECT_EQ(ret, ERR_INVALID_VALUE);
-}
-
-/**
- * @tc.name: GetSystemAbilityInner004
- * @tc.desc: test GetSystemAbilityInner, read systemAbilityId failed!
+ * @tc.name: AddSystemProcessInner002
+ * @tc.desc: test AddSystemProcessInner, read process name failed!
  * @tc.type: FUNC
  */
-HWTEST_F(SystemAbilityMgrStubTest, GetSystemAbilityInner004, TestSize.Level3)
+HWTEST_F(SystemAbilityMgrStubTest, AddSystemProcessInner002, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     EXPECT_TRUE(saMgr != nullptr);
     MessageParcel data;
     MessageParcel reply;
-    data.WriteInt32(INVALID_SAID);
-    int32_t result = saMgr->GetSystemAbilityInner(data, reply);
+    int32_t result = saMgr->AddSystemProcessInner(data, reply);
     EXPECT_EQ(result, ERR_NULL_OBJECT);
+}
+
+/**
+ * @tc.name: AddSystemProcessInner003
+ * @tc.desc: test AddSystemProcessInner readParcelable failed!!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, AddSystemProcessInner003, TestSize.Level3)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    MessageParcel data;
+    MessageParcel reply;
+    std::u16string procName = u"test";
+    data.WriteString16(procName);
+    int32_t result = saMgr->AddSystemProcessInner(data, reply);
+    EXPECT_EQ(result, ERR_NULL_OBJECT);
+}
+
+/**
+ * @tc.name: AddSystemProcessInner004
+ * @tc.desc: test AddSystemProcessInner!
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemAbilityMgrStubTest, AddSystemProcessInner004, TestSize.Level1)
+{
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    sptr<IRemoteObject> testAbility(new SaStatusChangeMock());
+    MessageParcel data;
+    MessageParcel reply;
+    std::u16string procName = u"test";
+    data.WriteString16(procName);
+    data.WriteRemoteObject(testAbility);
+    int32_t result = saMgr->AddSystemProcessInner(data, reply);
+    EXPECT_EQ(result, ERR_OK);
+}
+
+/**
+ * @tc.name: Test GetRunningSystemProcessInner002
+ * @tc.desc: GetRunningSystemProcessInner002
+ * @tc.type: FUNC
+ * @tc.require: I6H10P
+ */
+HWTEST_F(SystemAbilityMgrStubTest, GetRunningSystemProcessInner002, TestSize.Level3)
+{
+    DTEST_LOG << "GetRunningSystemProcessInner002" << std::endl;
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    MessageParcel data;
+    MessageParcel reply;
+    int32_t ret = saMgr->GetRunningSystemProcessInner(data, reply);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.name: Test SubscribeSystemProcessInner002
+ * @tc.desc: SubscribeSystemProcessInner002
+ * @tc.type: FUNC
+ * @tc.require: I6H10P
+ */
+HWTEST_F(SystemAbilityMgrStubTest, SubscribeSystemProcessInner002, TestSize.Level3)
+{
+    DTEST_LOG << "SubscribeSystemProcessInner002" << std::endl;
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    MessageParcel data;
+    data.WriteRemoteObject(nullptr);
+    MessageParcel reply;
+    int32_t ret = saMgr->SubscribeSystemProcessInner(data, reply);
+    EXPECT_EQ(ret, ERR_NULL_OBJECT);
+}
+
+/**
+ * @tc.name: Test SubscribeSystemProcessInner003
+ * @tc.desc: SubscribeSystemProcessInner003
+ * @tc.type: FUNC
+ * @tc.require: I6H10P
+ */
+HWTEST_F(SystemAbilityMgrStubTest, SubscribeSystemProcessInner003, TestSize.Level3)
+{
+    DTEST_LOG << "SubscribeSystemProcessInner003" << std::endl;
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    MessageParcel data;
+    sptr<IRemoteObject> ptr = new SystemProcessStatusChange();
+    data.WriteRemoteObject(ptr);
+    MessageParcel reply;
+    int32_t ret = saMgr->SubscribeSystemProcessInner(data, reply);
+    EXPECT_EQ(ret, ERR_OK);
 }
 
 /**
