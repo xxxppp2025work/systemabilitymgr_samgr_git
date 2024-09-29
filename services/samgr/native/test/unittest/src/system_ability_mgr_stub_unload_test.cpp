@@ -36,19 +36,10 @@ using namespace OHOS;
 
 namespace OHOS {
 namespace {
-const std::u16string SAMANAGER_INTERFACE_TOKEN = u"ohos.samgr.accessToken";
-const string DEFAULT_LOAD_NAME = "loadevent";
 constexpr uint32_t SAID = 1499;
-constexpr int64_t DEFAULT_EVENTID = 0;
 constexpr int32_t INVALID_SAID = -1;
-constexpr uint32_t INVALID_CODE = 50;
 }
 
-/**
- * @tc.name: UnSubsSystemAbilityInner002
- * @tc.desc: test UnSubsSystemAbilityInner, read systemAbilityId failed!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, UnSubsSystemAbilityInner002, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -60,11 +51,6 @@ HWTEST_F(SystemAbilityMgrStubTest, UnSubsSystemAbilityInner002, TestSize.Level3)
     EXPECT_EQ(result, ERR_NULL_OBJECT);
 }
 
-/**
- * @tc.name: UnSubsSystemAbilityInner003
- * @tc.desc: test UnSubsSystemAbilityInner, read listener failed!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, UnSubsSystemAbilityInner003, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -76,11 +62,6 @@ HWTEST_F(SystemAbilityMgrStubTest, UnSubsSystemAbilityInner003, TestSize.Level3)
     EXPECT_EQ(result, ERR_NULL_OBJECT);
 }
 
-/**
- * @tc.name: UnSubsSystemAbilityInner004
- * @tc.desc: test UnSubsSystemAbilityInner!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, UnSubsSystemAbilityInner004, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -96,11 +77,6 @@ HWTEST_F(SystemAbilityMgrStubTest, UnSubsSystemAbilityInner004, TestSize.Level1)
     EXPECT_EQ(result, ERR_OK);
 }
 
-/**
- * @tc.name: RemoveSystemAbilityInner002
- * @tc.desc: test RemoveSystemAbilityInner, read systemAbilityId failed!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, RemoveSystemAbilityInner002, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -112,11 +88,6 @@ HWTEST_F(SystemAbilityMgrStubTest, RemoveSystemAbilityInner002, TestSize.Level3)
     EXPECT_EQ(result, ERR_NULL_OBJECT);
 }
 
-/**
- * @tc.name: RemoveSystemAbilityInner003
- * @tc.desc: test RemoveSystemAbilityInner, RemoveSystemability not found!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, RemoveSystemAbilityInner003, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -129,11 +100,6 @@ HWTEST_F(SystemAbilityMgrStubTest, RemoveSystemAbilityInner003, TestSize.Level3)
     EXPECT_EQ(result, ERR_INVALID_VALUE);
 }
 
-/**
- * @tc.name: RemoveSystemAbility001
- * @tc.desc: test RemoveSystemAbility, RemoveSystemAbility systemAbilityId!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, RemoveSystemAbility001, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -141,11 +107,6 @@ HWTEST_F(SystemAbilityMgrStubTest, RemoveSystemAbility001, TestSize.Level3)
     EXPECT_EQ(res, ERR_INVALID_VALUE);
 }
 
-/**
- * @tc.name: RemoveSystemAbility002
- * @tc.desc: test RemoveSystemAbility, RemoveSystemAbility not found!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, RemoveSystemAbility002, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -153,11 +114,6 @@ HWTEST_F(SystemAbilityMgrStubTest, RemoveSystemAbility002, TestSize.Level3)
     EXPECT_EQ(res, ERR_INVALID_VALUE);
 }
 
-/**
- * @tc.name: RemoveSystemAbility003
- * @tc.desc: test RemoveSystemAbility, ability nullptr!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, RemoveSystemAbility003, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -168,11 +124,6 @@ HWTEST_F(SystemAbilityMgrStubTest, RemoveSystemAbility003, TestSize.Level3)
     EXPECT_EQ(res, ERR_OK);
 }
 
-/**
- * @tc.name: RemoveSystemAbility004
- * @tc.desc: test RemoveSystemAbility, abilityDeath_ nullptr!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, RemoveSystemAbility004, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
@@ -185,11 +136,6 @@ HWTEST_F(SystemAbilityMgrStubTest, RemoveSystemAbility004, TestSize.Level3)
     EXPECT_EQ(res, ERR_OK);
 }
 
-/**
- * @tc.name: RemoveSystemAbility005
- * @tc.desc: test RemoveSystemAbility, ability is nullptr!
- * @tc.type: FUNC
- */
 HWTEST_F(SystemAbilityMgrStubTest, RemoveSystemAbility005, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
