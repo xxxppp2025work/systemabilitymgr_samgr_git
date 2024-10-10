@@ -111,7 +111,19 @@ int SamgrTimeHandler::CreateAndRetry()
     return -1;
 }
 
-bool SamgrTimeHandler::PostTask(TaskType func, uint64_t delayTime)
+void SamgrTimeHandler::ReleaseFD(std::string timeString)
+{
+    HILOGI("SamgrTimeHandler ReleaseFD: %{public}s", timeString.c_str());
+    auto iter = fdMap_.find(timeString);
+    if (iter != fdMap_.end()) {
+        uint32_t fd = iter->second;
+        epoll_ctl(this->epollfd, EPOLL_CTL_DEL, fd, nullptr);
+        ::close(fd);
+        fdMap_.erase(iter);
+    }
+}
+
+bool SamgrTimeHandler::PostTask(TaskType func, uint64_t delayTime, std::string timeString)
 {
     HILOGI("SamgrTimeHandler postTask start: %{public}" PRId64 "s", delayTime);
     int timerfd = CreateAndRetry();
@@ -142,6 +154,7 @@ bool SamgrTimeHandler::PostTask(TaskType func, uint64_t delayTime)
         return false;
     }
     timeFunc.EnsureInsert(timerfd, func);
+    fdMap_[timeString] = timerfd;
     if (!flag) {
         StartThread();
     }

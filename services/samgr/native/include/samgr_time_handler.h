@@ -34,7 +34,8 @@ public:
     typedef std::function<void()> TaskType;
     ~SamgrTimeHandler();
     static SamgrTimeHandler* GetInstance();
-    bool PostTask(TaskType func, uint64_t delayTime);
+    bool PostTask(TaskType func, uint64_t delayTime, std::string timeString);
+    void ReleaseFD(std::string timeString);
 
 private:
     SamgrTimeHandler();
@@ -58,6 +59,7 @@ private:
     ConcurrentMap <uint32_t, TaskType> timeFunc;
     static SamgrTimeHandler* volatile singleton;
     static Deletor deletor;
+    std::map<std::string, uint32_t> fdMap_;
 };
 } // namespace OHOS
 #endif // OHOS_SAMGR_TIME_HANDLER_H

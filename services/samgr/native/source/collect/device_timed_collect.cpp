@@ -91,9 +91,7 @@ void DeviceTimedCollect::ProcessPersistenceTimedTask(int64_t disTime, std::strin
         ReportEvent(event);
         preferencesUtil_->Remove(timeString);
     };
-    if (!SamgrTimeHandler::GetInstance()->PostTask(timedTask, disTime)) {
-        PostDelayTask(timedTask, disTime);
-    }
+    PostDelayTask(timedTask, disTime);
 #endif
 }
 
@@ -227,7 +225,7 @@ void DeviceTimedCollect::PostDelayTaskByTimeInfo(std::function<void()> callback,
         return;
     }
     if (timeInfos_[interval].awake) {
-        if (!SamgrTimeHandler::GetInstance()->PostTask(callback, disTime)) {
+        if (!SamgrTimeHandler::GetInstance()->PostTask(callback, disTime, std::to_string(interval))) {
             PostDelayTask(callback, disTime);
         }
     } else {
@@ -304,9 +302,7 @@ void DeviceTimedCollect::PostPersistenceTimedTaskLocked(std::string timeString, 
     int64_t currentTime = TimeUtils::GetTimestamp();
     int64_t upgradeTime = currentTime + timeGap;
     preferencesUtil_->SaveLong(timeString, upgradeTime);
-    if (!SamgrTimeHandler::GetInstance()->PostTask(timedTask, timeGap)) {
-        PostDelayTask(timedTask, timeGap);
-    }
+    PostDelayTask(timedTask, timeGap);
 #endif
 }
 
@@ -320,9 +316,7 @@ void DeviceTimedCollect::PostNonPersistenceTimedTaskLocked(std::string timeStrin
         HILOGE("PostNonPersistenceTimedTask invalid timeGap: %{public}" PRId64 "ms", timeGap);
         return;
     }
-    if (!SamgrTimeHandler::GetInstance()->PostTask(timedTask, timeGap)) {
-        PostDelayTask(timedTask, timeGap);
-    }
+    PostDelayTask(timedTask, timeGap);
 }
 
 int32_t DeviceTimedCollect::AddCollectEvent(const OnDemandEvent& event)
@@ -382,6 +376,7 @@ int32_t DeviceTimedCollect::RemoveUnusedEvent(const OnDemandEvent& event)
         RemoveNonPersistenceLoopTask(interval);
     }
     RemoveTimesInfo(event, interval);
+    SamgrTimeHandler::GetInstance()->ReleaseFD(event.value);
     return ERR_OK;
 }
 
