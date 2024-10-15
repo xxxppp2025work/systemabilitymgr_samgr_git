@@ -234,6 +234,7 @@ public:
         }
     }
     void InitDbinderService();
+    void RemoveOnDemandSaInDiedProc(std::shared_ptr<SystemProcessContext>& processContext);
 private:
     enum class AbilityState {
         INIT,
