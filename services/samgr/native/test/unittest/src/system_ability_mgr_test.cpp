@@ -212,7 +212,9 @@ HWTEST_F(SystemAbilityMgrTest, RemoveSystemAbility002, TestSize.Level1)
  */
 HWTEST_F(SystemAbilityMgrTest, RemoveSystemAbility003, TestSize.Level1)
 {
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    sptr<SystemAbilityManager> saMgr =new SystemAbilityManager();
+    saMgr->listenerManager_ = std::make_shared<SystemAbilityManagerListener>();
+    saMgr->abilityStateScheduler_ = std::make_shared<SystemAbilityStateScheduler>();
     sptr<IRemoteObject> testAbility = new TestTransactionService();
     ISystemAbilityManager::SAExtraProp extraProp;
     saMgr->AddSystemAbility(DISTRIBUTED_SCHED_TEST_TT_ID, testAbility, extraProp);
@@ -1445,15 +1447,15 @@ HWTEST_F(SystemAbilityMgrTest, WatchDogInit001, TestSize.Level3)
  */
 HWTEST_F(SystemAbilityMgrTest, RemoveSystemAbility006, TestSize.Level0)
 {
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    sptr<SystemAbilityManager> saMgr = new SystemAbilityManager();
     sptr<IRemoteObject> testAbility = new TestTransactionService();
+    saMgr->abilityStateScheduler_ = std::make_shared<SystemAbilityStateScheduler>();
+    saMgr->listenerManager_ = std::make_shared<SystemAbilityManagerListener>();
     ISystemAbilityManager::SAExtraProp saExtraProp;
     saMgr->AddSystemAbility(DISTRIBUTED_SCHED_TEST_TT_ID, testAbility, saExtraProp);
-    std::shared_ptr<SystemAbilityStateScheduler> saScheduler = saMgr->abilityStateScheduler_;
     saMgr->abilityStateScheduler_ = nullptr;
     int32_t ret = saMgr->RemoveSystemAbility(testAbility);
     EXPECT_EQ(ret, ERR_INVALID_VALUE);
-    saMgr->abilityStateScheduler_ = saScheduler;
 }
 
 /**
@@ -1490,6 +1492,7 @@ HWTEST_F(SystemAbilityMgrTest, RemoveSystemAbility007, TestSize.Level0)
 HWTEST_F(SystemAbilityMgrTest, AddSystemProcess001, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    saMgr->processManager_ = std::make_shared<SystemAbilityManagerProcess>();
     std::u16string procName = u"test";
     sptr<IRemoteObject> testAbility = new TestTransactionService();
     saMgr->abilityStateScheduler_ = nullptr;
@@ -1507,6 +1510,7 @@ HWTEST_F(SystemAbilityMgrTest, RemoveSystemProcess001, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     sptr<IRemoteObject> testAbility = new TestTransactionService();
+    saMgr->processManager_ = std::make_shared<SystemAbilityManagerProcess>();
     saMgr->abilityStateScheduler_ = nullptr;
     int32_t result = saMgr->RemoveSystemProcess(testAbility);
     sptr<ISystemAbilityLoadCallback> mockLoadCallback1 = new SystemAbilityLoadCallbackMock();
@@ -1531,8 +1535,9 @@ HWTEST_F(SystemAbilityMgrTest, RemoveSystemProcess002, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     sptr<IRemoteObject> testAbility = new TestTransactionService();
+    saMgr->processManager_ = std::make_shared<SystemAbilityManagerProcess>();
     saMgr->abilityStateScheduler_ = nullptr;
-    saMgr->systemProcessMap_[u"test"] = testAbility;
+    saMgr->processManager_->systemProcessMap_[u"test"] = testAbility;
     int32_t result = saMgr->RemoveSystemProcess(testAbility);
     EXPECT_EQ(result, ERR_INVALID_VALUE);
 }

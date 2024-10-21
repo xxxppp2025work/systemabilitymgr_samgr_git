@@ -139,8 +139,6 @@ void SystemAbilityManager::InitDbinderService()
 void SystemAbilityManager::Init()
 {
     abilityDeath_ = sptr<IRemoteObject::DeathRecipient>(new AbilityDeathRecipient());
-    systemProcessDeath_ = sptr<IRemoteObject::DeathRecipient>(new SystemProcessDeathRecipient());
-    abilityStatusDeath_ = sptr<IRemoteObject::DeathRecipient>(new AbilityStatusDeathRecipient());
     abilityCallbackDeath_ = sptr<IRemoteObject::DeathRecipient>(new AbilityCallbackDeathRecipient());
     remoteCallbackDeath_ = sptr<IRemoteObject::DeathRecipient>(new RemoteCallbackDeathRecipient());
 
@@ -149,93 +147,21 @@ void SystemAbilityManager::Init()
     }
     collectManager_ = sptr<DeviceStatusCollectManager>(new DeviceStatusCollectManager());
     abilityStateScheduler_ = std::make_shared<SystemAbilityStateScheduler>();
+    listenerManager_ = std::make_shared<SystemAbilityManagerListener>();
+    processManager_ = std::make_shared<SystemAbilityManagerProcess>();
     InitSaProfile();
     reportEventTimer_ = std::make_unique<Utils::Timer>("DfxReporter");
     OndemandLoadForPerf();
     SetKey(DYNAMIC_CACHE_PARAM);
 }
 
-bool SystemAbilityManager::IpcStatSamgrProc(int32_t fd, int32_t cmd)
-{
-    bool ret = false;
-    std::string result;
-
-    HILOGI("IpcStatSamgrProc:fd=%{public}d cmd=%{public}d", fd, cmd);
-    if (cmd < IPC_STAT_CMD_START || cmd >= IPC_STAT_CMD_MAX) {
-        HILOGW("para invalid, fd=%{public}d cmd=%{public}d", fd, cmd);
-        return false;
-    }
-
-    switch (cmd) {
-        case IPC_STAT_CMD_START: {
-            ret = SystemAbilityManagerDumper::StartSamgrIpcStatistics(result);
-            break;
-        }
-        case IPC_STAT_CMD_STOP: {
-            ret = SystemAbilityManagerDumper::StopSamgrIpcStatistics(result);
-            break;
-        }
-        case IPC_STAT_CMD_GET: {
-            ret = SystemAbilityManagerDumper::GetSamgrIpcStatistics(result);
-            break;
-        }
-        default:
-            return false;
-    }
-
-    if (!SaveStringToFd(fd, result)) {
-        HILOGW("save to fd failed");
-        return false;
-    }
-    return ret;
-}
-
 void SystemAbilityManager::IpcDumpAllProcess(int32_t fd, int32_t cmd)
 {
-    lock_guard<mutex> autoLock(systemProcessMapLock_);
-    for (auto iter = systemProcessMap_.begin(); iter != systemProcessMap_.end(); iter++) {
-        sptr<ILocalAbilityManager> obj = iface_cast<ILocalAbilityManager>(iter->second);
-        if (obj != nullptr) {
-            obj->IpcStatCmdProc(fd, cmd);
-        }
+    if (processManager_ == nullptr) {
+        HILOGE("IpcDumpAllProcess processManager is nullptr");
+        return;
     }
-}
-
-void SystemAbilityManager::IpcDumpSamgrProcess(int32_t fd, int32_t cmd)
-{
-    if (!IpcStatSamgrProc(fd, cmd)) {
-        HILOGE("IpcStatSamgrProc failed");
-    }
-}
-
-void SystemAbilityManager::IpcDumpSingleProcess(int32_t fd, int32_t cmd, const std::string processName)
-{
-    sptr<ILocalAbilityManager> obj = iface_cast<ILocalAbilityManager>(GetSystemProcess(Str8ToStr16(processName)));
-    if (obj != nullptr) {
-        obj->IpcStatCmdProc(fd, cmd);
-    }
-}
-
-int32_t SystemAbilityManager::IpcDumpProc(int32_t fd, const std::vector<std::string>& args)
-{
-    int32_t cmd;
-    if (!SystemAbilityManagerDumper::IpcDumpCmdParser(cmd, args)) {
-        HILOGE("IpcDumpCmdParser failed");
-        return ERR_INVALID_VALUE;
-    }
-
-    HILOGI("IpcDumpProc:fd=%{public}d cmd=%{public}d request", fd, cmd);
-
-    const std::string processName = args[IPC_STAT_PROCESS_INDEX];
-    if (SystemAbilityManagerDumper::IpcDumpIsAllProcess(processName)) {
-        IpcDumpAllProcess(fd, cmd);
-        IpcDumpSamgrProcess(fd, cmd);
-    } else if (SystemAbilityManagerDumper::IpcDumpIsSamgr(processName)) {
-        IpcDumpSamgrProcess(fd, cmd);
-    } else {
-        IpcDumpSingleProcess(fd, cmd, processName);
-    }
-    return ERR_OK;
+    processManager_->IpcDumpAllProcess(fd, cmd);
 }
 
 int32_t SystemAbilityManager::Dump(int32_t fd, const std::vector<std::u16string>& args)
@@ -249,7 +175,7 @@ int32_t SystemAbilityManager::Dump(int32_t fd, const std::vector<std::u16string>
     }
 
     if ((argsWithStr8.size() > 0) && (argsWithStr8[IPC_STAT_PREFIX_INDEX] == IPC_STAT_DUMP_PREFIX)) {
-        return IpcDumpProc(fd, argsWithStr8);
+        return SystemAbilityManagerDumper::IpcDumpProc(fd, argsWithStr8);
     } else {
         std::string result;
         SystemAbilityManagerDumper::Dump(abilityStateScheduler_, argsWithStr8, result);
@@ -538,64 +464,6 @@ sptr<IRemoteObject> SystemAbilityManager::CheckSystemAbility(int32_t systemAbili
     return DoMakeRemoteBinder(systemAbilityId, IPCSkeleton::GetCallingPid(), IPCSkeleton::GetCallingUid(), deviceId);
 }
 
-int32_t SystemAbilityManager::FindSystemAbilityNotify(int32_t systemAbilityId, int32_t code)
-{
-    return FindSystemAbilityNotify(systemAbilityId, "", code);
-}
-
-void SystemAbilityManager::NotifySystemAbilityChanged(int32_t systemAbilityId, const std::string& deviceId,
-    int32_t code, const sptr<ISystemAbilityStatusChange>& listener)
-{
-    HILOGD("NotifySystemAbilityChanged, SA:%{public}d", systemAbilityId);
-    if (listener == nullptr) {
-        HILOGE("%{public}s listener null pointer!", __func__);
-        return;
-    }
-
-    switch (code) {
-        case static_cast<uint32_t>(SamgrInterfaceCode::ADD_SYSTEM_ABILITY_TRANSACTION): {
-            listener->OnAddSystemAbility(systemAbilityId, deviceId);
-            break;
-        }
-        case static_cast<uint32_t>(SamgrInterfaceCode::REMOVE_SYSTEM_ABILITY_TRANSACTION): {
-            listener->OnRemoveSystemAbility(systemAbilityId, deviceId);
-            break;
-        }
-        default:
-            break;
-    }
-}
-
-int32_t SystemAbilityManager::FindSystemAbilityNotify(int32_t systemAbilityId, const std::string& deviceId,
-    int32_t code)
-{
-    HILOGI("FindSaNotify called:SA:%{public}d,code:%{public}d,size:%{public}zu",
-        systemAbilityId, code, listenerMap_.size());
-    lock_guard<mutex> autoLock(listenerMapLock_);
-    auto iter = listenerMap_.find(systemAbilityId);
-    if (iter == listenerMap_.end()) {
-        return ERR_OK;
-    }
-    auto& listeners = iter->second;
-    if (code == static_cast<int32_t>(SamgrInterfaceCode::ADD_SYSTEM_ABILITY_TRANSACTION)) {
-        for (auto& item : listeners) {
-            if (item.state == ListenerState::INIT) {
-                NotifySystemAbilityChanged(systemAbilityId, deviceId, code, item.listener);
-                item.state = ListenerState::NOTIFIED;
-            } else {
-                HILOGI("FindSaNotify Listener has been notified,SA:%{public}d,callingPid:%{public}d",
-                    systemAbilityId, item.callingPid);
-            }
-        }
-    } else if (code == static_cast<int32_t>(SamgrInterfaceCode::REMOVE_SYSTEM_ABILITY_TRANSACTION)) {
-        for (auto& item : listeners) {
-            NotifySystemAbilityChanged(systemAbilityId, deviceId, code, item.listener);
-            item.state = ListenerState::INIT;
-        }
-    }
-    return ERR_OK;
-}
-
 void SystemAbilityManager::StartOnDemandAbility(const std::u16string& procName, int32_t systemAbilityId)
 {
     lock_guard<mutex> autoLock(onDemandLock_);
@@ -671,12 +539,13 @@ int32_t SystemAbilityManager::AddOnDemandSystemAbilityInfo(int32_t systemAbility
             onDemandAbilityMap_.size());
         return ERR_INVALID_VALUE;
     }
-    {
-        lock_guard<mutex> autoLock(systemProcessMapLock_);
-        if (systemProcessMap_.count(procName) == 0) {
-            HILOGW("AddOnDemandSystemAbilityInfo procName:%{public}s not exist.", Str16ToStr8(procName).c_str());
-            return ERR_INVALID_VALUE;
-        }
+    if (processManager_ == nullptr) {
+        HILOGE("AddOnDemandSystemAbilityInfo processManager is nullptr");
+        return ERR_INVALID_VALUE;
+    }
+    if (!processManager_->IsExitProcessByProcessName(procName)) {
+        HILOGW("AddOnDemandSystemAbilityInfo procName:%{public}s not exist.", Str16ToStr8(procName).c_str());
+        return ERR_INVALID_VALUE;
     }
     onDemandAbilityMap_[systemAbilityId] = procName;
     HILOGI("insert onDemand SA:%{public}d. size:%{public}zu", systemAbilityId,
@@ -874,145 +743,33 @@ vector<u16string> SystemAbilityManager::ListSystemAbilities(uint32_t dumpFlags)
     return list;
 }
 
-void SystemAbilityManager::NotifySystemAbilityAddedBySync(int32_t systemAbilityId,
-    const sptr<ISystemAbilityStatusChange>& listener)
-{
-    if (workHandler_ == nullptr) {
-        HILOGE("NotifySystemAbilityAddedBySync workHandler is nullptr");
-        return;
-    } else {
-        auto listenerNotifyTask = [systemAbilityId, listener, this]() {
-            NotifySystemAbilityChanged(systemAbilityId, "",
-                static_cast<uint32_t>(SamgrInterfaceCode::ADD_SYSTEM_ABILITY_TRANSACTION), listener);
-        };
-        if (!workHandler_->PostTask(listenerNotifyTask)) {
-            HILOGE("NotifySystemAbilityAddedBySync PostTask fail SA:%{public}d", systemAbilityId);
-        }
-    }
-}
-
-void SystemAbilityManager::CheckListenerNotify(int32_t systemAbilityId,
-    const sptr<ISystemAbilityStatusChange>& listener)
-{
-    sptr<IRemoteObject> targetObject = CheckSystemAbility(systemAbilityId);
-    if (targetObject == nullptr) {
-        return;
-    }
-    lock_guard<mutex> autoLock(listenerMapLock_);
-    auto& listeners = listenerMap_[systemAbilityId];
-    for (auto& itemListener : listeners) {
-        if (listener->AsObject() == itemListener.listener->AsObject()) {
-            int32_t callingPid = itemListener.callingPid;
-            if (itemListener.state == ListenerState::INIT) {
-                HILOGI("NotifySaChanged add SA:%{public}d,cnt:%{public}d,callpid:%{public}d",
-                    systemAbilityId, subscribeCountMap_[callingPid], callingPid);
-                NotifySystemAbilityAddedBySync(systemAbilityId, listener);
-                itemListener.state = ListenerState::NOTIFIED;
-            } else {
-                HILOGI("Subscribe Listener has been notified,SA:%{public}d,callpid:%{public}d",
-                    systemAbilityId, callingPid);
-            }
-            break;
-        }
-    }
-}
-
 int32_t SystemAbilityManager::SubscribeSystemAbility(int32_t systemAbilityId,
     const sptr<ISystemAbilityStatusChange>& listener)
 {
-    if (!CheckInputSysAbilityId(systemAbilityId) || listener == nullptr) {
-        HILOGW("SubscribeSystemAbility SAId or listener invalid!");
+    if (listenerManager_ == nullptr) {
+        HILOGE("SubscribeSystemAbility listenerManager is nullptr");
         return ERR_INVALID_VALUE;
     }
-
-    auto callingPid = IPCSkeleton::GetCallingPid();
-    {
-        lock_guard<mutex> autoLock(listenerMapLock_);
-        auto& listeners = listenerMap_[systemAbilityId];
-        for (const auto& itemListener : listeners) {
-            if (listener->AsObject() == itemListener.listener->AsObject()) {
-                HILOGI("already exist listener object SA:%{public}d", systemAbilityId);
-                return ERR_OK;
-            }
-        }
-        auto& count = subscribeCountMap_[callingPid];
-        if (count >= MAX_SUBSCRIBE_COUNT) {
-            HILOGE("SubscribeSystemAbility pid:%{public}d overflow max subscribe count!", callingPid);
-            return ERR_PERMISSION_DENIED;
-        }
-        ++count;
-        if (abilityStatusDeath_ != nullptr) {
-            bool ret = listener->AsObject()->AddDeathRecipient(abilityStatusDeath_);
-            listeners.emplace_back(listener, callingPid);
-            if (!ret) {
-                HILOGW("Subscribe SA:%{public}d AddDeath fail,cnt:%{public}d,"
-                    "callpid:%{public}d", systemAbilityId, count, callingPid);
-            }
-        }
-        HILOGI("Subscribe SA:%{public}d,size:%{public}zu,cnt:%{public}d,callpid:%{public}d",
-            systemAbilityId, listeners.size(), count, callingPid);
-    }
-    CheckListenerNotify(systemAbilityId, listener);
-    return ERR_OK;
-}
-
-void SystemAbilityManager::UnSubscribeSystemAbilityLocked(
-    std::list<SAListener>& listenerList, const sptr<IRemoteObject>& listener)
-{
-    auto item = listenerList.begin();
-    for (; item != listenerList.end(); item++) {
-        if (item->listener == nullptr) {
-            HILOGE("listener is null");
-            return;
-        }
-        if (item->listener->AsObject() == listener) {
-            break;
-        }
-    }
-    if (item == listenerList.end()) {
-        return;
-    }
-    int32_t callpid = item->callingPid;
-    auto iterPair = subscribeCountMap_.find(callpid);
-    if (iterPair != subscribeCountMap_.end()) {
-        --(iterPair->second);
-        if (iterPair->second == 0) {
-            subscribeCountMap_.erase(iterPair);
-        }
-    }
-    listenerList.erase(item);
-    HILOGI("rm SA listener callPid:%{public}d,size:%{public}zu", callpid, listenerList.size());
+    return listenerManager_->SubscribeSystemAbility(systemAbilityId, listener);
 }
 
 int32_t SystemAbilityManager::UnSubscribeSystemAbility(int32_t systemAbilityId,
     const sptr<ISystemAbilityStatusChange>& listener)
 {
-    if (!CheckInputSysAbilityId(systemAbilityId) || listener == nullptr) {
-        HILOGW("UnSubscribeSa saId or listener invalid");
+    if (listenerManager_ == nullptr) {
+        HILOGE("UnSubscribeSystemAbility listenerManager is nullptr");
         return ERR_INVALID_VALUE;
     }
-
-    lock_guard<mutex> autoLock(listenerMapLock_);
-    auto& listeners = listenerMap_[systemAbilityId];
-    UnSubscribeSystemAbilityLocked(listeners, listener->AsObject());
-    if (abilityStatusDeath_ != nullptr) {
-        listener->AsObject()->RemoveDeathRecipient(abilityStatusDeath_);
-    }
-    HILOGI("UnSubscribeSa:%{public}d,size:%{public}zu", systemAbilityId, listeners.size());
-    return ERR_OK;
+    return listenerManager_->UnSubscribeSystemAbility(systemAbilityId, listener);
 }
 
 void SystemAbilityManager::UnSubscribeSystemAbility(const sptr<IRemoteObject>& remoteObject)
 {
-    lock_guard<mutex> autoLock(listenerMapLock_);
-    HILOGD("UnSubscribeSa remote object dead! size:%{public}zu", listenerMap_.size());
-    for (auto& item : listenerMap_) {
-        auto& listeners = item.second;
-        UnSubscribeSystemAbilityLocked(listeners, remoteObject);
+    if (listenerManager_ == nullptr) {
+        HILOGE("UnSubscribeSystemAbility listenerManager is nullptr");
+        return;
     }
-    if (abilityStatusDeath_ != nullptr) {
-        remoteObject->RemoveDeathRecipient(abilityStatusDeath_);
-    }
+    return listenerManager_->UnSubscribeSystemAbility(remoteObject);
 }
 
 void SystemAbilityManager::NotifyRemoteSaDied(const std::u16string& name)
@@ -1038,16 +795,25 @@ void SystemAbilityManager::NotifyRemoteDeviceOffline(const std::string& deviceId
     }
 }
 
-void SystemAbilityManager::RefreshListenerState(int32_t systemAbilityId)
+int32_t SystemAbilityManager::AddSystemAbilityLocked(int32_t systemAbilityId, const sptr<IRemoteObject>& ability,
+    const SAExtraProp& extraProp)
 {
-    lock_guard<mutex> autoLock(listenerMapLock_);
-    auto iter = listenerMap_.find(systemAbilityId);
-    if (iter != listenerMap_.end()) {
-        auto& listeners = iter->second;
-        for (auto& item : listeners) {
-            item.state = ListenerState::INIT;
-        }
+    unique_lock<shared_mutex> writeLock(abilityMapLock_);
+    auto saSize = abilityMap_.size();
+    if (saSize >= MAX_SERVICES) {
+        HILOGE("map size error, (Has been greater than %zu)", saSize);
+        return ERR_INVALID_VALUE;
     }
+    SAInfo saInfo = { ability, extraProp.isDistributed, extraProp.capability, Str16ToStr8(extraProp.permission) };
+    if (abilityMap_.count(systemAbilityId) > 0) {
+        auto callingPid = IPCSkeleton::GetCallingPid();
+        auto callingUid = IPCSkeleton::GetCallingUid();
+        HILOGW("SA:%{public}d is being covered, callPid:%{public}d, callUid:%{public}d",
+            systemAbilityId, callingPid, callingUid);
+    }
+    abilityMap_[systemAbilityId] = std::move(saInfo);
+    KHILOGI("insert %{public}d. size:%{public}zu", systemAbilityId, abilityMap_.size());
+    return ERR_OK;
 }
 
 int32_t SystemAbilityManager::AddSystemAbility(int32_t systemAbilityId, const sptr<IRemoteObject>& ability,
@@ -1057,30 +823,20 @@ int32_t SystemAbilityManager::AddSystemAbility(int32_t systemAbilityId, const sp
         HILOGE("AddSystemAbilityExtra input params is invalid.");
         return ERR_INVALID_VALUE;
     }
-    RefreshListenerState(systemAbilityId);
-    {
-        unique_lock<shared_mutex> writeLock(abilityMapLock_);
-        auto saSize = abilityMap_.size();
-        if (saSize >= MAX_SERVICES) {
-            HILOGE("map size error, (Has been greater than %zu)", saSize);
-            return ERR_INVALID_VALUE;
-        }
-        SAInfo saInfo = { ability, extraProp.isDistributed, extraProp.capability, Str16ToStr8(extraProp.permission) };
-        if (abilityMap_.count(systemAbilityId) > 0) {
-            auto callingPid = IPCSkeleton::GetCallingPid();
-            auto callingUid = IPCSkeleton::GetCallingUid();
-            HILOGW("SA:%{public}d is being covered, callPid:%{public}d, callUid:%{public}d",
-                systemAbilityId, callingPid, callingUid);
-        }
-        abilityMap_[systemAbilityId] = std::move(saInfo);
-        KHILOGI("insert %{public}d. size:%{public}zu", systemAbilityId, abilityMap_.size());
+    if (listenerManager_ == nullptr) {
+        HILOGE("AddSystemAbility listenerManager is nullptr");
+        return ERR_INVALID_VALUE;
     }
+    listenerManager_->RefreshListenerState(systemAbilityId);
+    int32_t res = AddSystemAbilityLocked(systemAbilityId, ability, extraProp);
+    if (res != ERR_OK)
+        return ERR_INVALID_VALUE;
     RemoveCheckLoadedMsg(systemAbilityId);
     if (abilityDeath_ != nullptr) {
         ability->AddDeathRecipient(abilityDeath_);
     }
     if (abilityStateScheduler_ == nullptr) {
-        HILOGE("abilityStateScheduler is nullptr");
+        HILOGE("AddSystemAbility abilityStateScheduler is nullptr");
         return ERR_INVALID_VALUE;
     }
     abilityStateScheduler_->UpdateLimitDelayUnloadTime(systemAbilityId);
@@ -1103,38 +859,13 @@ void SystemAbilityManager::SystemAbilityInvalidateCache(int32_t systemAbilityId)
 int32_t SystemAbilityManager::AddSystemProcess(const u16string& procName,
     const sptr<IRemoteObject>& procObject)
 {
-    if (procName.empty() || procObject == nullptr) {
-        HILOGE("AddSystemProcess empty name or null object!");
+    if (processManager_ == nullptr) {
+        HILOGE("AddSystemProcess processManager is nullptr");
         return ERR_INVALID_VALUE;
     }
-    {
-        lock_guard<mutex> autoLock(systemProcessMapLock_);
-        size_t procNum = systemProcessMap_.size();
-        if (procNum >= MAX_SERVICES) {
-            HILOGE("AddSystemProcess map size reach MAX_SERVICES already");
-            return ERR_INVALID_VALUE;
-        }
-        systemProcessMap_[procName] = procObject;
-        HILOGI("AddProc:%{public}s. size:%{public}zu", Str16ToStr8(procName).c_str(),
-            systemProcessMap_.size());
-    }
-    if (systemProcessDeath_ != nullptr) {
-        bool ret = procObject->AddDeathRecipient(systemProcessDeath_);
-        if (!ret) {
-            HILOGW("AddProc:%{public}s,size:%{public}zu,AddDeath fail",
-                Str16ToStr8(procName).c_str(), systemProcessMap_.size());
-        }
-    }
-    {
-        lock_guard<mutex> autoLock(startingProcessMapLock_);
-        auto iterStarting = startingProcessMap_.find(procName);
-        if (iterStarting != startingProcessMap_.end()) {
-            int64_t end = GetTickCount();
-            HILOGI("AddProc start proc:%{public}s spend %{public}" PRId64 "ms",
-                Str16ToStr8(procName).c_str(), (end - iterStarting->second));
-            startingProcessMap_.erase(iterStarting);
-        }
-    }
+    int32_t res = processManager_->AddSystemProcess(procName, procObject);
+    if (res != ERR_OK)
+        return ERR_INVALID_VALUE;
     if (abilityStateScheduler_ == nullptr) {
         HILOGE("abilityStateScheduler is nullptr");
         return ERR_INVALID_VALUE;
@@ -1148,59 +879,30 @@ int32_t SystemAbilityManager::AddSystemProcess(const u16string& procName,
 
 int32_t SystemAbilityManager::RemoveSystemProcess(const sptr<IRemoteObject>& procObject)
 {
-    if (procObject == nullptr) {
-        HILOGW("RemoveSystemProcess null object!");
+    u16string processName;
+    if (processManager_ == nullptr) {
+        HILOGE("RemoveSystemProcess processManager is nullptr");
         return ERR_INVALID_VALUE;
     }
-
-    int32_t result = ERR_INVALID_VALUE;
-    std::u16string processName;
-    if (systemProcessDeath_ != nullptr) {
-        procObject->RemoveDeathRecipient(systemProcessDeath_);
+    int32_t res = processManager_->RemoveSystemProcess(procObject, processName);
+    if (res != ERR_OK)
+        return res;
+    if (abilityStateScheduler_ == nullptr) {
+        HILOGE("abilityStateScheduler is nullptr");
+        return ERR_INVALID_VALUE;
     }
-    {
-        lock_guard<mutex> autoLock(systemProcessMapLock_);
-        for (const auto& [procName, object] : systemProcessMap_) {
-            if (object != procObject) {
-                continue;
-            }
-            std::string name = Str16ToStr8(procName);
-            processName = procName;
-            (void)systemProcessMap_.erase(procName);
-            HILOGI("RemoveProc:%{public}s dead, size:%{public}zu", name.c_str(),
-                systemProcessMap_.size());
-            result = ERR_OK;
-            break;
-        }
-    }
-    if (result == ERR_OK) {
-        if (abilityStateScheduler_ == nullptr) {
-            HILOGE("abilityStateScheduler is nullptr");
-            return ERR_INVALID_VALUE;
-        }
-        ProcessInfo processInfo = {processName};
-        abilityStateScheduler_->SendProcessStateEvent(processInfo, ProcessStateEvent::PROCESS_STOPPED_EVENT);
-    } else {
-        HILOGW("RemoveSystemProcess called and not found process.");
-    }
-    return result;
+    ProcessInfo processInfo = { processName };
+    abilityStateScheduler_->SendProcessStateEvent(processInfo, ProcessStateEvent::PROCESS_STOPPED_EVENT);
+    return ERR_OK;
 }
 
 sptr<IRemoteObject> SystemAbilityManager::GetSystemProcess(const u16string& procName)
 {
-    if (procName.empty()) {
-        HILOGE("GetSystemProcess empty name!");
+    if (processManager_ == nullptr) {
+        HILOGE("GetSystemProces processManager is nullptr");
         return nullptr;
     }
-
-    lock_guard<mutex> autoLock(systemProcessMapLock_);
-    auto iter = systemProcessMap_.find(procName);
-    if (iter != systemProcessMap_.end()) {
-        HILOGD("process:%{public}s found", Str16ToStr8(procName).c_str());
-        return iter->second;
-    }
-    HILOGE("process:%{public}s not exist", Str16ToStr8(procName).c_str());
-    return nullptr;
+    return processManager_->GetSystemProcess(procName);
 }
 
 int32_t SystemAbilityManager::GetSystemProcessInfo(int32_t systemAbilityId, SystemProcessInfo& systemProcessInfo)
@@ -1223,20 +925,38 @@ int32_t SystemAbilityManager::GetRunningSystemProcess(std::list<SystemProcessInf
 
 int32_t SystemAbilityManager::SubscribeSystemProcess(const sptr<ISystemProcessStatusChange>& listener)
 {
-    if (abilityStateScheduler_ == nullptr) {
-        HILOGE("abilityStateScheduler is nullptr");
+    if (listenerManager_ == nullptr) {
+        HILOGE("SubscribeSystemProcess listenerManager is nullptr");
         return ERR_INVALID_VALUE;
     }
-    return abilityStateScheduler_->SubscribeSystemProcess(listener);
+    return listenerManager_->SubscribeSystemProcess(listener);
 }
 
 int32_t SystemAbilityManager::UnSubscribeSystemProcess(const sptr<ISystemProcessStatusChange>& listener)
 {
-    if (abilityStateScheduler_ == nullptr) {
-        HILOGE("abilityStateScheduler is nullptr");
+    if (listenerManager_ == nullptr) {
+        HILOGE("UnSubscribeSystemProcess listenerManager is nullptr");
         return ERR_INVALID_VALUE;
     }
-    return abilityStateScheduler_->UnSubscribeSystemProcess(listener);
+    return listenerManager_->UnSubscribeSystemProcess(listener);
+}
+
+void SystemAbilityManager::NotifyProcessStarted(const std::shared_ptr<SystemProcessContext>& processContext)
+{
+    if (listenerManager_ == nullptr) {
+        HILOGE("NotifyProcessStarted listenerManager is nullptr");
+        return;
+    }
+    listenerManager_->NotifyProcessStarted(processContext);
+}
+
+void SystemAbilityManager::NotifyProcessStopped(const std::shared_ptr<SystemProcessContext>& processContext)
+{
+    if (listenerManager_ == nullptr) {
+        HILOGE("NotifyProcessStopped listenerManager is nullptr");
+        return;
+    }
+    listenerManager_->NotifyProcessStopped(processContext);
 }
 
 int32_t SystemAbilityManager::GetOnDemandReasonExtraData(int64_t extraDataId, MessageParcel& extraDataParcel)
@@ -1263,8 +983,12 @@ void SystemAbilityManager::SendSystemAbilityAddedMsg(int32_t systemAbilityId, co
         HILOGE("SendSaAddedMsg work handler not init");
         return;
     }
+    if (listenerManager_ == nullptr) {
+        HILOGE("SendSystemAbilityAddedMsg listenerManager is nullptr");
+        return;
+    }
     auto notifyAddedTask = [systemAbilityId, remoteObject, this]() {
-        FindSystemAbilityNotify(systemAbilityId,
+        listenerManager_->FindSystemAbilityNotify(systemAbilityId,
             static_cast<uint32_t>(SamgrInterfaceCode::ADD_SYSTEM_ABILITY_TRANSACTION));
         HILOGI("SendSaAddedMsg notify SA:%{public}d", systemAbilityId);
         NotifySystemAbilityLoaded(systemAbilityId, remoteObject);
@@ -1281,8 +1005,12 @@ void SystemAbilityManager::SendSystemAbilityRemovedMsg(int32_t systemAbilityId)
         HILOGE("SendSaRemovedMsg work handler not init");
         return;
     }
+    if (listenerManager_ == nullptr) {
+        HILOGE("SendSystemAbilityRemovedMsg listenerManager is nullptr");
+        return;
+    }
     auto notifyRemovedTask = [systemAbilityId, this]() {
-        FindSystemAbilityNotify(systemAbilityId,
+        listenerManager_->FindSystemAbilityNotify(systemAbilityId,
             static_cast<uint32_t>(SamgrInterfaceCode::REMOVE_SYSTEM_ABILITY_TRANSACTION));
     };
     bool ret = workHandler_->PostTask(notifyRemovedTask);
@@ -1335,14 +1063,11 @@ void SystemAbilityManager::SendCheckLoadedMsg(int32_t systemAbilityId, const std
 void SystemAbilityManager::CleanCallbackForLoadFailed(int32_t systemAbilityId, const std::u16string& name,
     const std::string& srcDeviceId, const sptr<ISystemAbilityLoadCallback>& callback)
 {
-    {
-        lock_guard<mutex> autoLock(startingProcessMapLock_);
-        auto iterStarting = startingProcessMap_.find(name);
-        if (iterStarting != startingProcessMap_.end()) {
-            HILOGI("CleanCallback clean process:%{public}s", Str16ToStr8(name).c_str());
-            startingProcessMap_.erase(iterStarting);
-        }
+    if (processManager_ == nullptr) {
+        HILOGE("CleanCallbackForLoadFailed processManager is nullptr");
+        return;
     }
+    processManager_->RemoveStartingProcess(name);
     lock_guard<mutex> autoLock(onDemandLock_);
     auto iter = startingAbilityMap_.find(systemAbilityId);
     if (iter == startingAbilityMap_.end()) {
@@ -1411,8 +1136,12 @@ void SystemAbilityManager::NotifySystemAbilityLoaded(int32_t systemAbilityId, co
         HILOGE("NotifySystemAbilityLoaded callback null!");
         return;
     }
+    if (processManager_ == nullptr) {
+        HILOGE("NotifySystemAbilityLoaded processManager is nullptr");
+        return;
+    }
     HILOGD("NotifySaLoaded SA:%{public}d,SaSize:%{public}zu,ProcSize:%{public}zu,"
-        "startingSaSize:%{public}zu", systemAbilityId, abilityMap_.size(), systemProcessMap_.size(),
+        "startingSaSize:%{public}zu", systemAbilityId, abilityMap_.size(), processManager_->GetProcessSize(),
         startingAbilityMap_.size());
     callback->OnLoadSystemAbilitySuccess(systemAbilityId, remoteObject);
 }
@@ -1424,11 +1153,15 @@ void SystemAbilityManager::NotifySystemAbilityLoaded(int32_t systemAbilityId, co
     if (iter == startingAbilityMap_.end()) {
         return;
     }
+    if (processManager_ == nullptr) {
+        HILOGE("NotifySystemAbilityLoaded processManager is nullptr");
+        return;
+    }
     auto& abilityItem = iter->second;
     for (auto& [deviceId, callbackList] : abilityItem.callbackMap) {
         for (auto& callbackItem : callbackList) {
             HILOGI("notify SA:%{public}d,SaSize:%{public}zu,ProcSize:%{public}zu,CbSize:%{public}d",
-                systemAbilityId, abilityMap_.size(), systemProcessMap_.size(), callbackItem.second);
+                systemAbilityId, abilityMap_.size(), processManager_->GetProcessSize(), callbackItem.second);
             NotifySystemAbilityLoaded(systemAbilityId, remoteObject, callbackItem.first);
             RemoveStartingAbilityCallbackLocked(callbackItem);
         }
@@ -1459,112 +1192,19 @@ bool SystemAbilityManager::IsInitBootFinished()
 int32_t SystemAbilityManager::StartDynamicSystemProcess(const std::u16string& name,
     int32_t systemAbilityId, const OnDemandEvent& event)
 {
-    std::string eventStr = std::to_string(systemAbilityId) + "#" + std::to_string(event.eventId) + "#"
-        + event.name + "#" + event.value + "#" + std::to_string(event.extraDataId) + "#";
-    auto extraArgv = eventStr.c_str();
     if (abilityStateScheduler_ && !abilityStateScheduler_->IsSystemProcessNeverStartedLocked(name)) {
         // Waiting for the init subsystem to perceive process death
         int ret = ServiceWaitForStatus(Str16ToStr8(name).c_str(), ServiceStatus::SERVICE_STOPPED, 1);
         if (ret != 0) {
-            HILOGE("ServiceWaitForStatus proc:%{public}s,SA:%{public}d timeout",
-                Str16ToStr8(name).c_str(), systemAbilityId);
+            HILOGE("ServiceWaitForStatus proc:%{public}s,SA:%{public}d timeout", Str16ToStr8(name).c_str(),
+                systemAbilityId);
         }
     }
-    int64_t begin = GetTickCount();
-    int result = ERR_INVALID_VALUE;
-    if (!IsInitBootFinished()) {
-        result = ServiceControlWithExtra(Str16ToStr8(name).c_str(), ServiceAction::START, &extraArgv, 1);
-    } else {
-        SamgrXCollie samgrXCollie("samgr--startProccess_" + ToString(systemAbilityId));
-        result = ServiceControlWithExtra(Str16ToStr8(name).c_str(), ServiceAction::START, &extraArgv, 1);
+    if (processManager_ == nullptr) {
+        HILOGE("StartDynamicSystemProcess processManager is nullptr");
+        return ERR_INVALID_VALUE;
     }
-
-    int64_t duration = GetTickCount() - begin;
-    auto callingPid = IPCSkeleton::GetCallingPid();
-    auto callingUid = IPCSkeleton::GetCallingUid();
-    if (result != 0) {
-        ReportProcessStartFail(Str16ToStr8(name), callingPid, callingUid, "err:" + ToString(result));
-    }
-    ReportProcessStartDuration(Str16ToStr8(name), callingPid, callingUid, duration);
-    KHILOGI("Start dynamic proc:%{public}s,SA:%{public}d,ret:%{public}d,spend %{public}" PRId64 "ms",
-        Str16ToStr8(name).c_str(), systemAbilityId, result, duration);
-    return result;
-}
-
-int32_t SystemAbilityManager::StartingSystemProcessLocked(const std::u16string& procName,
-    int32_t systemAbilityId, const OnDemandEvent& event)
-{
-    bool isProcessStarted = false;
-    {
-        lock_guard<mutex> autoLock(systemProcessMapLock_);
-        isProcessStarted = (systemProcessMap_.count(procName) != 0);
-    }
-    if (isProcessStarted) {
-        bool isExist = false;
-        StartOnDemandAbilityLocked(systemAbilityId, isExist);
-        if (!isExist) {
-            HILOGE("no find onDemandSA:%{public}d", systemAbilityId);
-        }
-        return ERR_OK;
-    }
-    // call init start process
-    {
-        lock_guard<mutex> autoLock(startingProcessMapLock_);
-        if (startingProcessMap_.count(procName) != 0) {
-            HILOGI("StartingProc:%{public}s already starting", Str16ToStr8(procName).c_str());
-            return ERR_OK;
-        } else {
-            int64_t begin = GetTickCount();
-            startingProcessMap_.emplace(procName, begin);
-        }
-    }
-    int32_t result = StartDynamicSystemProcess(procName, systemAbilityId, event);
-    if (result != ERR_OK) {
-        lock_guard<mutex> autoLock(startingProcessMapLock_);
-        auto iterStarting = startingProcessMap_.find(procName);
-        if (iterStarting != startingProcessMap_.end()) {
-            startingProcessMap_.erase(iterStarting);
-        }
-    }
-    return result;
-}
-
-int32_t SystemAbilityManager::StartingSystemProcess(const std::u16string& procName,
-    int32_t systemAbilityId, const OnDemandEvent& event)
-{
-    bool isProcessStarted = false;
-    {
-        lock_guard<mutex> autoLock(systemProcessMapLock_);
-        isProcessStarted = (systemProcessMap_.count(procName) != 0);
-    }
-    if (isProcessStarted) {
-        bool isExist = false;
-        StartOnDemandAbility(systemAbilityId, isExist);
-        if (!isExist) {
-            HILOGE("no find onDemandSA:%{public}d.", systemAbilityId);
-        }
-        return ERR_OK;
-    }
-    // call init start process
-    {
-        lock_guard<mutex> autoLock(startingProcessMapLock_);
-        if (startingProcessMap_.count(procName) != 0) {
-            HILOGI("StartingProc:%{public}s already starting", Str16ToStr8(procName).c_str());
-            return ERR_OK;
-        } else {
-            int64_t begin = GetTickCount();
-            startingProcessMap_.emplace(procName, begin);
-        }
-    }
-    int32_t result = StartDynamicSystemProcess(procName, systemAbilityId, event);
-    if (result != ERR_OK) {
-        lock_guard<mutex> autoLock(startingProcessMapLock_);
-        auto iterStarting = startingProcessMap_.find(procName);
-        if (iterStarting != startingProcessMap_.end()) {
-            startingProcessMap_.erase(iterStarting);
-        }
-    }
-    return result;
+    return processManager_->StartDynamicSystemProcess(name, systemAbilityId, event);
 }
 
 int32_t SystemAbilityManager::DoLoadSystemAbility(int32_t systemAbilityId, const std::u16string& procName,
@@ -1605,7 +1245,11 @@ int32_t SystemAbilityManager::DoLoadSystemAbility(int32_t systemAbilityId, const
         HILOGI("LoadSa SA:%{public}d size:%{public}zu,count:%{public}d",
             systemAbilityId, abilityItem.callbackMap[LOCAL_DEVICE].size(), count);
     }
-    result = StartingSystemProcess(procName, systemAbilityId, event);
+    if (processManager_ == nullptr) {
+        HILOGE("DoLoadSystemAbility processManager is nullptr");
+        return ERR_INVALID_VALUE;
+    }
+    result = processManager_->StartingSystemProcess(procName, systemAbilityId, event);
     SendCheckLoadedMsg(systemAbilityId, procName, LOCAL_DEVICE, callback);
     return result;
 }
@@ -1618,11 +1262,15 @@ int32_t SystemAbilityManager::DoLoadSystemAbilityFromRpc(const std::string& srcD
         SendLoadedSystemAbilityMsg(systemAbilityId, targetObject, callback);
         return ERR_OK;
     }
+    if (processManager_ == nullptr) {
+        HILOGE("DoLoadSystemAbilityFromRpc processManager is nullptr");
+        return ERR_INVALID_VALUE;
+    }
     {
         lock_guard<mutex> autoLock(onDemandLock_);
         auto& abilityItem = startingAbilityMap_[systemAbilityId];
         abilityItem.callbackMap[srcDeviceId].emplace_back(callback, 0);
-        StartingSystemProcessLocked(procName, systemAbilityId, event);
+        processManager_->StartingSystemProcessLocked(procName, systemAbilityId, event);
     }
     SendCheckLoadedMsg(systemAbilityId, procName, srcDeviceId, callback);
     return ERR_OK;

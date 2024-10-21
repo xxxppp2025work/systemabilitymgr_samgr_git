@@ -58,6 +58,7 @@ constexpr int32_t TEST_OVERFLOW_SAID = 99999;
 HWTEST_F(SystemAbilityMgrTest, SubscribeSystemAbility001, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    saMgr->listenerManager_ = std::make_shared<SystemAbilityManagerListener>();
     int32_t systemAbilityId = -1;
     const sptr<ISystemAbilityStatusChange> listener;
     int32_t ret = saMgr->SubscribeSystemAbility(systemAbilityId, listener);
@@ -73,6 +74,7 @@ HWTEST_F(SystemAbilityMgrTest, SubscribeSystemAbility001, TestSize.Level3)
 HWTEST_F(SystemAbilityMgrTest, UnSubscribeSystemAbility001, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    saMgr->listenerManager_ = std::make_shared<SystemAbilityManagerListener>();
     int32_t systemAbilityId = -1;
     const sptr<ISystemAbilityStatusChange> listener;
     int32_t ret = saMgr->UnSubscribeSystemAbility(systemAbilityId, listener);
@@ -87,6 +89,7 @@ HWTEST_F(SystemAbilityMgrTest, UnSubscribeSystemAbility001, TestSize.Level3)
 HWTEST_F(SystemAbilityMgrTest, ReportSubscribeOverflow001, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    saMgr->listenerManager_ = std::make_shared<SystemAbilityManagerListener>();
     saMgr->workHandler_ = make_shared<FFRTHandler>("workHandler");
     ASSERT_TRUE(saMgr != nullptr);
     std::vector<sptr<SaStatusChangeMock>> tmpCallbak;
@@ -110,9 +113,10 @@ HWTEST_F(SystemAbilityMgrTest, UnSubscribeSystemAbilityDied001, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     ASSERT_TRUE(saMgr != nullptr);
+    saMgr->listenerManager_ = std::make_shared<SystemAbilityManagerListener>();
     sptr<SaStatusChangeMock> callback(new SaStatusChangeMock());
-    saMgr->listenerMap_[SAID].push_back({callback, SAID});
-    auto& count = saMgr->subscribeCountMap_[SAID];
+    saMgr->listenerManager_->listenerMap_[SAID].push_back({callback, SAID});
+    auto& count = saMgr->listenerManager_->subscribeCountMap_[SAID];
     ++count;
     saMgr->UnSubscribeSystemAbility(callback->AsObject());
 }
@@ -128,7 +132,7 @@ HWTEST_F(SystemAbilityMgrTest, SubscribeSystemProcess001, TestSize.Level3)
     DTEST_LOG << " SubscribeSystemProcess001 " << std::endl;
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     sptr<ISystemProcessStatusChange> systemProcessStatusChange = new SystemProcessStatusChange();
-    saMgr->abilityStateScheduler_ = std::make_shared<SystemAbilityStateScheduler>();
+    saMgr->listenerManager_ = std::make_shared<SystemAbilityManagerListener>();
     int32_t ret = saMgr->SubscribeSystemProcess(systemProcessStatusChange);
     EXPECT_EQ(ret, ERR_OK);
 }
@@ -143,7 +147,7 @@ HWTEST_F(SystemAbilityMgrTest, SubscribeSystemProcess002, TestSize.Level3)
 {
     DTEST_LOG << " SubscribeSystemProcess002 " << std::endl;
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    saMgr->abilityStateScheduler_ = nullptr;
+    saMgr->listenerManager_ = nullptr;
     sptr<ISystemProcessStatusChange> systemProcessStatusChange = new SystemProcessStatusChange();
     int32_t ret = saMgr->SubscribeSystemProcess(systemProcessStatusChange);
     EXPECT_EQ(ret, ERR_INVALID_VALUE);
@@ -159,7 +163,7 @@ HWTEST_F(SystemAbilityMgrTest, SubscribeSystemProcess003, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     sptr<SystemProcessStatusChange> listener = new SystemProcessStatusChange();
-    saMgr->abilityStateScheduler_ = nullptr;
+    saMgr->listenerManager_ = nullptr;
     std::list<SystemProcessInfo> systemProcessInfos;
     int32_t ret = saMgr->SubscribeSystemProcess(listener);
     EXPECT_EQ(ret, ERR_INVALID_VALUE);
@@ -191,7 +195,7 @@ HWTEST_F(SystemAbilityMgrTest, UnSubscribeSystemProcess002, TestSize.Level3)
     DTEST_LOG << " UnSubscribeSystemProcess002" << std::endl;
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     sptr<ISystemProcessStatusChange> systemProcessStatusChange = new SystemProcessStatusChange();
-    saMgr->abilityStateScheduler_ = std::make_shared<SystemAbilityStateScheduler>();
+    saMgr->listenerManager_ = std::make_shared<SystemAbilityManagerListener>();
     int32_t ret = saMgr->UnSubscribeSystemProcess(systemProcessStatusChange);
     EXPECT_EQ(ret, ERR_OK);
 }
@@ -206,7 +210,7 @@ HWTEST_F(SystemAbilityMgrTest, UnSubscribeSystemProcess003, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     sptr<SystemProcessStatusChange> listener = new SystemProcessStatusChange();
-    saMgr->abilityStateScheduler_ = nullptr;
+    saMgr->listenerManager_ = nullptr;
     std::list<SystemProcessInfo> systemProcessInfos;
     int32_t ret = saMgr->UnSubscribeSystemProcess(listener);
     EXPECT_EQ(ret, ERR_INVALID_VALUE);

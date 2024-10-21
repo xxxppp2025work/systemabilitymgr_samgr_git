@@ -59,7 +59,6 @@ void SystemAbilityStateScheduler::Init(const std::list<SaProfile>& saProfiles)
 {
     HILOGI("Scheduler:init start");
     InitStateContext(saProfiles);
-    processListenerDeath_ = sptr<IRemoteObject::DeathRecipient>(new SystemProcessListenerDeathRecipient());
     unloadEventHandler_ = std::make_shared<UnloadEventHandler>(weak_from_this());
 
     auto listener =  std::dynamic_pointer_cast<SystemAbilityStateListener>(shared_from_this());
@@ -880,30 +879,6 @@ int32_t SystemAbilityStateScheduler::HandleAbnormallyDiedAbilityLocked(
     return ERR_OK;
 }
 
-void SystemAbilityStateScheduler::NotifyProcessStarted(const std::shared_ptr<SystemProcessContext>& processContext)
-{
-    std::shared_lock<std::shared_mutex> readLock(listenerSetLock_);
-    for (auto& listener : processListeners_) {
-        if (listener->AsObject() != nullptr) {
-            SystemProcessInfo systemProcessInfo = {Str16ToStr8(processContext->processName), processContext->pid,
-                processContext->uid};
-            listener->OnSystemProcessStarted(systemProcessInfo);
-        }
-    }
-}
-
-void SystemAbilityStateScheduler::NotifyProcessStopped(const std::shared_ptr<SystemProcessContext>& processContext)
-{
-    std::shared_lock<std::shared_mutex> readLock(listenerSetLock_);
-    for (auto& listener : processListeners_) {
-        if (listener->AsObject() != nullptr) {
-            SystemProcessInfo systemProcessInfo = {Str16ToStr8(processContext->processName), processContext->pid,
-                processContext->uid};
-            listener->OnSystemProcessStopped(systemProcessInfo);
-        }
-    }
-}
-
 void SystemAbilityStateScheduler::OnProcessStartedLocked(const std::u16string& processName)
 {
     HILOGI("Scheduler proc:%{public}s started", Str16ToStr8(processName).c_str());
@@ -911,7 +886,7 @@ void SystemAbilityStateScheduler::OnProcessStartedLocked(const std::u16string& p
     if (!GetSystemProcessContext(processName, processContext)) {
         return;
     }
-    NotifyProcessStarted(processContext);
+    SystemAbilityManager::GetInstance()->NotifyProcessStarted(processContext);
 }
 
 void SystemAbilityStateScheduler::OnProcessNotStartedLocked(const std::u16string& processName)
@@ -921,7 +896,7 @@ void SystemAbilityStateScheduler::OnProcessNotStartedLocked(const std::u16string
     if (!GetSystemProcessContext(processName, processContext)) {
         return;
     }
-    NotifyProcessStopped(processContext);
+    SystemAbilityManager::GetInstance()->NotifyProcessStopped(processContext);
     RemoveUnloadTimeoutTask(processContext);
     SystemAbilityManager::GetInstance()->RemoveOnDemandSaInDiedProc(processContext);
     
@@ -1159,44 +1134,6 @@ void SystemAbilityStateScheduler::GetAllSystemAbilityInfoByState(const std::stri
         }
         result += "\n---------------------------------------------------\n";
     }
-}
-
-int32_t SystemAbilityStateScheduler::SubscribeSystemProcess(const sptr<ISystemProcessStatusChange>& listener)
-{
-    std::unique_lock<std::shared_mutex> writeLock(listenerSetLock_);
-    auto iter = std::find_if(processListeners_.begin(), processListeners_.end(),
-        [listener](sptr<ISystemProcessStatusChange>& item) {
-        return item->AsObject() == listener->AsObject();
-    });
-    if (iter == processListeners_.end()) {
-        if (processListenerDeath_ != nullptr) {
-            bool ret = listener->AsObject()->AddDeathRecipient(processListenerDeath_);
-            HILOGI("SubscribeSystemProcess AddDeathRecipient %{public}s", ret ? "succeed" : "failed");
-        }
-        processListeners_.emplace_back(listener);
-    } else {
-        HILOGI("SubscribeSystemProcess listener already exists");
-    }
-    return ERR_OK;
-}
-
-int32_t SystemAbilityStateScheduler::UnSubscribeSystemProcess(const sptr<ISystemProcessStatusChange>& listener)
-{
-    std::unique_lock<std::shared_mutex> writeLock(listenerSetLock_);
-    auto iter = std::find_if(processListeners_.begin(), processListeners_.end(),
-        [listener](sptr<ISystemProcessStatusChange>& item) {
-        return item->AsObject() == listener->AsObject();
-    });
-    if (iter != processListeners_.end()) {
-        if (processListenerDeath_ != nullptr) {
-            listener->AsObject()->RemoveDeathRecipient(processListenerDeath_);
-        }
-        processListeners_.erase(iter);
-        HILOGI("UnSubscribeSystemProcess listener remove success");
-    } else {
-        HILOGI("UnSubscribeSystemProcess listener not exists");
-    }
-    return ERR_OK;
 }
 
 bool SystemAbilityStateScheduler::IsSystemProcessNeverStartedLocked(const std::u16string& processName)

@@ -364,4 +364,77 @@ void SystemAbilityManagerDumper::IllegalInput(std::string& result)
 {
     result.append("The arguments are illegal and you can enter '-h' for help.\n");
 }
+
+bool SystemAbilityManagerDumper::IpcStatSamgrProc(int32_t fd, int32_t cmd)
+{
+    bool ret = false;
+    std::string result;
+
+    HILOGI("IpcStatSamgrProc:fd=%{public}d cmd=%{public}d", fd, cmd);
+    if (cmd < IPC_STAT_CMD_START || cmd >= IPC_STAT_CMD_MAX) {
+        HILOGW("para invalid, fd=%{public}d cmd=%{public}d", fd, cmd);
+        return false;
+    }
+
+    switch (cmd) {
+        case IPC_STAT_CMD_START: {
+            ret = StartSamgrIpcStatistics(result);
+            break;
+        }
+        case IPC_STAT_CMD_STOP: {
+            ret = StopSamgrIpcStatistics(result);
+            break;
+        }
+        case IPC_STAT_CMD_GET: {
+            ret = GetSamgrIpcStatistics(result);
+            break;
+        }
+        default:
+            return false;
+    }
+
+    if (!SaveStringToFd(fd, result)) {
+        HILOGW("save to fd failed");
+        return false;
+    }
+    return ret;
+}
+
+void SystemAbilityManagerDumper::IpcDumpSamgrProcess(int32_t fd, int32_t cmd)
+{
+    if (!IpcStatSamgrProc(fd, cmd)) {
+        HILOGE("IpcStatSamgrProc failed");
+    }
+}
+
+void SystemAbilityManagerDumper::IpcDumpSingleProcess(int32_t fd, int32_t cmd, const std::string processName)
+{
+    sptr<ILocalAbilityManager> obj = iface_cast<ILocalAbilityManager>
+        (SystemAbilityManager::GetInstance()->GetSystemProcess(Str8ToStr16(processName)));
+    if (obj != nullptr) {
+        obj->IpcStatCmdProc(fd, cmd);
+    }
+}
+
+int32_t SystemAbilityManagerDumper::IpcDumpProc(int32_t fd, const std::vector<std::string>& args)
+{
+    int32_t cmd;
+    if (!IpcDumpCmdParser(cmd, args)) {
+        HILOGE("IpcDumpCmdParser failed");
+        return ERR_INVALID_VALUE;
+    }
+
+    HILOGI("IpcDumpProc:fd=%{public}d cmd=%{public}d request", fd, cmd);
+
+    const std::string processName = args[IPC_STAT_PROCESS_INDEX];
+    if (IpcDumpIsAllProcess(processName)) {
+        SystemAbilityManager::GetInstance()->IpcDumpAllProcess(fd, cmd);
+        IpcDumpSamgrProcess(fd, cmd);
+    } else if (IpcDumpIsSamgr(processName)) {
+        IpcDumpSamgrProcess(fd, cmd);
+    } else {
+        IpcDumpSingleProcess(fd, cmd, processName);
+    }
+    return ERR_OK;
+}
 } // namespace OHOS

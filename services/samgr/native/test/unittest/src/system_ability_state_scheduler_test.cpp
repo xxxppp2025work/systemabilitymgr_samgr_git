@@ -405,6 +405,9 @@ HWTEST_F(SystemAbilityStateSchedulerTest, HandleLoadAbilityEvent007, TestSize.Le
  */
 HWTEST_F(SystemAbilityStateSchedulerTest, HandleLoadAbilityEvent008, TestSize.Level3)
 {
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    saMgr->listenerManager_ = std::make_shared<SystemAbilityManagerListener>();
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
@@ -429,6 +432,9 @@ HWTEST_F(SystemAbilityStateSchedulerTest, HandleLoadAbilityEvent008, TestSize.Le
  */
 HWTEST_F(SystemAbilityStateSchedulerTest, HandleLoadAbilityEventLocked001, TestSize.Level3)
 {
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    saMgr->listenerManager_ = std::make_shared<SystemAbilityManagerListener>();
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
@@ -455,6 +461,10 @@ HWTEST_F(SystemAbilityStateSchedulerTest, HandleLoadAbilityEventLocked001, TestS
  */
 HWTEST_F(SystemAbilityStateSchedulerTest, HandleLoadAbilityEventLocked003, TestSize.Level3)
 {
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    saMgr->listenerManager_ = std::make_shared<SystemAbilityManagerListener>();
+    saMgr->processManager_ = std::make_shared<SystemAbilityManagerProcess>();
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
@@ -481,6 +491,9 @@ HWTEST_F(SystemAbilityStateSchedulerTest, HandleLoadAbilityEventLocked003, TestS
  */
 HWTEST_F(SystemAbilityStateSchedulerTest, HandleUnloadAbilityEvent001, TestSize.Level3)
 {
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    saMgr->listenerManager_ = std::make_shared<SystemAbilityManagerListener>();
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
@@ -504,6 +517,9 @@ HWTEST_F(SystemAbilityStateSchedulerTest, HandleUnloadAbilityEvent001, TestSize.
  */
 HWTEST_F(SystemAbilityStateSchedulerTest, HandleUnloadAbilityEvent002, TestSize.Level3)
 {
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    saMgr->listenerManager_ = std::make_shared<SystemAbilityManagerListener>();
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
@@ -529,6 +545,9 @@ HWTEST_F(SystemAbilityStateSchedulerTest, HandleUnloadAbilityEvent002, TestSize.
  */
 HWTEST_F(SystemAbilityStateSchedulerTest, HandleUnloadAbilityEvent003, TestSize.Level3)
 {
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    saMgr->listenerManager_ = std::make_shared<SystemAbilityManagerListener>();
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
@@ -554,6 +573,9 @@ HWTEST_F(SystemAbilityStateSchedulerTest, HandleUnloadAbilityEvent003, TestSize.
  */
 HWTEST_F(SystemAbilityStateSchedulerTest, HandleUnloadAbilityEvent004, TestSize.Level3)
 {
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    saMgr->listenerManager_ = std::make_shared<SystemAbilityManagerListener>();
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
@@ -578,6 +600,9 @@ HWTEST_F(SystemAbilityStateSchedulerTest, HandleUnloadAbilityEvent004, TestSize.
  */
 HWTEST_F(SystemAbilityStateSchedulerTest, HandleUnloadAbilityEvent005, TestSize.Level3)
 {
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    saMgr->listenerManager_ = std::make_shared<SystemAbilityManagerListener>();
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
@@ -605,6 +630,9 @@ HWTEST_F(SystemAbilityStateSchedulerTest, HandleUnloadAbilityEvent005, TestSize.
  */
 HWTEST_F(SystemAbilityStateSchedulerTest, HandleUnloadAbilityEventLock001, TestSize.Level3)
 {
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    saMgr->listenerManager_ = std::make_shared<SystemAbilityManagerListener>();
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
@@ -620,6 +648,9 @@ HWTEST_F(SystemAbilityStateSchedulerTest, HandleUnloadAbilityEventLock001, TestS
  */
 HWTEST_F(SystemAbilityStateSchedulerTest, HandleCancelUnloadAbilityEvent001, TestSize.Level3)
 {
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    saMgr->listenerManager_ = std::make_shared<SystemAbilityManagerListener>();
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
@@ -638,6 +669,9 @@ HWTEST_F(SystemAbilityStateSchedulerTest, HandleCancelUnloadAbilityEvent001, Tes
  */
 HWTEST_F(SystemAbilityStateSchedulerTest, HandleCancelUnloadAbilityEvent002, TestSize.Level3)
 {
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    saMgr->listenerManager_ = std::make_shared<SystemAbilityManagerListener>();
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
@@ -660,6 +694,9 @@ HWTEST_F(SystemAbilityStateSchedulerTest, HandleCancelUnloadAbilityEvent002, Tes
  */
 HWTEST_F(SystemAbilityStateSchedulerTest, HandleCancelUnloadAbilityEvent003, TestSize.Level3)
 {
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    saMgr->listenerManager_ = std::make_shared<SystemAbilityManagerListener>();
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;

@@ -213,9 +213,9 @@ HWTEST_F(SystemAbilityMgrStubTest, UnSubscribeSystemAbility004, TestSize.Level1)
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     EXPECT_TRUE(saMgr != nullptr);
     sptr<SaStatusChangeMock> listener(new SaStatusChangeMock());
-    saMgr->listenerMap_[SAID].push_back({listener, SAID});
-    saMgr->abilityStatusDeath_ = nullptr;
-    saMgr->subscribeCountMap_.clear();
+    saMgr->listenerManager_->listenerMap_[SAID].push_back({listener, SAID});
+    saMgr->listenerManager_->abilityStatusDeath_ = nullptr;
+    saMgr->listenerManager_->subscribeCountMap_.clear();
     int32_t res = saMgr->UnSubscribeSystemAbility(SAID, listener);
     saMgr->dBinderService_ = nullptr;
     string deviceId = "device";
@@ -229,10 +229,10 @@ HWTEST_F(SystemAbilityMgrStubTest, UnSubscribeSystemAbility005, TestSize.Level3)
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     EXPECT_TRUE(saMgr != nullptr);
     sptr<SaStatusChangeMock> listener(new SaStatusChangeMock());
-    saMgr->listenerMap_[SAID].push_back({listener, SAID});
-    saMgr->abilityStatusDeath_ = nullptr;
+    saMgr->listenerManager_->listenerMap_[SAID].push_back({listener, SAID});
+    saMgr->listenerManager_->abilityStatusDeath_ = nullptr;
     int countNum = 2;
-    saMgr->subscribeCountMap_[SAID] = countNum;
+    saMgr->listenerManager_->subscribeCountMap_[SAID] = countNum;
     int32_t res = saMgr->UnSubscribeSystemAbility(SAID, listener);
     EXPECT_EQ(res, ERR_OK);
 }
@@ -247,7 +247,7 @@ HWTEST_F(SystemAbilityMgrStubTest, RemoveSystemProcess001, TestSize.Level1)
     saMgr->NotifySystemAbilityLoadFail(SAID, nullptr);
     u16string name = u"test";
     string srcDeviceId = "srcDeviceId";
-    saMgr->startingProcessMap_.clear();
+    saMgr->processManager_->startingProcessMap_.clear();
     sptr<SystemAbilityLoadCallbackMock> callback = new SystemAbilityLoadCallbackMock();
     SystemAbilityManager::AbilityItem abilityItem;
     saMgr->startingAbilityMap_[SAID] = abilityItem;
@@ -268,7 +268,7 @@ HWTEST_F(SystemAbilityMgrStubTest, RemoveSystemProcess002, TestSize.Level3)
     u16string procName = u"proname";
     int32_t res = saMgr->AddSystemProcess(procName, testAbility);
     EXPECT_EQ(res, ERR_OK);
-    saMgr->systemProcessDeath_ = nullptr;
+    saMgr->processManager_->systemProcessDeath_ = nullptr;
     res = saMgr->RemoveSystemProcess(testAbility);
     sptr<SystemAbilityLoadCallbackMock> callback = new SystemAbilityLoadCallbackMock();
     saMgr->NotifySystemAbilityLoadFail(SAID, callback);
@@ -285,7 +285,7 @@ HWTEST_F(SystemAbilityMgrStubTest, RemoveSystemProcess003, TestSize.Level3)
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     EXPECT_TRUE(saMgr != nullptr);
     sptr<IRemoteObject> testAbility(new SaStatusChangeMock());
-    saMgr->systemProcessMap_.clear();
+    saMgr->processManager_->systemProcessMap_.clear();
     int32_t res = saMgr->RemoveSystemProcess(testAbility);
     EXPECT_EQ(res, ERR_INVALID_VALUE);
 }

@@ -45,7 +45,7 @@ public:
         int32_t fd, const std::vector<std::string>& args);
     static bool GetFfrtDumpInfoProc(std::shared_ptr<SystemAbilityStateScheduler> abilityStateScheduler,
         const std::vector<std::string>& args, std::string& result);
-
+    static int32_t IpcDumpProc(int32_t fd, const std::vector<std::string>& args);
 private:
     SystemAbilityManagerDumper() = default;
     ~SystemAbilityManagerDumper() = default;
@@ -63,6 +63,10 @@ private:
     static void DumpFfrtInfoByProcName(int32_t processId, const std::u16string processName, std::string& result);
     static int32_t SaveDumpResultToFd(int32_t fd, const std::string& result);
     static void GetSAMgrFfrtInfo(std::string& result);
+    static bool IpcStatSamgrProc(int32_t fd, int32_t cmd);
+    static void IpcDumpSingleProcess(int32_t fd, int32_t cmd, const std::string processName);
+    static void IpcDumpAllProcess(int32_t fd, int32_t cmd);
+    static void IpcDumpSamgrProcess(int32_t fd, int32_t cmd);
 };
 } // namespace OHOS
 #endif // SERVICES_SAMGR_NATIVE_INCLUDE_SYSTEM_ABILITY_MANAGER_DUMPER_H

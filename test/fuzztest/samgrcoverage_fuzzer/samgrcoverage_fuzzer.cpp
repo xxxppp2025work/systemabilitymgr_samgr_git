@@ -63,6 +63,8 @@ void FuzzOndemandLoad(const uint8_t* data, size_t size)
     if (saMgr == nullptr) {
         return;
     }
+    saMgr->listenerManager_ = std::make_shared<SystemAbilityManagerListener>();
+    saMgr->processManager_ = std::make_shared<SystemAbilityManagerProcess>();
     std::string procName = BuildStringFromData(data, size);
     std::u16string procNameU16 = Str8ToStr16(procName);
     int32_t saId = BuildInt32FromData(data, size);
@@ -105,6 +107,8 @@ void FuzzRemoveSystemProcess(const uint8_t* data, size_t size)
     if (saMgr == nullptr) {
         return;
     }
+    saMgr->listenerManager_ = std::make_shared<SystemAbilityManagerListener>();
+    saMgr->processManager_ = std::make_shared<SystemAbilityManagerProcess>();
     std::string procName = BuildStringFromData(data, size);
     std::u16string procNameU16 = Str8ToStr16(procName);
     sptr<IRemoteObject> testAbility(new SaStatusChangeMock());
@@ -112,14 +116,14 @@ void FuzzRemoveSystemProcess(const uint8_t* data, size_t size)
     saMgr->RemoveSystemProcess(testAbility);
 
     sptr<SaStatusChangeMock> callback(new SaStatusChangeMock());
-    saMgr->listenerMap_[SAID].push_back({callback, SAID});
-    auto& count = saMgr->subscribeCountMap_[SAID];
+    saMgr->listenerManager_->listenerMap_[SAID].push_back({callback, SAID});
+    auto& count = saMgr->listenerManager_->subscribeCountMap_[SAID];
     ++count;
     saMgr->UnSubscribeSystemAbility(callback->AsObject());
 
     u16string name = u"test";
     string srcDeviceId = "srcDeviceId";
-    saMgr->startingProcessMap_.clear();
+    saMgr->processManager_->startingProcessMap_.clear();
     sptr<SystemAbilityLoadCallbackMock> callbackOne = new SystemAbilityLoadCallbackMock();
     SystemAbilityManager::AbilityItem abilityItem;
     abilityItem.callbackMap[srcDeviceId].push_back(make_pair(callbackOne, SAID));
@@ -133,6 +137,8 @@ void FuzzNotifySystemAbilityLoaded(const uint8_t* data, size_t size)
     if (saMgr == nullptr) {
         return;
     }
+    saMgr->listenerManager_ = std::make_shared<SystemAbilityManagerListener>();
+    saMgr->processManager_ = std::make_shared<SystemAbilityManagerProcess>();
     sptr<SystemAbilityLoadCallbackMock> callback = new SystemAbilityLoadCallbackMock();
     sptr<IRemoteObject> remoteObject = new TestTransactionService();
     saMgr->NotifySystemAbilityLoaded(SAID, remoteObject, callback);

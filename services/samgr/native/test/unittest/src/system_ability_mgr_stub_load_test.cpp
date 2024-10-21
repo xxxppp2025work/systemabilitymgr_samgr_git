@@ -375,7 +375,7 @@ HWTEST_F(SystemAbilityMgrStubTest, NotifySystemAbilityChanged001, TestSize.Level
     EXPECT_TRUE(saMgr != nullptr);
     string deviceId = "test";
     int32_t code = 1;
-    saMgr->NotifySystemAbilityChanged(SAID, deviceId, code, nullptr);
+    saMgr->listenerManager_->NotifySystemAbilityChanged(SAID, deviceId, code, nullptr);
     EXPECT_NE(saMgr, nullptr);
 }
 
@@ -386,7 +386,7 @@ HWTEST_F(SystemAbilityMgrStubTest, NotifySystemAbilityChanged002, TestSize.Level
     sptr<SaStatusChangeMock> testAbility(new SaStatusChangeMock());
     string deviceId = "test";
     int32_t code = 1;
-    saMgr->NotifySystemAbilityChanged(SAID, deviceId, code, testAbility);
+    saMgr->listenerManager_->NotifySystemAbilityChanged(SAID, deviceId, code, nullptr);
     EXPECT_NE(saMgr, nullptr);
 }
 
@@ -395,11 +395,11 @@ HWTEST_F(SystemAbilityMgrStubTest, FindSystemAbilityNotify001, TestSize.Level1)
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     EXPECT_TRUE(saMgr != nullptr);
     int32_t pid = 1;
-    saMgr->listenerMap_[SAID].push_back({nullptr, pid});
+    saMgr->listenerManager_->listenerMap_[SAID].push_back({nullptr, pid});
     string deviceId = "test";
     int32_t code = 1;
-    bool res = saMgr->FindSystemAbilityNotify(SAID, deviceId, code);
-    saMgr->listenerMap_.clear();
+    bool res = saMgr->listenerManager_->FindSystemAbilityNotify(SAID, deviceId, code);
+    saMgr->listenerManager_->listenerMap_.clear();
     EXPECT_EQ(res, ERR_OK);
 }
 
@@ -407,11 +407,11 @@ HWTEST_F(SystemAbilityMgrStubTest, FindSystemAbilityNotify002, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     EXPECT_TRUE(saMgr != nullptr);
-    saMgr->listenerMap_.clear();
+    saMgr->listenerManager_->listenerMap_.clear();
     string deviceId = "test";
     int32_t code = 1;
-    bool res = saMgr->FindSystemAbilityNotify(SAID, deviceId, code);
-    saMgr->listenerMap_.clear();
+    bool res = saMgr->listenerManager_->FindSystemAbilityNotify(SAID, deviceId, code);
+    saMgr->listenerManager_->listenerMap_.clear();
     EXPECT_EQ(res, ERR_OK);
 }
 
@@ -500,9 +500,9 @@ HWTEST_F(SystemAbilityMgrStubTest, AddOnDemandSystemAbilityInfo002, TestSize.Lev
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     EXPECT_TRUE(saMgr != nullptr);
     u16string procName = u"test";
-    saMgr->systemProcessMap_[procName] = saMgr;
+    saMgr->processManager_->systemProcessMap_[procName] = saMgr;
     int32_t res = saMgr->AddOnDemandSystemAbilityInfo(SAID, procName);
-    saMgr->systemProcessMap_.clear();
+    saMgr->processManager_->systemProcessMap_.clear();
     EXPECT_EQ(res, ERR_OK);
 }
 
@@ -511,12 +511,12 @@ HWTEST_F(SystemAbilityMgrStubTest, AddOnDemandSystemAbilityInfo003, TestSize.Lev
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     EXPECT_TRUE(saMgr != nullptr);
     u16string procName = u"test";
-    saMgr->systemProcessMap_[procName] = saMgr;
+    saMgr->processManager_->systemProcessMap_[procName] = saMgr;
     SystemAbilityManager::AbilityItem abilityItem;
     abilityItem.state = SystemAbilityManager::AbilityState::STARTING;
     saMgr->startingAbilityMap_[SAID] = abilityItem;
     int32_t res = saMgr->AddOnDemandSystemAbilityInfo(SAID, procName);
-    saMgr->systemProcessMap_.clear();
+    saMgr->processManager_->systemProcessMap_.clear();
     saMgr->startingAbilityMap_.clear();
     EXPECT_EQ(res, ERR_OK);
 }
@@ -526,13 +526,13 @@ HWTEST_F(SystemAbilityMgrStubTest, AddOnDemandSystemAbilityInfo004, TestSize.Lev
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     EXPECT_TRUE(saMgr != nullptr);
     u16string procName = u"test";
-    saMgr->systemProcessMap_[procName] = saMgr;
+    saMgr->processManager_->systemProcessMap_[procName] = saMgr;
     SystemAbilityManager::AbilityItem abilityItem;
     abilityItem.state = SystemAbilityManager::AbilityState::STARTING;
     saMgr->workHandler_ = make_shared<FFRTHandler>("workHandler2");
     saMgr->startingAbilityMap_[SAID] = abilityItem;
     int32_t res = saMgr->AddOnDemandSystemAbilityInfo(SAID, procName);
-    saMgr->systemProcessMap_.clear();
+    saMgr->processManager_->systemProcessMap_.clear();
     saMgr->startingAbilityMap_.clear();
     EXPECT_EQ(res, ERR_OK);
 }
@@ -649,7 +649,7 @@ HWTEST_F(SystemAbilityMgrStubTest, SubscribeSystemAbility004, TestSize.Level3)
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     EXPECT_TRUE(saMgr != nullptr);
     sptr<SaStatusChangeMock> listener(new SaStatusChangeMock());
-    saMgr->listenerMap_[SAID].push_back({listener, SAID});
+    saMgr->listenerManager_->listenerMap_[SAID].push_back({listener, SAID});
     int32_t res = saMgr->SubscribeSystemAbility(SAID, listener);
     EXPECT_EQ(res, ERR_OK);
 }
@@ -740,7 +740,7 @@ HWTEST_F(SystemAbilityMgrStubTest, AddSystemAbility005, TestSize.Level3)
     u16string name = u"test";
     string srcDeviceId;
     int64_t id = 1;
-    saMgr->startingProcessMap_[name] = id;
+    saMgr->processManager_->startingProcessMap_[name] = id;
     saMgr->startingAbilityMap_.clear();
     sptr<SystemAbilityLoadCallbackMock> callback = new SystemAbilityLoadCallbackMock();
     saMgr->CleanCallbackForLoadFailed(SAID, name, srcDeviceId, callback);
@@ -764,7 +764,7 @@ HWTEST_F(SystemAbilityMgrStubTest, AddSystemAbility006, TestSize.Level3)
     saMgr->rpcCallbackImp_ = make_shared<RpcCallbackImp>();
     u16string name = u"test";
     string srcDeviceId = "srcDeviceId";
-    saMgr->startingProcessMap_.clear();
+    saMgr->processManager_->startingProcessMap_.clear();
     sptr<SystemAbilityLoadCallbackMock> callback = new SystemAbilityLoadCallbackMock();
     SystemAbilityManager::AbilityItem abilityItem;
     abilityItem.callbackMap[srcDeviceId].push_back(make_pair(callback, SAID));
@@ -788,7 +788,7 @@ HWTEST_F(SystemAbilityMgrStubTest, AddSystemProcess001, TestSize.Level1)
     int32_t res = saMgr->AddSystemProcess(procName, testAbility);
     u16string name = u"test";
     string srcDeviceId = "srcDeviceId";
-    saMgr->startingProcessMap_.clear();
+    saMgr->processManager_->startingProcessMap_.clear();
     sptr<SystemAbilityLoadCallbackMock> callbackOne = new SystemAbilityLoadCallbackMock();
     sptr<SystemAbilityLoadCallbackMock> callbackTwo = new SystemAbilityLoadCallbackMock();
     SystemAbilityManager::AbilityItem abilityItem;
@@ -816,7 +816,7 @@ HWTEST_F(SystemAbilityMgrStubTest, AddSystemProcess002, TestSize.Level1)
     saMgr->SendLoadedSystemAbilityMsg(SAID, testAbility, callback);
     u16string name = u"test";
     string srcDeviceId = "srcDeviceId";
-    saMgr->startingProcessMap_.clear();
+    saMgr->processManager_->startingProcessMap_.clear();
     sptr<SystemAbilityLoadCallbackMock> callbackOne = new SystemAbilityLoadCallbackMock();
     sptr<SystemAbilityLoadCallbackMock> callbackTwo = new SystemAbilityLoadCallbackMock();
     SystemAbilityManager::AbilityItem abilityItem;
@@ -836,6 +836,7 @@ HWTEST_F(SystemAbilityMgrStubTest, GetSystemProcess001, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     EXPECT_TRUE(saMgr != nullptr);
+    saMgr->processManager_ = std::make_shared<SystemAbilityManagerProcess>();
     sptr<IRemoteObject> testAbility(new SaStatusChangeMock());
     u16string procName = u"proTest";
     int32_t res = saMgr->AddSystemProcess(procName, testAbility);
@@ -854,11 +855,11 @@ HWTEST_F(SystemAbilityMgrStubTest, StartingSystemProcess001, TestSize.Level1)
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     EXPECT_TRUE(saMgr != nullptr);
     u16string procName = u"proTest";
-    saMgr->startingProcessMap_.clear();
+    saMgr->processManager_->startingProcessMap_.clear();
     int countNum = 2;
-    saMgr->startingProcessMap_[procName] = countNum;
+    saMgr->processManager_->startingProcessMap_[procName] = countNum;
     OnDemandEvent defaultevent = {DEFAULT_EVENTID, DEFAULT_LOAD_NAME, ""};
-    int32_t res = saMgr->StartingSystemProcess(procName, SAID, defaultevent);
+    int32_t res = saMgr->processManager_->StartingSystemProcess(procName, SAID, defaultevent);
     EXPECT_EQ(res, ERR_OK);
 }
 
@@ -873,10 +874,10 @@ HWTEST_F(SystemAbilityMgrStubTest, StartingSystemProcess002, TestSize.Level1)
     EXPECT_TRUE(saMgr != nullptr);
     sptr<IRemoteObject> testAbility(new SaStatusChangeMock());
     u16string procName = u"proTest";
-    saMgr->startingProcessMap_.clear();
-    saMgr->systemProcessMap_[procName] = testAbility;
+    saMgr->processManager_->startingProcessMap_.clear();
+    saMgr->processManager_->systemProcessMap_[procName] = testAbility;
     OnDemandEvent defaultevent = {DEFAULT_EVENTID, DEFAULT_LOAD_NAME, ""};
-    int32_t res = saMgr->StartingSystemProcess(procName, SAID, defaultevent);
+    int32_t res = saMgr->processManager_->StartingSystemProcess(procName, SAID, defaultevent);
     EXPECT_EQ(res, ERR_OK);
 }
 
@@ -962,7 +963,7 @@ HWTEST_F(SystemAbilityMgrStubTest, LoadSystemAbilityFromRpc004, TestSize.Level3)
     saMgr->saProfileMap_[SAID] = saProfile;
     saMgr->abilityMap_[SAID] = saInfo;
     saMgr->startingAbilityMap_[SAID] = abilityItem;
-    saMgr->startingProcessMap_[procName] = countNum;
+    saMgr->processManager_->startingProcessMap_[procName] = countNum;
     AddSystemAbilityContext(SAID, procName);
     bool res = saMgr->LoadSystemAbilityFromRpc(srcDeviceId, SAID, callback);
     saMgr->abilityStateScheduler_->processContextMap_.clear();

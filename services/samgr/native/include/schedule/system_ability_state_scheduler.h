@@ -120,8 +120,6 @@ private:
     int32_t HandleAbnormallyDiedAbilityLocked(std::shared_ptr<SystemProcessContext>& processContext,
         std::list<std::shared_ptr<SystemAbilityContext>>& abnormallyDiedAbilityList);
 
-    void NotifyProcessStarted(const std::shared_ptr<SystemProcessContext>& processContext);
-    void NotifyProcessStopped(const std::shared_ptr<SystemProcessContext>& processContext);
     void OnAbilityNotLoadedLocked(int32_t systemAbilityId) override;
     void OnAbilityLoadedLocked(int32_t systemAbilityId) override;
     void OnAbilityUnloadableLocked(int32_t systemAbilityId) override;
@@ -158,9 +156,6 @@ private:
     std::map<std::u16string, std::shared_ptr<SystemProcessContext>> processContextMap_;
     std::shared_ptr<UnloadEventHandler> unloadEventHandler_;
     std::shared_ptr<FFRTHandler> processHandler_;
-    std::shared_mutex listenerSetLock_;
-    std::list<sptr<ISystemProcessStatusChange>> processListeners_;
-    sptr<IRemoteObject::DeathRecipient> processListenerDeath_;
     std::mutex startEnableOnceLock_;
     std::map<int32_t, std::list<OnDemandEvent>> startEnableOnceMap_;
     std::mutex stopEnableOnceLock_;
