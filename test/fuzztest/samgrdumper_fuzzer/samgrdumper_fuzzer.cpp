@@ -75,12 +75,14 @@ void SamgrDumperFuzzTest(const uint8_t* data, size_t size)
     SystemAbilityManagerDumper::DumpFfrtInfoByProcName(pid, Str8ToStr16(processName), result);
 
     std::shared_ptr<SystemAbilityManager> manager = std::make_shared<SystemAbilityManager>();
+    manager->processManager_ = std::make_shared<SystemAbilityManagerProcess>();
     manager->abilityStateScheduler_ = std::make_shared<SystemAbilityStateScheduler>();
+    manager->processManager_ = std::make_shared<SystemAbilityManagerProcess>();
     manager->Dump(fd, argsWithStr16);
-    manager->IpcDumpProc(fd, args);
+    SystemAbilityManagerDumper::IpcDumpProc(fd, args);
     manager->IpcDumpAllProcess(fd, cmd);
-    manager->IpcDumpSamgrProcess(fd, cmd);
-    manager->IpcDumpSingleProcess(fd, cmd, processName);
+    SystemAbilityManagerDumper::IpcDumpSamgrProcess(fd, cmd);
+    SystemAbilityManagerDumper::IpcDumpSingleProcess(fd, cmd, processName);
 }
 }
 }

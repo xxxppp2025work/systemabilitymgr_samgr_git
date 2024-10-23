@@ -35,6 +35,7 @@
 #include "common_event_collect.h"
 #include "ipc_skeleton.h"
 #include "accesstoken_kit.h"
+#include "system_ability_manager_dumper.h"
 #endif
 
 using namespace std;
@@ -133,7 +134,7 @@ void ProcMapObjTestPrevSet(sptr<SystemAbilityManager>& saMgr, int32_t maxLoop)
             continue;
         }
         sptr<IRemoteObject> testAbility(new SaStatusChangeMock());
-        saMgr->systemProcessMap_[Str8ToStr16(extensionVec[loop])] = testAbility;
+        saMgr->processManager_->systemProcessMap_[Str8ToStr16(extensionVec[loop])] = testAbility;
     }
     return;
 }
@@ -179,6 +180,7 @@ HWTEST_F(SystemAbilityMgrTest, StartDynamicSystemProcess001, TestSize.Level3)
     cout << "begin StartDynamicSystemProcess001 "<< endl;
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     EXPECT_TRUE(saMgr != nullptr);
+    saMgr->processManager_ = std::make_shared<SystemAbilityManagerProcess>();
     std::u16string invalidProcess = u"1234567890123456789012345678901234567890123456789"
         "01234567890123456789012345678901234567890123456";
     OnDemandEvent event;
@@ -705,6 +707,7 @@ HWTEST_F(SystemAbilityMgrTest, AddSystemAbility007, TestSize.Level1)
 HWTEST_F(SystemAbilityMgrTest, GetSystemProcess001, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    saMgr->processManager_ = std::make_shared<SystemAbilityManagerProcess>();
     std::u16string procName;
     sptr<IRemoteObject> ret = saMgr->GetSystemProcess(procName);
     EXPECT_EQ(ret, nullptr);
@@ -922,120 +925,6 @@ HWTEST_F(SystemAbilityMgrTest, GetExtensionRunningSaListInner003, TestSize.Level
 }
 
 /**
- * @tc.name: IpcDumpProc001
- * @tc.desc: test IpcDumpProc.
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrTest, IpcDumpProc001, TestSize.Level2)
-{
-    SamMockPermission::MockProcess("hidumper_service");
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    int32_t cmd = -1;
-    int32_t fd = 1;
-    std::vector<std::string> args;
-    args.push_back("abc");
-    args.push_back("abcd");
-    int ret = saMgr->IpcDumpProc(fd, args);
-    EXPECT_EQ(ret, ERR_INVALID_VALUE);
-}
-
-/**
- * @tc.name: IpcDumpProc002
- * @tc.desc: test IpcDumpProc.
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrTest, IpcDumpProc002, TestSize.Level2)
-{
-    SamMockPermission::MockProcess("hidumper_service");
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    int32_t cmd = -1;
-    int32_t fd = 1;
-    std::vector<std::string> args;
-    args.push_back("abc");
-    args.push_back("abcd");
-    args.push_back("--start-stat");
-    int ret = saMgr->IpcDumpProc(fd, args);
-    EXPECT_EQ(ret, ERR_OK);
-}
-
-/**
- * @tc.name: IpcDumpProc003
- * @tc.desc: test IpcDumpProc.
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrTest, IpcDumpProc003, TestSize.Level2)
-{
-    SamMockPermission::MockProcess("hidumper_service");
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    int32_t cmd = -1;
-    int32_t fd = 1;
-    std::vector<std::string> args;
-    args.push_back("test");
-    args.push_back("samgr");
-    args.push_back("--start-stat");
-    int ret = saMgr->IpcDumpProc(fd, args);
-    EXPECT_EQ(ret, ERR_OK);
-}
-
-/**
- * @tc.name: IpcDumpProc004
- * @tc.desc: test IpcDumpProc.
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrTest, IpcDumpProc004, TestSize.Level2)
-{
-    SamMockPermission::MockProcess("hidumper_service");
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    int32_t cmd = -1;
-    int32_t fd = 1;
-    std::vector<std::string> args;
-    args.push_back("test");
-    args.push_back("all");
-    args.push_back("--start-stat");
-    int ret = saMgr->IpcDumpProc(fd, args);
-    EXPECT_EQ(ret, ERR_OK);
-}
-
-/**
- * @tc.name: IpcStatSamgrProc001
- * @tc.desc: test IpcStatSamgrProc.
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrTest, IpcStatSamgrProc001, TestSize.Level2)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    int32_t cmd = IPC_STAT_CMD_START - 1;
-    int32_t fd = 1;
-    bool ret = saMgr->IpcStatSamgrProc(fd, cmd);
-    EXPECT_FALSE(ret);
-    cmd = IPC_STAT_CMD_MAX;
-    bool result = saMgr->IpcStatSamgrProc(fd, cmd);
-    EXPECT_FALSE(result);
-}
-
-/**
- * @tc.name: IpcStatSamgrProc002
- * @tc.desc: test IpcStatSamgrProc.
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrTest, IpcStatSamgrProc002, TestSize.Level2)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    int32_t cmd = IPC_STAT_CMD_START;
-    int32_t dmd = IPC_STAT_CMD_STOP;
-    int32_t emd = IPC_STAT_CMD_GET;
-    int32_t fd = 1;
-    int ret = true;
-    saMgr->IpcStatSamgrProc(fd, cmd);
-    saMgr->IpcStatSamgrProc(fd, dmd);
-    saMgr->IpcStatSamgrProc(fd, emd);
-    EXPECT_TRUE(ret);
-    int32_t fmd = 4;
-    bool result = saMgr->IpcStatSamgrProc(fd, fmd);
-    EXPECT_FALSE(result);
-}
-
-/**
  * @tc.name: IpcDumpAllProcess001
  * @tc.desc: test IpcDumpAllProcess.
  * @tc.type: FUNC
@@ -1043,6 +932,7 @@ HWTEST_F(SystemAbilityMgrTest, IpcStatSamgrProc002, TestSize.Level2)
 HWTEST_F(SystemAbilityMgrTest, IpcDumpAllProcess001, TestSize.Level2)
 {
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    saMgr->processManager_ = std::make_shared<SystemAbilityManagerProcess>();
     int32_t cmd = IPC_STAT_CMD_START;
     int32_t fd = 1;
     bool ret = true;
@@ -1057,30 +947,10 @@ HWTEST_F(SystemAbilityMgrTest, IpcDumpAllProcess001, TestSize.Level2)
  */
 HWTEST_F(SystemAbilityMgrTest, IpcDumpSamgrProcess001, TestSize.Level2)
 {
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     int32_t cmd = 4;
     int32_t fd = 1;
     bool ret = true;
-    saMgr->IpcDumpSamgrProcess(fd, cmd);
-    EXPECT_TRUE(ret);
-}
-
-/**
- * @tc.name: IpcDumpSingleProcess001
- * @tc.desc: test IpcDumpSingleProcess.
- * @tc.type: FUNC
- */
-HWTEST_F(SystemAbilityMgrTest, IpcDumpSingleProcess001, TestSize.Level2)
-{
-    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
-    int32_t cmd = IPC_STAT_CMD_START;
-    int32_t fd = 1;
-    bool ret = true;
-
-    uint32_t accessToken = IPCSkeleton::GetCallingTokenID();
-    Security::AccessToken::NativeTokenInfo nativeTokenInfo;
-    int32_t tokenInfoResult = Security::AccessToken::AccessTokenKit::GetNativeTokenInfo(accessToken, nativeTokenInfo);
-    saMgr->IpcDumpSingleProcess(fd, cmd, nativeTokenInfo.processName);
+    SystemAbilityManagerDumper::IpcDumpSamgrProcess(fd, cmd);
     EXPECT_TRUE(ret);
 }
 

@@ -25,6 +25,7 @@
 #include "system_ability_definition.h"
 #include "test_log.h"
 
+
 #define private public
 #include "sa_status_change_mock.h"
 #include "system_ability_manager.h"
@@ -60,6 +61,8 @@ void SystemAbilityMgrStubTest::SetUpTestCase()
     sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
     EXPECT_TRUE(saMgr != nullptr);
     saMgr->abilityStateScheduler_ = std::make_shared<SystemAbilityStateScheduler>();
+    saMgr->listenerManager_ = std::make_shared<SystemAbilityManagerListener>();
+    saMgr->processManager_ = std::make_shared<SystemAbilityManagerProcess>();
     std::list<SaProfile> saProfiles;
     saMgr->abilityStateScheduler_->Init(saProfiles);
     DTEST_LOG << "SetUpTestCase" << std::endl;

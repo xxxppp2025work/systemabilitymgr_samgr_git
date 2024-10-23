@@ -404,6 +404,9 @@ HWTEST_F(SystemAbilityStateSchedulerTest, CanKillSystemProcess002, TestSize.Leve
  */
 HWTEST_F(SystemAbilityStateSchedulerTest, OnProcessStartedLocked001, TestSize.Level3)
 {
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    saMgr->listenerManager_ = std::make_shared<SystemAbilityManagerListener>();
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
@@ -422,6 +425,9 @@ HWTEST_F(SystemAbilityStateSchedulerTest, OnProcessStartedLocked001, TestSize.Le
  */
 HWTEST_F(SystemAbilityStateSchedulerTest, OnProcessStartedLocked002, TestSize.Level3)
 {
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    saMgr->listenerManager_ = std::make_shared<SystemAbilityManagerListener>();
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
@@ -441,12 +447,17 @@ HWTEST_F(SystemAbilityStateSchedulerTest, OnProcessStartedLocked002, TestSize.Le
  */
 HWTEST_F(SystemAbilityStateSchedulerTest, OnProcessStartedLocked003, TestSize.Level3)
 {
+    sptr<SystemAbilityManager> saMgr = SystemAbilityManager::GetInstance();
+    EXPECT_TRUE(saMgr != nullptr);
+    saMgr->listenerManager_ = std::make_shared<SystemAbilityManagerListener>();
     std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
     systemAbilityStateScheduler->Init(saProfiles);
     sptr<ISystemProcessStatusChange> listener = new SystemProcessStatusChange();
-    systemAbilityStateScheduler->processListeners_.push_back(listener);
+    std::shared_ptr<SystemAbilityManagerListener> systemAbilityListener =
+        std::make_shared<SystemAbilityManagerListener>();
+    systemAbilityListener->processListeners_.push_back(listener);
     std::shared_ptr<SystemProcessContext> systemProcessContext = std::make_shared<SystemProcessContext>();
     systemAbilityStateScheduler->processContextMap_.clear();
     systemAbilityStateScheduler->processContextMap_[process] = systemProcessContext;
@@ -674,116 +685,6 @@ HWTEST_F(SystemAbilityStateSchedulerTest, GetSystemProcessInfo002, TestSize.Leve
     SystemProcessInfo processInfo;
     int32_t ret = systemAbilityStateScheduler->GetSystemProcessInfo(SAID, processInfo);
     EXPECT_EQ(ret, ERR_INVALID_VALUE);
-}
-
-/**
- * @tc.name: SubscribeSystemProcess001
- * @tc.desc: test SubscribeSystemProcess, listener is not exist in list
- * @tc.type: FUNC
- * @tc.require: I6FDNZ
- */
-HWTEST_F(SystemAbilityStateSchedulerTest, SubscribeSystemProcess001, TestSize.Level3)
-{
-    std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
-        std::make_shared<SystemAbilityStateScheduler>();
-    sptr<SystemProcessStatusChange> listener = new SystemProcessStatusChange();
-    systemAbilityStateScheduler->processListenerDeath_ =
-        sptr<IRemoteObject::DeathRecipient>(new SystemProcessListenerDeathRecipient());
-    systemAbilityStateScheduler->processListeners_.clear();
-    int32_t ret = systemAbilityStateScheduler->SubscribeSystemProcess(listener);
-    EXPECT_EQ(ret, ERR_OK);
-}
-
-/**
- * @tc.name: SubscribeSystemProcess002
- * @tc.desc: test SubscribeSystemProcess, listener is exist in list
- * @tc.type: FUNC
- * @tc.require: I6FDNZ
- */
-HWTEST_F(SystemAbilityStateSchedulerTest, SubscribeSystemProcess002, TestSize.Level3)
-{
-    std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
-        std::make_shared<SystemAbilityStateScheduler>();
-    sptr<SystemProcessStatusChange> listener = new SystemProcessStatusChange();
-    systemAbilityStateScheduler->processListenerDeath_ =
-        sptr<IRemoteObject::DeathRecipient>(new SystemProcessListenerDeathRecipient());
-    systemAbilityStateScheduler->processListeners_.clear();
-    systemAbilityStateScheduler->processListeners_.push_back(listener);
-    int32_t ret = systemAbilityStateScheduler->SubscribeSystemProcess(listener);
-    EXPECT_EQ(ret, ERR_OK);
-}
-
-/**
- * @tc.name: SubscribeSystemProcess003
- * @tc.desc: test SubscribeSystemProcess, processListenerDeath is nullptr
- * @tc.type: FUNC
- * @tc.require: I6LQ18
- */
-HWTEST_F(SystemAbilityStateSchedulerTest, SubscribeSystemProcess003, TestSize.Level3)
-{
-    std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
-        std::make_shared<SystemAbilityStateScheduler>();
-    sptr<SystemProcessStatusChange> listener = new SystemProcessStatusChange();
-    systemAbilityStateScheduler->processListenerDeath_ = nullptr;
-    systemAbilityStateScheduler->processListeners_.clear();
-    systemAbilityStateScheduler->processListeners_.push_back(listener);
-    int32_t ret = systemAbilityStateScheduler->SubscribeSystemProcess(listener);
-    EXPECT_EQ(ret, ERR_OK);
-}
-
-/**
- * @tc.name: UnSubscribeSystemProcess001
- * @tc.desc: test UnSubscribeSystemProcess, listener is not exist in list
- * @tc.type: FUNC
- * @tc.require: I6FDNZ
- */
-HWTEST_F(SystemAbilityStateSchedulerTest, UnSubscribeSystemProcess001, TestSize.Level3)
-{
-    std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
-        std::make_shared<SystemAbilityStateScheduler>();
-    sptr<SystemProcessStatusChange> listener = new SystemProcessStatusChange();
-    systemAbilityStateScheduler->processListenerDeath_ =
-        sptr<IRemoteObject::DeathRecipient>(new SystemProcessListenerDeathRecipient());
-    systemAbilityStateScheduler->processListeners_.clear();
-    systemAbilityStateScheduler->processListeners_.push_back(listener);
-    int32_t ret = systemAbilityStateScheduler->UnSubscribeSystemProcess(listener);
-    EXPECT_EQ(ret, ERR_OK);
-}
-
-/**
- * @tc.name: UnSubscribeSystemProcess002
- * @tc.desc: test UnSubscribeSystemProcess, listener is exist in list
- * @tc.type: FUNC
- * @tc.require: I6FDNZ
- */
-HWTEST_F(SystemAbilityStateSchedulerTest, UnSubscribeSystemProcess002, TestSize.Level3)
-{
-    std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
-        std::make_shared<SystemAbilityStateScheduler>();
-    sptr<SystemProcessStatusChange> listener = new SystemProcessStatusChange();
-    systemAbilityStateScheduler->processListenerDeath_ =
-        sptr<IRemoteObject::DeathRecipient>(new SystemProcessListenerDeathRecipient());
-    systemAbilityStateScheduler->processListeners_.clear();
-    int32_t ret = systemAbilityStateScheduler->UnSubscribeSystemProcess(listener);
-    EXPECT_EQ(ret, ERR_OK);
-}
-
-/**
- * @tc.name: UnSubscribeSystemProcess003
- * @tc.desc: test UnSubscribeSystemProcess, processListenerDeath is nullptr
- * @tc.type: FUNC
- * @tc.require: I6LQ18
- */
-HWTEST_F(SystemAbilityStateSchedulerTest, UnSubscribeSystemProcess003, TestSize.Level3)
-{
-    std::shared_ptr<SystemAbilityStateScheduler> systemAbilityStateScheduler =
-        std::make_shared<SystemAbilityStateScheduler>();
-    sptr<SystemProcessStatusChange> listener = new SystemProcessStatusChange();
-    systemAbilityStateScheduler->processListenerDeath_ = nullptr;
-    systemAbilityStateScheduler->processListeners_.clear();
-    systemAbilityStateScheduler->processListeners_.push_back(listener);
-    int32_t ret = systemAbilityStateScheduler->UnSubscribeSystemProcess(listener);
-    EXPECT_EQ(ret, ERR_OK);
 }
 
 /**

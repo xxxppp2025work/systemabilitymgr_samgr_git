@@ -34,6 +34,9 @@
 #include "sa_profiles.h"
 #include "system_ability_manager_stub.h"
 #include "schedule/system_ability_state_scheduler.h"
+#include "system_ability_manager_listener.h"
+#include "system_ability_manager_process.h"
+#include "schedule/system_ability_state_context.h"
 
 namespace OHOS {
 struct SAInfo {
@@ -47,19 +50,6 @@ enum {
     UUID = 0,
     NODE_ID,
     UNKNOWN,
-};
-
-enum ListenerState {
-    INIT = 0,
-    NOTIFIED,
-};
-
-struct SAListener {
-    sptr<ISystemAbilityStatusChange> listener;
-    int32_t callingPid;
-    ListenerState state = ListenerState::INIT;
-    SAListener(sptr<ISystemAbilityStatusChange> lst, int32_t cpid, ListenerState sta = ListenerState::INIT)
-        :listener(lst), callingPid(cpid), state(sta) {}
 };
 
 class SystemAbilityManager : public DynamicCache, public SystemAbilityManagerStub {
@@ -127,6 +117,9 @@ public:
         if (abilityStateScheduler_ != nullptr) {
             abilityStateScheduler_->CleanFfrt();
         }
+        if (listenerManager_ != nullptr) {
+            listenerManager_->CleanFfrt();
+        }
     }
 
     void SetFfrt()
@@ -139,6 +132,9 @@ public:
         }
         if (abilityStateScheduler_ != nullptr) {
             abilityStateScheduler_->SetFfrt();
+        }
+        if (listenerManager_ != nullptr) {
+            listenerManager_->SetFfrt();
         }
     }
     int32_t Dump(int32_t fd, const std::vector<std::u16string>& args) override;
@@ -235,6 +231,11 @@ public:
     }
     void RemoveOnDemandSaInDiedProc(std::shared_ptr<SystemProcessContext>& processContext);
     void InitDbinderService();
+    void NotifyProcessStarted(const std::shared_ptr<SystemProcessContext>& processContext);
+    void NotifyProcessStopped(const std::shared_ptr<SystemProcessContext>& processContext);
+    int32_t StartOnDemandAbilityLocked(int32_t systemAbilityId, bool& isExist);
+    int32_t StartOnDemandAbility(int32_t systemAbilityId, bool& isExist);
+    void IpcDumpAllProcess(int32_t fd, int32_t cmd);
 private:
     enum class AbilityState {
         INIT,
@@ -253,13 +254,9 @@ private:
     SystemAbilityManager();
     std::string EventToJson(const OnDemandEvent& event);
     void DoInsertSaData(const std::u16string& name, const sptr<IRemoteObject>& ability, const SAExtraProp& extraProp);
-    int32_t StartOnDemandAbility(int32_t systemAbilityId, bool& isExist);
-    int32_t StartOnDemandAbilityLocked(int32_t systemAbilityId, bool& isExist);
     void RefreshListenerState(int32_t systemAbilityId);
     int32_t AddSystemAbility(const std::u16string& name, const sptr<IRemoteObject>& ability,
         const SAExtraProp& extraProp);
-    int32_t FindSystemAbilityNotify(int32_t systemAbilityId, int32_t code);
-    int32_t FindSystemAbilityNotify(int32_t systemAbilityId, const std::string& deviceId, int32_t code);
 
     void InitSaProfile();
     bool GetSaProfile(int32_t saId, CommonSaProfile& saProfile)
@@ -273,12 +270,6 @@ private:
         }
         return true;
     }
-    void CheckListenerNotify(int32_t systemAbilityId, const sptr<ISystemAbilityStatusChange>& listener);
-    void NotifySystemAbilityChanged(int32_t systemAbilityId, const std::string& deviceId, int32_t code,
-        const sptr<ISystemAbilityStatusChange>& listener);
-    void NotifySystemAbilityAddedBySync(int32_t systemAbilityId, const sptr<ISystemAbilityStatusChange>& listener);
-    void UnSubscribeSystemAbilityLocked(std::list<SAListener>& listenerList,
-        const sptr<IRemoteObject>& listener);
 
     void SendSystemAbilityAddedMsg(int32_t systemAbilityId, const sptr<IRemoteObject>& remoteObject);
     void SendSystemAbilityRemovedMsg(int32_t systemAbilityId);
@@ -287,9 +278,6 @@ private:
     void NotifySystemAbilityLoaded(int32_t systemAbilityId, const sptr<IRemoteObject>& remoteObject,
         const sptr<ISystemAbilityLoadCallback>& callback);
     void NotifySystemAbilityLoadFail(int32_t systemAbilityId, const sptr<ISystemAbilityLoadCallback>& callback);
-    int32_t StartingSystemProcess(const std::u16string& name, int32_t systemAbilityId, const OnDemandEvent& event);
-    int32_t StartingSystemProcessLocked(const std::u16string& name, int32_t systemAbilityId,
-        const OnDemandEvent& event);
     void StartOnDemandAbility(const std::u16string& name, int32_t systemAbilityId);
     void StartOnDemandAbilityLocked(const std::u16string& name, int32_t systemAbilityId);
     int32_t StartOnDemandAbilityInner(const std::u16string& name, int32_t systemAbilityId, AbilityItem& abilityItem);
@@ -331,23 +319,20 @@ private:
 #ifdef SUPPORT_DEVICE_MANAGER
     void DeviceIdToNetworkId(std::string& networkId);
 #endif
-    bool IpcStatSamgrProc(int32_t fd, int32_t cmd);
-    void IpcDumpAllProcess(int32_t fd, int32_t cmd);
-    void IpcDumpSamgrProcess(int32_t fd, int32_t cmd);
-    void IpcDumpSingleProcess(int32_t fd, int32_t cmd, const std::string processName);
-    int32_t IpcDumpProc(int32_t fd, const std::vector<std::string>& args);
     void RegisterDistribute(int32_t said, bool isDistributed);
+    int32_t AddSystemAbilityLocked(int32_t systemAbilityId, const sptr<IRemoteObject>& ability,
+        const SAExtraProp& extraProp);
 
     std::u16string deviceName_;
     static sptr<SystemAbilityManager> instance;
     static std::mutex instanceLock;
     sptr<IRemoteObject::DeathRecipient> abilityDeath_;
-    sptr<IRemoteObject::DeathRecipient> systemProcessDeath_;
-    sptr<IRemoteObject::DeathRecipient> abilityStatusDeath_;
     sptr<IRemoteObject::DeathRecipient> abilityCallbackDeath_;
     sptr<IRemoteObject::DeathRecipient> remoteCallbackDeath_;
     sptr<DBinderService> dBinderService_;
     sptr<DeviceStatusCollectManager> collectManager_;
+    std::shared_ptr<SystemAbilityManagerListener> listenerManager_;
+    std::shared_ptr<SystemAbilityManagerProcess> processManager_;
     std::shared_ptr<RpcSystemAbilityCallback> rpcCallbackImp_;
 
     std::shared_mutex dBinderServiceLock_;
@@ -358,18 +343,9 @@ private:
     std::shared_mutex abilityMapLock_;
     std::map<int32_t, SAInfo> abilityMap_;
 
-    // maybe hold listenerMapLock_ and then access onDemandLock_
-    std::mutex listenerMapLock_;
-    std::map<int32_t, std::list<SAListener>> listenerMap_;
-    std::map<int32_t, int32_t> subscribeCountMap_;
-
     std::mutex onDemandLock_;
     std::map<int32_t, std::u16string> onDemandAbilityMap_;
     std::map<int32_t, AbilityItem> startingAbilityMap_;
-    std::mutex systemProcessMapLock_;
-    std::map<std::u16string, sptr<IRemoteObject>> systemProcessMap_;
-    std::mutex startingProcessMapLock_;
-    std::map<std::u16string, int64_t> startingProcessMap_;
     std::map<int32_t, int32_t> callbackCountMap_;
 
     std::shared_ptr<FFRTHandler> workHandler_;
