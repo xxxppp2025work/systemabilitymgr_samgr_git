@@ -49,6 +49,11 @@ constexpr int32_t SLEEP_1_SECONDS = 1 * 1000 * 1000;
 constexpr int32_t SLEEP_3_SECONDS = 3 * 1000 * 1000;
 constexpr int32_t SLEEP_6_SECONDS = 6 * 1000 * 1000;
 std::string g_inputTimeStr = "2023-10-9-10:00:00"; // time format
+static std::map<std::string,std::int32_t> testProcessMap_;
+static std::map<std::string,std::int32_t> testSAMap_;
+static std::map<std::string,std::int32_t> testOnDemandMap_;
+static std::map<std::string,std::int32_t> testCommandMap_;
+};
 }
 
 OnDemandHelper::OnDemandHelper()
@@ -1135,26 +1140,31 @@ void OnDemandHelper::GetCommonEventExtraId(int32_t saId, const std::string& even
     cout << endl;
     return;
 }
-}
 
 static void TestProcess(OHOS::OnDemandHelper& ondemandHelper)
 {
     std::string cmd = "";
     cout << "please input proc test case(getp/initp/subp/unsubp)" << endl;
     cin >> cmd;
-    if (cmd == "getp") {
-        SamMockPermission::MockProcess("resource_schedule_service");
-        ondemandHelper.GetSystemProcess();
-    } else if (cmd == "subp") {
-        SamMockPermission::MockProcess("resource_schedule_service");
-        ondemandHelper.SubscribeSystemProcess();
-    } else if (cmd == "unsubp") {
-        SamMockPermission::MockProcess("resource_schedule_service");
-        ondemandHelper.UnSubscribeSystemProcess();
-    } else if (cmd == "initp") {
-        ondemandHelper.InitSystemProcessStatusChange();
-    } else {
-        cout << "invalid input" << endl;
+    int32_t testcaseType = testProcessMap_[cmd];
+    switch (testcaseType) {
+        case static_cast<int32_t>(TestProcessId::GETP):
+            SamMockPermission::MockProcess("resource_schedule_service");
+            ondemandHelper.GetSystemProcess();
+            break;
+        case static_cast<int32_t>(TestProcessId::SUBP):
+            SamMockPermission::MockProcess("resource_schedule_service");
+            ondemandHelper.SubscribeSystemProcess();
+            break;
+        case static_cast<int32_t>(TestProcessId::UNSUBP):
+            SamMockPermission::MockProcess("resource_schedule_service");
+            ondemandHelper.UnSubscribeSystemProcess();
+            break;
+        case static_cast<int32_t>(TestProcessId::INITP):
+            ondemandHelper.InitSystemProcessStatusChange();
+            break;
+        default:
+            cout << "invalid input" << endl;
     }
 }
 
@@ -1167,41 +1177,57 @@ static void TestSystemAbility(OHOS::OnDemandHelper& ondemandHelper)
     std::string deviceId = ondemandHelper.GetFirstDevice();
     cout << "please input systemAbilityId for " << cmd << " operation" << endl;
     cin >> systemAbilityId;
-    if (cmd == "get") {
-        ondemandHelper.GetSystemAbility(systemAbilityId);
-    } else if (cmd == "load") {
-        ondemandHelper.OnDemandAbility(systemAbilityId);
-    } else if (cmd == "device") { // get remote networkid
-        ondemandHelper.GetDeviceList();
-    } else if (cmd == "loadrmt1") { // single thread with one device, one system ability, one callback
-        ondemandHelper.LoadRemoteAbility(systemAbilityId, deviceId, nullptr);
-    } else if (cmd == "loadrmt2") { // one device, one system ability, one callback, three threads
-        ondemandHelper.LoadRemoteAbilityMuti(systemAbilityId, deviceId);
-    } else if (cmd == "loadrmt3") { // one device, one system ability, three callbacks, three threads
-        ondemandHelper.LoadRemoteAbilityMutiCb(systemAbilityId, deviceId);
-    } else if (cmd == "loadrmt4") { // one device, three system abilities, one callback, three threads
-        ondemandHelper.LoadRemoteAbilityMutiSA(systemAbilityId, deviceId);
-    } else if (cmd == "loadrmt5") { // one device, three system abilities, three callbacks, three threads
-        ondemandHelper.LoadRemoteAbilityMutiSACb(systemAbilityId, deviceId);
-    } else if (cmd == "loadrmt6") { // two devices
-        int32_t otherSystemAbilityId = 0;
-        cout << "please input another systemabilityId for " << cmd << " operation" << endl;
-        cin >> otherSystemAbilityId;
-        cout << "please input another deviceId for " << cmd << " operation" << endl;
-        std::string otherDevice;
-        cin >> otherDevice;
-        ondemandHelper.LoadRemoteAbility(systemAbilityId, deviceId, nullptr);
-        ondemandHelper.LoadRemoteAbility(otherSystemAbilityId, otherDevice, nullptr);
-    } else if (cmd == "loadmuti") {
-        ondemandHelper.LoadRemoteAbilityPressure(systemAbilityId, deviceId);
-    } else if (cmd == "unload") {
-        ondemandHelper.UnloadSystemAbility(systemAbilityId);
-    } else if (cmd == "getinfo") {
-        ondemandHelper.GetSystemProcessInfo(systemAbilityId);
-    } else if (cmd == "syncload") {
-        ondemandHelper.TestSyncOnDemandAbility(systemAbilityId);
-    } else {
-        cout << "invalid input" << endl;
+    int32_t testcaseType = testSAMap_[cmd];
+    switch (testcaseType) {
+        case static_cast<int32_t>(TestSAId::GET):
+            ondemandHelper.GetSystemAbility(systemAbilityId);
+            break;
+        case static_cast<int32_t>(TestSAId::LOAD):
+            ondemandHelper.OnDemandAbility(systemAbilityId);
+            break;
+        case static_cast<int32_t>(TestSAId::DEVICE):
+            ondemandHelper.GetDeviceList();
+            break;
+        case static_cast<int32_t>(TestSAId::LOADRMT1):
+            ondemandHelper.LoadRemoteAbility(systemAbilityId, deviceId, nullptr);
+            break;
+        case static_cast<int32_t>(TestSAId::LOADRMT2):
+            ondemandHelper.LoadRemoteAbilityMuti(systemAbilityId, deviceId);
+            break;
+        case static_cast<int32_t>(TestSAId::LOADRMT3):
+            ondemandHelper.LoadRemoteAbilityMutiCb(systemAbilityId, deviceId);
+            break;
+        case static_cast<int32_t>(TestSAId::LOADRMT4):
+            ondemandHelper.LoadRemoteAbilityMutiSA(systemAbilityId, deviceId);
+            break;
+        case static_cast<int32_t>(TestSAId::LOADRMT5):
+            ondemandHelper.LoadRemoteAbilityMutiSACb(systemAbilityId, deviceId);
+            break;
+        case static_cast<int32_t>(TestSAId::LOADRMT6): {
+            int32_t otherSystemAbilityId = 0;
+            cout << "please input another systemabilityId for " << cmd << " operation" << endl;
+            cin >> otherSystemAbilityId;
+            cout << "please input another deviceId for " << cmd << " operation" << endl;
+            std::string otherDevice;
+            cin >> otherDevice;
+            ondemandHelper.LoadRemoteAbility(systemAbilityId, deviceId, nullptr);
+            ondemandHelper.LoadRemoteAbility(otherSystemAbilityId, otherDevice, nullptr);
+            break;
+        }
+        case static_cast<int32_t>(TestSAId::LOADMUTI):
+            ondemandHelper.LoadRemoteAbilityPressure(systemAbilityId, deviceId);
+            break;
+        case static_cast<int32_t>(TestSAId::UNLOAD):
+            ondemandHelper.UnloadSystemAbility(systemAbilityId);
+            break;
+        case static_cast<int32_t>(TestSAId::GETINFO):
+            ondemandHelper.GetSystemProcessInfo(systemAbilityId);
+            break;
+        case static_cast<int32_t>(TestSAId::SYNCLOAD):
+            ondemandHelper.TestSyncOnDemandAbility(systemAbilityId);
+            break;
+        default:
+            cout << "invalid input" << endl;
     }
 }
 
@@ -1226,38 +1252,53 @@ static void CreateOnDemandStartPolicy(SystemAbilityOnDemandEvent& event)
     int eventId = 1;
     cout << "please input on demand event id(1,2,3,4,5)" << endl;
     cin >> eventId;
-    if (eventId == static_cast<int32_t>(OnDemandEventId::DEVICE_ONLINE)) {
-        event.eventId = OnDemandEventId::DEVICE_ONLINE;
-        event.name = "deviceonline";
-        event.value = "on";
-    } else if (eventId == static_cast<int32_t>(OnDemandEventId::SETTING_SWITCH)) {
-        event.eventId = OnDemandEventId::SETTING_SWITCH;
-        event.name = "wifi_status";
-        event.value = "on";
-    } else if (eventId == static_cast<int32_t>(OnDemandEventId::PARAM)) {
-        event.eventId = OnDemandEventId::PARAM;
-        event.name = "persist.samgr.deviceparam";
-        event.value = "true";
-    } else if (eventId == static_cast<int32_t>(OnDemandEventId::COMMON_EVENT)) {
-        event.eventId = OnDemandEventId::COMMON_EVENT;
-        event.name = "usual.event.SCREEN_ON";
-        event.value = "";
-    } else if (eventId == static_cast<int32_t>(OnDemandEventId::TIMED_EVENT)) {
-        cout << "please input timeEventId(1,2,3) 1:loopevent 2:awakeloopevent 3: timedevent" << endl;
-        int timeEventId = 1;
-        cin >> timeEventId;
-        event.eventId = OnDemandEventId::TIMED_EVENT;
-        if (timeEventId == static_cast<int32_t>(TimeEventId::LOOP_EVENT)) {
-            event.name = "loopevent";
-        } else if (timeEventId == static_cast<int32_t>(TimeEventId::AWAKE_LOOP_EVENT)) {
-            event.name = "awakeloopevent";
-        } else if (timeEventId == static_cast<int32_t>(TimeEventId::ORDER_TIMED_EVENT)) {
-            event.name = "timedevent";
+    switch (eventId) {
+        case static_cast<int32_t>(OnDemandEventId::DEVICE_ONLINE):
+            event.eventId = OnDemandEventId::DEVICE_ONLINE;
+            event.name = "deviceonline";
+            event.value = "on";
+            break;
+        case static_cast<int32_t>(OnDemandEventId::SETTING_SWITCH):
+            event.eventId = OnDemandEventId::SETTING_SWITCH;
+            event.name = "wifi_status";
+            event.value = "on";
+            break;
+        case static_cast<int32_t>(OnDemandEventId::PARAM):
+            event.eventId = OnDemandEventId::PARAM;
+            event.name = "persist.samgr.deviceparam";
+            event.value = "true";
+            break;
+        case static_cast<int32_t>(OnDemandEventId::COMMON_EVENT):
+            event.eventId = OnDemandEventId::COMMON_EVENT;
+            event.name = "usual.event.SCREEN_ON";
+            event.value = "";
+            break;
+        case static_cast<int32_t>(OnDemandEventId::TIMED_EVENT): {
+            cout << "please input timeEventId(1,2,3) 1:loopevent 2:awakeloopevent 3: timedevent" << endl;
+            int timeEventId = 1;
+            cin >> timeEventId;
+            event.eventId = OnDemandEventId::TIMED_EVENT;
+            switch (timeEventId) {
+                case static_cast<int32_t>(TimeEventId::LOOP_EVENT):
+                    event.name = "loopevent";
+                    break;
+                case static_cast<int32_t>(TimeEventId::AWAKE_LOOP_EVENT):
+                    event.name = "awakeloopevent";
+                    break;
+                case static_cast<int32_t>(TimeEventId::ORDER_TIMED_EVENT):
+                    event.name = "timedevent";
+                    break;
+                default:
+                    cout << "invalid timeEventId" << endl;
+            }
+            cout << "please input the duration" <<endl;
+            string duration = "60";
+            cin >> duration;
+            event.value = duration;
         }
-        cout << "please input the duration";
-        string duration = "60";
-        cin >> duration;
-        event.value = duration;
+        break;
+        default:
+            cout << "invalid eventId" << endl;
     }
 }
 
@@ -1266,38 +1307,53 @@ static void CreateOnDemandStopPolicy(SystemAbilityOnDemandEvent& event)
     int eventId = 1;
     cout << "please input on demand event id(1,2,3,4,5)" << endl;
     cin >> eventId;
-    if (eventId == static_cast<int32_t>(OnDemandEventId::DEVICE_ONLINE)) {
-        event.eventId = OnDemandEventId::DEVICE_ONLINE;
-        event.name = "deviceonline";
-        event.value = "off";
-    } else if (eventId == static_cast<int32_t>(OnDemandEventId::SETTING_SWITCH)) {
-        event.eventId = OnDemandEventId::SETTING_SWITCH;
-        event.name = "wifi_status";
-        event.value = "off";
-    } else if (eventId == static_cast<int32_t>(OnDemandEventId::PARAM)) {
-        event.eventId = OnDemandEventId::PARAM;
-        event.name = "persist.samgr.deviceparam";
-        event.value = "false";
-    } else if (eventId == static_cast<int32_t>(OnDemandEventId::COMMON_EVENT)) {
-        event.eventId = OnDemandEventId::COMMON_EVENT;
-        event.name = "usual.event.SCREEN_OFF";
-        event.value = "";
-    } else if (eventId == static_cast<int32_t>(OnDemandEventId::TIMED_EVENT)) {
-        cout << "please input timeEventId(1,2,3) 1:loopevent 2:awakeloopevent 3: timedevent" << endl;
-        int timeEventId = 1;
-        cin >> timeEventId;
-        event.eventId = OnDemandEventId::TIMED_EVENT;
-        if (timeEventId == static_cast<int32_t>(TimeEventId::LOOP_EVENT)) {
-            event.name = "loopevent";
-        } else if (timeEventId == static_cast<int32_t>(TimeEventId::AWAKE_LOOP_EVENT)) {
-            event.name = "awakeloopevent";
-        } else if (timeEventId == static_cast<int32_t>(TimeEventId::ORDER_TIMED_EVENT)) {
-            event.name = "timedevent";
+    switch (eventId) {
+        case static_cast<int32_t>(OnDemandEventId::DEVICE_ONLINE):
+            event.eventId = OnDemandEventId::DEVICE_ONLINE;
+            event.name = "deviceonline";
+            event.value = "off";
+            break;
+        case static_cast<int32_t>(OnDemandEventId::SETTING_SWITCH):
+            event.eventId = OnDemandEventId::SETTING_SWITCH;
+            event.name = "wifi_status";
+            event.value = "off";
+            break;
+        case static_cast<int32_t>(OnDemandEventId::PARAM):
+            event.eventId = OnDemandEventId::PARAM;
+            event.name = "persist.samgr.deviceparam";
+            event.value = "false";
+            break;
+        case static_cast<int32_t>(OnDemandEventId::COMMON_EVENT):
+            event.eventId = OnDemandEventId::COMMON_EVENT;
+            event.name = "usual.event.SCREEN_OFF";
+            event.value = "";
+            break;
+        case static_cast<int32_t>(OnDemandEventId::TIMED_EVENT): {
+            cout << "please input timeEventId(1,2,3) 1:loopevent 2:awakeloopevent 3: timedevent" << endl;
+            int timeEventId = 1;
+            cin >> timeEventId;
+            event.eventId = OnDemandEventId::TIMED_EVENT;
+            switch (timeEventId) {
+                case static_cast<int32_t>(TimeEventId::LOOP_EVENT):
+                    event.name = "loopevent";
+                    break;
+                case static_cast<int32_t>(TimeEventId::AWAKE_LOOP_EVENT):
+                    event.name = "awakeloopevent";
+                    break;
+                case static_cast<int32_t>(TimeEventId::ORDER_TIMED_EVENT):
+                    event.name = "timedevent";
+                    break;
+                default:
+                    cout << "invalid timeEventId" << endl;
+                }
+            cout << "please input the duration" << endl;
+            string duration = "70";
+            cin >> duration;
+            event.value = duration;
         }
-        cout << "please input the duration";
-        string duration = "70";
-        cin >> duration;
-        event.value = duration;
+        break;
+        default:
+            cout << "invalid eventId" << endl;
     }
 }
 
@@ -1307,47 +1363,78 @@ static void TestOnDemandPolicy(OHOS::OnDemandHelper& ondemandHelper)
     cout << "please input on demand policy test case(get/update)" << endl;
     cin >> cmd;
     std::string type = "";
-    cout << "please input on demand type test case(start/stop)" << endl;
+    cout << "please input on demand type test case(start/start_multi/stop/stop_multi)" << endl;
     cin >> type;
     int32_t systemAbilityId = 0;
     cout << "please input systemAbilityId for " << cmd << " operation" << endl;
     cin >> systemAbilityId;
-    if (cmd == "get" && type == "start") {
-        ondemandHelper.GetOnDemandPolicy(systemAbilityId, OnDemandPolicyType::START_POLICY);
-    } else if (cmd == "get" && type == "stop") {
-        ondemandHelper.GetOnDemandPolicy(systemAbilityId, OnDemandPolicyType::STOP_POLICY);
-    } else if (cmd == "update" && type == "start") {
-        SystemAbilityOnDemandEvent event;
-        CreateOnDemandStartPolicy(event);
-        std::vector<SystemAbilityOnDemandEvent> abilityOnDemandEvents;
-        abilityOnDemandEvents.push_back(event);
-        ondemandHelper.UpdateOnDemandPolicy(systemAbilityId, OnDemandPolicyType::START_POLICY, abilityOnDemandEvents);
-    } else if (cmd == "update" && type == "start_multi") {
-        SystemAbilityOnDemandEvent event;
-        CreateOnDemandStartPolicy(event);
-        SystemAbilityOnDemandEvent event2;
-        CreateOnDemandStartPolicy(event2);
-        std::vector<SystemAbilityOnDemandEvent> abilityOnDemandEvents;
-        abilityOnDemandEvents.push_back(event);
-        abilityOnDemandEvents.push_back(event2);
-        ondemandHelper.UpdateOnDemandPolicy(systemAbilityId, OnDemandPolicyType::START_POLICY, abilityOnDemandEvents);
-    } else if (cmd == "update" && type == "stop") {
-        SystemAbilityOnDemandEvent event;
-        CreateOnDemandStopPolicy(event);
-        std::vector<SystemAbilityOnDemandEvent> abilityOnDemandEvents;
-        abilityOnDemandEvents.push_back(event);
-        ondemandHelper.UpdateOnDemandPolicy(systemAbilityId, OnDemandPolicyType::STOP_POLICY, abilityOnDemandEvents);
-    } else if (cmd == "update" && type == "stop_multi") {
-        SystemAbilityOnDemandEvent event;
-        CreateOnDemandStopPolicy(event);
-        SystemAbilityOnDemandEvent event2;
-        CreateOnDemandStopPolicy(event2);
-        std::vector<SystemAbilityOnDemandEvent> abilityOnDemandEvents;
-        abilityOnDemandEvents.push_back(event);
-        abilityOnDemandEvents.push_back(event2);
-        ondemandHelper.UpdateOnDemandPolicy(systemAbilityId, OnDemandPolicyType::STOP_POLICY, abilityOnDemandEvents);
-    } else {
-        cout << "invalid input" << endl;
+    int32_t demandPolicy = testOnDemandMap_[cmd];
+    int32_t demandType = testOnDemandMap_[type];
+    switch (demandPolicy) {
+        case static_cast<int32_t>(TestOndemandId::GET):
+            switch (demandType) {
+                case static_cast<int32_t>(TestOndemandId::START):
+                    ondemandHelper.GetOnDemandPolicy(systemAbilityId,
+                        OnDemandPolicyType::START_POLICY);
+                    break;
+                case static_cast<int32_t>(TestOndemandId::STOP):
+                    ondemandHelper.GetOnDemandPolicy(systemAbilityId,
+                        OnDemandPolicyType::STOP_POLICY);
+                    break;
+                default:
+                    cout << "invalid demand type" << endl;
+            }
+            break;
+        case static_cast<int32_t>(TestOndemandId::UPDATE):
+            switch (demandType) {
+                case static_cast<int32_t>(TestOndemandId::START): {
+                    SystemAbilityOnDemandEvent event;
+                    CreateOnDemandStartPolicy(event);
+                    std::vector<SystemAbilityOnDemandEvent> abilityOnDemandEvents;
+                    abilityOnDemandEvents.push_back(event);
+                    ondemandHelper.UpdateOnDemandPolicy(systemAbilityId,
+                        OnDemandPolicyType::START_POLICY, abilityOnDemandEvents);
+                    break;
+                }
+                case static_cast<int32_t>(TestOndemandId::START_MULTI): {
+                    SystemAbilityOnDemandEvent event;
+                    CreateOnDemandStartPolicy(event);
+                    SystemAbilityOnDemandEvent event2;
+                    CreateOnDemandStartPolicy(event2);
+                    std::vector<SystemAbilityOnDemandEvent> abilityOnDemandEvents;
+                    abilityOnDemandEvents.push_back(event);
+                    abilityOnDemandEvents.push_back(event2);
+                    ondemandHelper.UpdateOnDemandPolicy(systemAbilityId,
+                        OnDemandPolicyType::START_POLICY, abilityOnDemandEvents);
+                    break;
+                }
+                case static_cast<int32_t>(TestOndemandId::STOP): {
+                    SystemAbilityOnDemandEvent event;
+                    CreateOnDemandStopPolicy(event);
+                    std::vector<SystemAbilityOnDemandEvent> abilityOnDemandEvents;
+                    abilityOnDemandEvents.push_back(event);
+                    ondemandHelper.UpdateOnDemandPolicy(systemAbilityId,
+                        OnDemandPolicyType::STOP_POLICY, abilityOnDemandEvents);
+                    break;
+                }
+                case static_cast<int32_t>(TestOndemandId::STOP_MULTI): {
+                    SystemAbilityOnDemandEvent event;
+                    CreateOnDemandStopPolicy(event);
+                    SystemAbilityOnDemandEvent event2;
+                    CreateOnDemandStopPolicy(event2);
+                    std::vector<SystemAbilityOnDemandEvent> abilityOnDemandEvents;
+                    abilityOnDemandEvents.push_back(event);
+                    abilityOnDemandEvents.push_back(event2);
+                    ondemandHelper.UpdateOnDemandPolicy(systemAbilityId,
+                        OnDemandPolicyType::STOP_POLICY, abilityOnDemandEvents);
+                    break;
+                }
+                default:
+                    cout << "invalid demand type" << endl;
+            }
+            break;
+        default:
+            cout << "invalid demand policy" << endl;
     }
 }
 
@@ -1356,27 +1443,35 @@ static void CreateOnDemandStartPolicy1(SystemAbilityOnDemandEvent& event)
     int eventId = 1;
     cout << "please input on demand event id(1,2,3,4,5)" << endl;
     cin >> eventId;
-    if (eventId == static_cast<int32_t>(OnDemandEventId::DEVICE_ONLINE)) {
-        event.eventId = OnDemandEventId::DEVICE_ONLINE;
-        event.name = "deviceonline";
-        event.value = "on";
-    } else if (eventId == static_cast<int32_t>(OnDemandEventId::SETTING_SWITCH)) {
-        event.eventId = OnDemandEventId::SETTING_SWITCH;
-        event.name = "wifi_status";
-        event.value = "on";
-    } else if (eventId == static_cast<int32_t>(OnDemandEventId::PARAM)) {
-        event.eventId = OnDemandEventId::PARAM;
-        event.name = "persist.samgr.deviceparam";
-        event.value = "true";
-    } else if (eventId == static_cast<int32_t>(OnDemandEventId::COMMON_EVENT)) {
-        event.eventId = OnDemandEventId::COMMON_EVENT;
-        event.name = "usual.event.SCREEN_ON";
-        event.value = "";
-    } else if (eventId == static_cast<int32_t>(OnDemandEventId::TIMED_EVENT)) {
-        event.eventId = OnDemandEventId::TIMED_EVENT;
-        event.name = "timedevent";
-        event.value = g_inputTimeStr;
-        event.persistence = true;
+    switch (eventId) {
+        case static_cast<int32_t>(OnDemandEventId::DEVICE_ONLINE):
+            event.eventId = OnDemandEventId::DEVICE_ONLINE;
+            event.name = "deviceonline";
+            event.value = "on";
+            break;
+        case static_cast<int32_t>(OnDemandEventId::SETTING_SWITCH):
+            event.eventId = OnDemandEventId::SETTING_SWITCH;
+            event.name = "wifi_status";
+            event.value = "on";
+            break;
+        case static_cast<int32_t>(OnDemandEventId::PARAM):
+            event.eventId = OnDemandEventId::PARAM;
+            event.name = "persist.samgr.deviceparam";
+            event.value = "true";
+            break;
+        case static_cast<int32_t>(OnDemandEventId::COMMON_EVENT):
+            event.eventId = OnDemandEventId::COMMON_EVENT;
+            event.name = "usual.event.SCREEN_ON";
+            event.value = "";
+            break;
+        case static_cast<int32_t>(OnDemandEventId::TIMED_EVENT):
+            event.eventId = OnDemandEventId::TIMED_EVENT;
+            event.name = "timedevent";
+            event.value = g_inputTimeStr;
+            event.persistence = true;
+            break;
+        default:
+            cout << "invalid demand event id" <<endl;
     }
 }
 
@@ -1385,27 +1480,35 @@ static void CreateOnDemandStopPolicy1(SystemAbilityOnDemandEvent& event)
     int eventId = 1;
     cout << "please input on demand event id(1,2,3,4,5)" << endl;
     cin >> eventId;
-    if (eventId == static_cast<int32_t>(OnDemandEventId::DEVICE_ONLINE)) {
-        event.eventId = OnDemandEventId::DEVICE_ONLINE;
-        event.name = "deviceonline";
-        event.value = "off";
-    } else if (eventId == static_cast<int32_t>(OnDemandEventId::SETTING_SWITCH)) {
-        event.eventId = OnDemandEventId::SETTING_SWITCH;
-        event.name = "wifi_status";
-        event.value = "off";
-    } else if (eventId == static_cast<int32_t>(OnDemandEventId::PARAM)) {
-        event.eventId = OnDemandEventId::PARAM;
-        event.name = "persist.samgr.deviceparam";
-        event.value = "false";
-    } else if (eventId == static_cast<int32_t>(OnDemandEventId::COMMON_EVENT)) {
-        event.eventId = OnDemandEventId::COMMON_EVENT;
-        event.name = "usual.event.SCREEN_OFF";
-        event.value = "";
-    } else if (eventId == static_cast<int32_t>(OnDemandEventId::TIMED_EVENT)) {
-        event.eventId = OnDemandEventId::TIMED_EVENT;
-        event.name = "timedevent";
-        event.value = g_inputTimeStr;
-        event.persistence = true;
+    switch (eventId) {
+        case static_cast<int32_t>(OnDemandEventId::DEVICE_ONLINE):
+            event.eventId = OnDemandEventId::DEVICE_ONLINE;
+            event.name = "deviceonline";
+            event.value = "off";
+            break;
+        case static_cast<int32_t>(OnDemandEventId::SETTING_SWITCH):
+            event.eventId = OnDemandEventId::SETTING_SWITCH;
+            event.name = "wifi_status";
+            event.value = "off";
+            break;
+        case static_cast<int32_t>(OnDemandEventId::PARAM):
+            event.eventId = OnDemandEventId::PARAM;
+            event.name = "persist.samgr.deviceparam";
+            event.value = "false";
+            break;
+        case static_cast<int32_t>(OnDemandEventId::COMMON_EVENT):
+            event.eventId = OnDemandEventId::COMMON_EVENT;
+            event.name = "usual.event.SCREEN_OFF";
+            event.value = "";
+            break;
+        case static_cast<int32_t>(OnDemandEventId::TIMED_EVENT):
+            event.eventId = OnDemandEventId::TIMED_EVENT;
+            event.name = "timedevent";
+            event.value = g_inputTimeStr;
+            event.persistence = true;
+            break;
+        default:
+            cout << "invalid demand event id" <<endl;
     }
 }
 
@@ -1422,42 +1525,73 @@ static void TestOnDemandPolicy1(OHOS::OnDemandHelper& ondemandHelper)
     int32_t systemAbilityId = 0;
     cout << "please input systemAbilityId for " << cmd << " operation" << endl;
     cin >> systemAbilityId;
-    if (cmd == "get" && type == "start") {
-        ondemandHelper.GetOnDemandPolicy(systemAbilityId, OnDemandPolicyType::START_POLICY);
-    } else if (cmd == "get" && type == "stop") {
-        ondemandHelper.GetOnDemandPolicy(systemAbilityId, OnDemandPolicyType::STOP_POLICY);
-    } else if (cmd == "update" && type == "start") {
-        SystemAbilityOnDemandEvent event;
-        CreateOnDemandStartPolicy1(event);
-        std::vector<SystemAbilityOnDemandEvent> abilityOnDemandEvents;
-        abilityOnDemandEvents.push_back(event);
-        ondemandHelper.UpdateOnDemandPolicy(systemAbilityId, OnDemandPolicyType::START_POLICY, abilityOnDemandEvents);
-    } else if (cmd == "update" && type == "start_multi") {
-        SystemAbilityOnDemandEvent event;
-        CreateOnDemandStartPolicy1(event);
-        SystemAbilityOnDemandEvent event2;
-        CreateOnDemandStartPolicy1(event2);
-        std::vector<SystemAbilityOnDemandEvent> abilityOnDemandEvents;
-        abilityOnDemandEvents.push_back(event);
-        abilityOnDemandEvents.push_back(event2);
-        ondemandHelper.UpdateOnDemandPolicy(systemAbilityId, OnDemandPolicyType::START_POLICY, abilityOnDemandEvents);
-    } else if (cmd == "update" && type == "stop") {
-        SystemAbilityOnDemandEvent event;
-        CreateOnDemandStopPolicy1(event);
-        std::vector<SystemAbilityOnDemandEvent> abilityOnDemandEvents;
-        abilityOnDemandEvents.push_back(event);
-        ondemandHelper.UpdateOnDemandPolicy(systemAbilityId, OnDemandPolicyType::STOP_POLICY, abilityOnDemandEvents);
-    } else if (cmd == "update" && type == "stop_multi") {
-        SystemAbilityOnDemandEvent event;
-        CreateOnDemandStopPolicy1(event);
-        SystemAbilityOnDemandEvent event2;
-        CreateOnDemandStopPolicy1(event2);
-        std::vector<SystemAbilityOnDemandEvent> abilityOnDemandEvents;
-        abilityOnDemandEvents.push_back(event);
-        abilityOnDemandEvents.push_back(event2);
-        ondemandHelper.UpdateOnDemandPolicy(systemAbilityId, OnDemandPolicyType::STOP_POLICY, abilityOnDemandEvents);
-    } else {
-        cout << "invalid input" << endl;
+    int32_t demandPolicy = testOnDemandMap_[cmd];
+    int32_t demandType = testOnDemandMap_[type];
+    switch (demandPolicy) {
+        case static_cast<int32_t>(TestOndemandId::GET):
+            switch (demandType) {
+                case static_cast<int32_t>(TestOndemandId::START):
+                    ondemandHelper.GetOnDemandPolicy(systemAbilityId,
+                        OnDemandPolicyType::START_POLICY);
+                    break;
+                case static_cast<int32_t>(TestOndemandId::STOP):
+                    ondemandHelper.GetOnDemandPolicy(systemAbilityId,
+                        OnDemandPolicyType::STOP_POLICY);
+                    break;
+                default:
+                    cout << "invalid demand type" << endl;
+            }
+            break;
+        case static_cast<int32_t>(TestOndemandId::UPDATE):
+            switch (demandType) {
+                case static_cast<int32_t>(TestOndemandId::START): {
+                    SystemAbilityOnDemandEvent event;
+                    CreateOnDemandStartPolicy1(event);
+                    std::vector<SystemAbilityOnDemandEvent> abilityOnDemandEvents;
+                    abilityOnDemandEvents.push_back(event);
+                    ondemandHelper.UpdateOnDemandPolicy(systemAbilityId,
+                        OnDemandPolicyType::START_POLICY, abilityOnDemandEvents);
+                    break;
+                }
+                case static_cast<int32_t>(TestOndemandId::START_MULTI): {
+                    SystemAbilityOnDemandEvent event;
+                    CreateOnDemandStartPolicy1(event);
+                    SystemAbilityOnDemandEvent event2;
+                    CreateOnDemandStartPolicy1(event2);
+                    std::vector<SystemAbilityOnDemandEvent> abilityOnDemandEvents;
+                    abilityOnDemandEvents.push_back(event);
+                    abilityOnDemandEvents.push_back(event2);
+                    ondemandHelper.UpdateOnDemandPolicy(systemAbilityId,
+                        OnDemandPolicyType::START_POLICY, abilityOnDemandEvents);
+                    break;
+                }
+                case static_cast<int32_t>(TestOndemandId::STOP): {
+                    SystemAbilityOnDemandEvent event;
+                    CreateOnDemandStopPolicy1(event);
+                    std::vector<SystemAbilityOnDemandEvent> abilityOnDemandEvents;
+                    abilityOnDemandEvents.push_back(event);
+                    ondemandHelper.UpdateOnDemandPolicy(systemAbilityId,
+                        OnDemandPolicyType::STOP_POLICY, abilityOnDemandEvents);
+                    break;
+                }
+                case static_cast<int32_t>(TestOndemandId::STOP_MULTI): {
+                    SystemAbilityOnDemandEvent event;
+                    CreateOnDemandStopPolicy1(event);
+                    SystemAbilityOnDemandEvent event2;
+                    CreateOnDemandStopPolicy1(event2);
+                    std::vector<SystemAbilityOnDemandEvent> abilityOnDemandEvents;
+                    abilityOnDemandEvents.push_back(event);
+                    abilityOnDemandEvents.push_back(event2);
+                    ondemandHelper.UpdateOnDemandPolicy(systemAbilityId,
+                        OnDemandPolicyType::STOP_POLICY, abilityOnDemandEvents);
+                    break;
+                }
+                default:
+                    cout << "invalid demand type" << endl;
+            }
+            break;
+        default:
+            cout << "invalid demand policy" << endl;
     }
 }
 
@@ -1485,7 +1619,6 @@ static void TestGetExtension(OHOS::OnDemandHelper& ondemandHelper)
 {
     std::string extension;
     cin >> extension;
-
     std::vector<int32_t> saIds;
     if (ondemandHelper.GetExtensionSaIds(extension, saIds) != ERR_OK) {
         cout << "get extension: " << extension << " failed" << endl;
@@ -1519,55 +1652,79 @@ static void TestCheckSystemAbility(OHOS::OnDemandHelper& ondemandHelper)
 
 static void TestIntCommand(OHOS::OnDemandHelper& ondemandHelper, string& cmd)
 {
-    if (cmd == "1") {
-        TestParamPlugin(ondemandHelper);
-    } else if (cmd == "2") {
-        TestSystemAbility(ondemandHelper);
-    } else if (cmd == "3") {
-        TestProcess(ondemandHelper);
-    } else if (cmd == "4") {
-        TestOnDemandPolicy(ondemandHelper);
-    } else if (cmd == "5") {
-        TestGetExtension(ondemandHelper);
-    } else if (cmd == "6") {
-        TestCommonEvent(ondemandHelper);
-    } else if (cmd == "7") {
-        TestCheckSystemAbility(ondemandHelper);
-    } else if (cmd == "8") {
-        TestOnDemandPolicy1(ondemandHelper);
-    } else if (cmd == "9") {
-        TestScheduler(ondemandHelper);
-    } else if (cmd == "10") {
-        ondemandHelper.UnloadAllIdleSystemAbility();
-    } else {
-        cout << "invalid input" << endl;
+    int testType = stoi(cmd);
+    switch (testType) {
+        case static_cast<int32_t>(TestIntCommandId::ONE):
+            TestParamPlugin(ondemandHelper);
+            break;
+        case static_cast<int32_t>(TestIntCommandId::TWO):
+            TestSystemAbility(ondemandHelper);
+            break;
+        case static_cast<int32_t>(TestIntCommandId::THREE):
+            TestProcess(ondemandHelper);
+            break;
+        case static_cast<int32_t>(TestIntCommandId::FOUR):
+            TestOnDemandPolicy(ondemandHelper);
+            break;
+        case static_cast<int32_t>(TestIntCommandId::FIVE):
+            TestGetExtension(ondemandHelper);
+            break;
+        case static_cast<int32_t>(TestIntCommandId::SIX):
+            TestCommonEvent(ondemandHelper);
+            break;
+        case static_cast<int32_t>(TestIntCommandId::SEVEN):
+            TestCheckSystemAbility(ondemandHelper);
+            break;
+        case static_cast<int32_t>(TestIntCommandId::EIGHT):
+            TestOnDemandPolicy1(ondemandHelper);
+            break;
+        case static_cast<int32_t>(TestIntCommandId::NINE):
+            TestScheduler(ondemandHelper);
+            break;
+        case static_cast<int32_t>(TestIntCommandId::TEN):
+            ondemandHelper.UnloadAllIdleSystemAbility();
+            break;
+        default:
+            cout << "invalid input" << endl;
     }
 }
 
 static void TestStringCommand(OHOS::OnDemandHelper& ondemandHelper, string& cmd)
 {
-    if (cmd == "param") {
-        TestParamPlugin(ondemandHelper);
-    } else if (cmd == "sa") {
-        TestSystemAbility(ondemandHelper);
-    } else if (cmd == "proc") {
-        TestProcess(ondemandHelper);
-    } else if (cmd == "policy") {
-        TestOnDemandPolicy(ondemandHelper);
-    } else if (cmd == "getExtension") {
-        TestGetExtension(ondemandHelper);
-    } else if (cmd == "getEvent") {
-        TestCommonEvent(ondemandHelper);
-    } else if (cmd == "check") {
-        TestCheckSystemAbility(ondemandHelper);
-    } else if (cmd == "policy_time") {
-        TestOnDemandPolicy1(ondemandHelper);
-    } else if (cmd == "test") {
-        TestScheduler(ondemandHelper);
-    } else if (cmd == "memory") {
-        ondemandHelper.UnloadAllIdleSystemAbility();
-    } else {
-        cout << "invalid input" << endl;
+    int32_t testType = testCommandMap_[cmd];
+    switch (testType) {
+        case static_cast<int32_t>(TestCommandId::PARAM):
+            TestParamPlugin(ondemandHelper);
+            break;
+        case static_cast<int32_t>(TestCommandId::SA):
+            TestSystemAbility(ondemandHelper);
+            break;
+        case static_cast<int32_t>(TestCommandId::PROC):
+            TestProcess(ondemandHelper);
+            break;
+        case static_cast<int32_t>(TestCommandId::POLICY):
+            TestOnDemandPolicy(ondemandHelper);
+            break;
+        case static_cast<int32_t>(TestCommandId::GET_EXTENSION):
+            TestGetExtension(ondemandHelper);
+            break;
+        case static_cast<int32_t>(TestCommandId::GET_EVENT):
+            TestCommonEvent(ondemandHelper);
+            break;
+        case static_cast<int32_t>(TestCommandId::CHECK):
+            TestCheckSystemAbility(ondemandHelper);
+            break;
+        case static_cast<int32_t>(TestCommandId::POLICY_TIME):
+            TestOnDemandPolicy1(ondemandHelper);
+            break;
+        case static_cast<int32_t>(TestCommandId::TEST):
+            TestScheduler(ondemandHelper);
+            break;
+        case static_cast<int32_t>(TestCommandId::MEMORY):
+            ondemandHelper.UnloadAllIdleSystemAbility();
+            break;
+        default:
+            cout << "invalid input" << endl;
     }
 }
 
@@ -1575,6 +1732,24 @@ int main(int argc, char* argv[])
 {
     SamMockPermission::MockPermission();
     OHOS::OnDemandHelper& ondemandHelper = OnDemandHelper::GetInstance();
+    testCommandMap_ = {
+        {"param", 1}, {"sa", 2}, {"proc", 3}, {"policy", 4},
+        {"getExtension", 5}, {"getEvent", 6}, {"check", 7},
+        {"policy_time", 8}, {"test", 9}, {"memory", 10}
+    };
+    testOnDemandMap_ = {
+        {"get", 1}, {"update", 2}, {"start", 3}, {"start_multi", 4},
+        {"stop", 5}, {"stop_multi", 6}
+    };
+    testSAMap_ = {
+        {"get", 1}, {"load", 2}, {"device", 3}, {"loadrmt1", 4},
+        {"loadrmt2", 5}, {"loadrmt3", 6}, {"loadrmt4", 7}, {"loadrmt5", 8},
+        {"loadrmt6", 9}, {"loadmuti", 10}, {"unload", 11}, {"getinfo", 12},
+        {"syncload", 13}
+    };
+    testProcessMap_ = {
+        {"getp", 1}, {"subp", 2}, {"unsubp", 3}, {"initp", 4}
+    };
     string cmd = "load";
     do {
         cout << "please input operation(1-param/2-sa/3-proc/4-policy/5-getExtension)" << endl;

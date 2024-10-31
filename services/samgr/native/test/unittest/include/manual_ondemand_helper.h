@@ -15,17 +15,76 @@
 #ifndef SAMGR_TEST_UNITTEST_INCLUDE_MANUAL_ONDEMAND_HELPER_H
 #define SAMGR_TEST_UNITTEST_INCLUDE_MANUAL_ONDEMAND_HELPER_H
 
+#include <map>
+
 #include "refbase.h"
 #include "system_ability_load_callback_stub.h"
 #include "system_ability_on_demand_event.h"
 #include "system_process_status_change_stub.h"
 
 namespace OHOS {
-
 enum class TimeEventId {
     LOOP_EVENT = 1,
     AWAKE_LOOP_EVENT = 2,
     ORDER_TIMED_EVENT = 3
+};
+
+enum class TestCommandId {
+    PARAM = 1,
+    SA = 2,
+    PROC = 3,
+    POLICY = 4,
+    GET_EXTENSION = 5,
+    GET_EVENT = 6,
+    CHECK = 7,
+    POLICY_TIME = 8,
+    TEST = 9,
+    MEMORY = 10
+};
+
+enum class TestIntCommandId {
+    ONE = 1,
+    TWO = 2,
+    THREE = 3,
+    FOUR = 4,
+    FIVE = 5,
+    SIX = 6,
+    SEVEN = 7,
+    EIGHT = 8,
+    NINE = 9,
+    TEN = 10
+};
+
+enum class TestOndemandId {
+    GET = 1,
+    UPDATE = 2,
+    START = 3,
+    START_MULTI = 4,
+    STOP = 5,
+    STOP_MULTI = 6,
+};
+
+enum class TestSAId {
+    GET = 1,
+    LOAD = 2,
+    DEVICE = 3,
+    LOADRMT1 = 4,
+    LOADRMT2 = 5,
+    LOADRMT3 = 6,
+    LOADRMT4 = 7,
+    LOADRMT5 = 8,
+    LOADRMT6 = 9,
+    LOADMUTI = 10,
+    UNLOAD = 11,
+    GETINFO = 12,
+    SYNCLOAD = 13
+};
+
+enum class TestProcessId {
+    GETP = 1,
+    SUBP = 2,
+    UNSUBP = 3,
+    INITP = 4
 };
     
 class OnDemandHelper {
