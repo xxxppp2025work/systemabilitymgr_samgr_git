@@ -262,4 +262,17 @@ void ReportSAIdle(int32_t said, const std::string& reason)
         HILOGE("hisysevent report sa idle failed! ret %{public}d.", ret);
     }
 }
+
+void ReportMemBeyondBaseline(const std::string& processName, int32_t pid, uint64_t pssMem)
+{
+    int ret = HiSysEventWrite(HiSysEvent::Domain::SAMGR,
+        MEMORY_BEYOND_BASELINE,
+        HiSysEvent::EventType::STATISTIC,
+        PROCESS_NAME, processName,
+        PID, pid,
+        PSS_MEM, pssMem);
+    if (ret != 0) {
+        HILOGE("hisysevent report memory beyond baseline failed ret %{public}d.", ret)
+    }
+}
 } // OHOS
