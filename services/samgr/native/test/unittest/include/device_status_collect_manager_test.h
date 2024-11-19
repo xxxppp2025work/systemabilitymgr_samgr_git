@@ -24,7 +24,7 @@
 #include "icollect_plugin.h"
 
 namespace OHOS {
-class DeviceStatusCollectManagerTest : public testing::Test {
+class DeviceStatusCollectManagerTest : public testing::Test, public std::enable_shared_from_this<DeviceStatusCollectManagerTest> {
 public:
     static void SetUpTestCase();
     static void TearDownTestCase();

@@ -77,9 +77,13 @@ void DeviceStatusCollectManagerTest::PostTask(
     std::shared_ptr<FFRTHandler>& collectHandler)
 {
     isCaseDone = false;
-    auto share = share_from_this();
-    auto caseDoneNotifyTask = [share]() {
+    auto weak = weak_from_this();
+    auto caseDoneNotifyTask = [weak]() {
         std::lock_guard<std::mutex> autoLock(caseDoneLock_);
+        if (!weak) {
+            HILOGE("DeviceStatusCollectManagerTest is null!");
+            return;
+        }
         isCaseDone = true;
         caseDoneCondition_.notify_one();
     };

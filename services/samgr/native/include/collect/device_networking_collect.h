@@ -41,7 +41,7 @@ class DeviceStateCallback : public DistributedHardware::DeviceStateCallback {
        std::mutex deviceOnlineLock_;
 };
 
-class WorkHandler;
+class WorkHandler : public std::enable_shared_from_this<WorkHandler>;
 class DeviceInitCallBack : public DistributedHardware::DmInitCallback {
     public:
         explicit DeviceInitCallBack(const std::shared_ptr<WorkHandler>& handler) : handler_(handler) {}
