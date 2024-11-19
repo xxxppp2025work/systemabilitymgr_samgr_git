@@ -317,10 +317,10 @@ bool WorkHandler::SendEvent(uint32_t eventId)
     }
     auto weak = weak_from_this();
     auto task = [weak, eventId] {
-        if (!weak){
+        if (!weak) {
             HILOGE("WorkHandler SendEvent is null!");
             return;
-        }
+        };
         weak->ProcessEvent(eventId);
     };
     return handler_->PostTask(task);
@@ -334,10 +334,10 @@ bool WorkHandler::SendEvent(uint32_t eventId, uint64_t delayTime)
     }
     auto weak = weak_from_this();
     auto task = [weak, eventId] {
-        if (!weak){
+        if (!weak) {
             HILOGE("WorkHandler SendEvent delay is null!");
             return;
-        }        
+        };
         weak->ProcessEvent(eventId);
     };
     return handler_->PostTask(task, delayTime);
