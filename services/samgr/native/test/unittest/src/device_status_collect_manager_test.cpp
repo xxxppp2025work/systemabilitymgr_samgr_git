@@ -81,7 +81,6 @@ void DeviceStatusCollectManagerTest::PostTask(
         std::lock_guard<std::mutex> autoLock(caseDoneLock_);
         isCaseDone = true;
         caseDoneCondition_.notify_one();
-    };
     if (collectHandler != nullptr) {
         collectHandler->PostTask(caseDoneNotifyTask);
     }
