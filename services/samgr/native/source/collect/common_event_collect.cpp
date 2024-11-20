@@ -535,7 +535,7 @@ void CommonEventCollect::StartReclaimIpcThreadWork(const EventFwk::CommonEventDa
             if (!share) {
                 HILOGE("CommonEventCollect is null");
                 return;
-            }
+            };
             share->SendKernalReclaimIpcThread();
         };
         workHandler_->PostTask(task, TRIGGER_THREAD_RECLAIM, TRIGGER_THREAD_RECLAIM_DELAY_TIME);
@@ -634,7 +634,7 @@ bool CommonHandler::SendEvent(uint32_t eventId)
         if (!share) {
             HILOGE("CommonHandler is null");
             return;
-        } 
+        };
         share->ProcessEvent(eventId, 0);
     };
     return handler_->PostTask(task);
@@ -651,7 +651,7 @@ bool CommonHandler::SendEvent(uint32_t eventId, int64_t extraDataId, uint64_t de
         if (!share) {
             HILOGE("CommonHandler is null");
             return;
-        }
+        };
         share->ProcessEvent(eventId, extraDataId);
     };
     return handler_->PostTask(task, delayTime);
