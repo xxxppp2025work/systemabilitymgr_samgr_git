@@ -44,7 +44,8 @@ private:
     wptr<DeviceSwitchCollect> deviceSwitchCollect_;
 };
 
-class CesStateListener : public SystemAbilityStatusChangeStub {
+class CesStateListener : public SystemAbilityStatusChangeStub,
+public std::enable_shared_from_this<CesStateListener> {
 public:
     CesStateListener(const sptr<DeviceSwitchCollect>& deviceSwitchCollect)
         : deviceSwitchCollect_(deviceSwitchCollect) {};
