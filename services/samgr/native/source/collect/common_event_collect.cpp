@@ -530,8 +530,13 @@ void CommonEventCollect::StartReclaimIpcThreadWork(const EventFwk::CommonEventDa
             HILOGE("SendKernalReclaimIpcThread workHandler_ is nullptr");
             return;
         }
-        auto task = [this] {
-            this->SendKernalReclaimIpcThread();
+        auto share = shared_from_this();
+        auto task = [share] {
+            if (!share) {
+                HILOGE("CommonEventCollect is null");
+                return;
+            }
+            share->SendKernalReclaimIpcThread();
         };
         workHandler_->PostTask(task, TRIGGER_THREAD_RECLAIM, TRIGGER_THREAD_RECLAIM_DELAY_TIME);
     }
@@ -624,7 +629,14 @@ bool CommonHandler::SendEvent(uint32_t eventId)
         HILOGE("CommonEventCollect SendEvent handler is null!");
         return false;
     }
-    auto task = [this, eventId] {this->ProcessEvent(eventId, 0);};
+    auto share = shared_from_this();    
+    auto task = [share, eventId] {
+        if (!share) {
+            HILOGE("CommonHandler is null");
+            return;
+        } 
+        share->ProcessEvent(eventId, 0);
+    };
     return handler_->PostTask(task);
 }
 
@@ -634,7 +646,14 @@ bool CommonHandler::SendEvent(uint32_t eventId, int64_t extraDataId, uint64_t de
         HILOGE("CommonEventCollect SendEvent handler is null!");
         return false;
     }
-    auto task = [this, eventId, extraDataId] {this->ProcessEvent(eventId, extraDataId);};
+    auto share = shared_from_this();
+    auto task = [share, eventId, extraDataId] {
+        if (!share) {
+            HILOGE("CommonHandler is null");
+            return;
+        }
+        share->ProcessEvent(eventId, extraDataId);
+    };
     return handler_->PostTask(task, delayTime);
 }
 
