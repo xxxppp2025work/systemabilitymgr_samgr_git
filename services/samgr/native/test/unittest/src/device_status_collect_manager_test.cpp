@@ -77,16 +77,10 @@ void DeviceStatusCollectManagerTest::PostTask(
     std::shared_ptr<FFRTHandler>& collectHandler)
 {
     isCaseDone = false;
-    auto share = shared_from_this();
-    auto caseDoneNotifyTask = [share]() {
-        std::lock_guard<std::mutex> autoLock(share->caseDoneLock_);
-        if (!share) {
-            DTEST_LOG << "DeviceStatusCollectManagerTest is null!" << std::endl;
-            return;
-        };
-        share->isCaseDone = true;
-        share->caseDoneCondition_.notify_one();
-    };
+    auto caseDoneNotifyTask = [this]() {
+        std::lock_guard<std::mutex> autoLock(caseDoneLock_);
+        isCaseDone = true;
+        caseDoneCondition_.notify_one();
     if (collectHandler != nullptr) {
         collectHandler->PostTask(caseDoneNotifyTask);
     }
