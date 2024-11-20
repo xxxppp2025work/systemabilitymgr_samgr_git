@@ -79,13 +79,13 @@ void DeviceStatusCollectManagerTest::PostTask(
     isCaseDone = false;
     auto share = shared_from_this();
     auto caseDoneNotifyTask = [share]() {
-        std::lock_guard<std::mutex> autoLock(caseDoneLock_);
+        std::lock_guard<std::mutex> autoLock(share->caseDoneLock_);
         if (!share) {
-            HILOGE("DeviceStatusCollectManagerTest is null!");
+            DTEST_LOG << "DeviceStatusCollectManagerTest is null!" << std::endl;
             return;
         };
-        isCaseDone = true;
-        caseDoneCondition_.notify_one();
+        share->isCaseDone = true;
+        share->caseDoneCondition_.notify_one();
     };
     if (collectHandler != nullptr) {
         collectHandler->PostTask(caseDoneNotifyTask);
