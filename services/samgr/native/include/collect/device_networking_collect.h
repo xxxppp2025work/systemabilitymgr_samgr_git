@@ -74,7 +74,7 @@ private:
     bool ReportMissedEvents();
 };
 
-class WorkHandler : public std::enable_shared_from_this<WorkHandler> {
+class WorkHandler {
     public:
         WorkHandler(const sptr<DeviceNetworkingCollect>& collect) : collect_(collect)
         {
