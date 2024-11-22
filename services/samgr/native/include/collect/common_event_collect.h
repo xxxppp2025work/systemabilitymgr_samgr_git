@@ -92,7 +92,7 @@ public:
 private:
     sptr<CommonEventCollect> commonEventCollect_;
 };
-class CommonHandler : public std::enable_shared_from_this<CommonEventCollect> {
+class CommonHandler : public std::enable_shared_from_this<CommonHandler> {
     public:
         CommonHandler(const sptr<CommonEventCollect>& collect) :commonCollect_(collect)
         {
