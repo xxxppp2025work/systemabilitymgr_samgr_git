@@ -293,13 +293,14 @@ void WorkHandler::ProcessEvent(uint32_t eventId)
     }
     if (!collect_->AddDeviceChangeListener()) {
         HILOGW("AddDeviceChangeListener retry");
-        auto share = shared_from_this();
-        auto task = [share] {
-            if (!share) {
+        auto weak = weak_from_this();
+        auto task = [weak] {
+            auto strong = weak.lock();
+            if (!strong) {
                 HILOGE("WorkHandler ProcessEvent is null!");
                 return;
             }
-            share->ProcessEvent(INIT_EVENT);
+            strong->ProcessEvent(INIT_EVENT);
         };
         if (handler_ == nullptr) {
             HILOGE("NetworkingCollect ProcessEvent handler is null!");
@@ -315,13 +316,14 @@ bool WorkHandler::SendEvent(uint32_t eventId)
         HILOGE("NetworkingCollect SendEvent handler is null!");
         return false;
     }
-    auto share = shared_from_this();
-    auto task = [share, eventId] {
-        if (!share) {
+    auto weak = weak_from_this();
+    auto task = [weak, eventId] {
+        auto strong = weak.lock();
+        if (!strong) {
             HILOGE("WorkHandler SendEvent is null!");
             return;
         };
-        share->ProcessEvent(eventId);
+        strong->ProcessEvent(eventId);
     };
     return handler_->PostTask(task);
 }
@@ -332,13 +334,14 @@ bool WorkHandler::SendEvent(uint32_t eventId, uint64_t delayTime)
         HILOGE("NetworkingCollect SendEvent handler is null!");
         return false;
     }
-    auto share = shared_from_this();
-    auto task = [share, eventId] {
-        if (!share) {
+    auto weak = weak_from_this();
+    auto task = [weak, eventId] {
+        auto strong = weak.lock();
+        if (!strong) {
             HILOGE("WorkHandler SendEvent delay is null!");
             return;
         };
-        share->ProcessEvent(eventId);
+        strong->ProcessEvent(eventId);
     };
     return handler_->PostTask(task, delayTime);
 }
