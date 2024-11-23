@@ -175,6 +175,7 @@ HWTEST_F(SystemAbilityMgrTest, SubscribeSystemProcess003, TestSize.Level3)
     sptr<SystemAbilityManager> saMgr = new SystemAbilityManager;
     InitSaMgr(saMgr);
     sptr<SystemProcessStatusChange> listener = new SystemProcessStatusChange();
+    saMgr->abilityStateScheduler_ = nullptr;
     std::list<SystemProcessInfo> systemProcessInfos;
     int32_t ret = saMgr->SubscribeSystemProcess(listener);
     EXPECT_EQ(ret, ERR_INVALID_VALUE);
@@ -191,6 +192,7 @@ HWTEST_F(SystemAbilityMgrTest, UnSubscribeSystemProcess001, TestSize.Level3)
     DTEST_LOG << " UnSubscribeSystemProcess001" << std::endl;
     sptr<SystemAbilityManager> saMgr = new SystemAbilityManager;
     InitSaMgr(saMgr);
+    saMgr->abilityStateScheduler_ = nullptr;
     sptr<ISystemProcessStatusChange> systemProcessStatusChange = new SystemProcessStatusChange();
     int32_t ret = saMgr->UnSubscribeSystemProcess(systemProcessStatusChange);
     EXPECT_EQ(ret, ERR_INVALID_VALUE);
@@ -223,6 +225,7 @@ HWTEST_F(SystemAbilityMgrTest, UnSubscribeSystemProcess003, TestSize.Level3)
     sptr<SystemAbilityManager> saMgr = new SystemAbilityManager;
     InitSaMgr(saMgr);
     sptr<SystemProcessStatusChange> listener = new SystemProcessStatusChange();
+    saMgr->abilityStateScheduler_ = nullptr;
     std::list<SystemProcessInfo> systemProcessInfos;
     int32_t ret = saMgr->UnSubscribeSystemProcess(listener);
     EXPECT_EQ(ret, ERR_INVALID_VALUE);
