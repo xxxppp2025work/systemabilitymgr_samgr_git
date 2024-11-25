@@ -20,6 +20,7 @@
 #define private public
 #define protected public
 #include "system_process_status_change_stub.h"
+#include "system_ability_manager.h"
 namespace OHOS {
 class SystemAbilityMgrStubTest : public testing::Test {
 public:
