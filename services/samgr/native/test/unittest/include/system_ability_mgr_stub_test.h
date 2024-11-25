@@ -27,7 +27,8 @@ public:
     static void TearDownTestCase();
     void SetUp();
     void TearDown();
-    void AddSystemAbilityContext(int32_t systemAbilityId, const std::u16string& processName, sptr<SystemAbilityManager>& saMgr);
+    void AddSystemAbilityContext(int32_t systemAbilityId, const std::u16string& processName,
+        sptr<SystemAbilityManager>& saMgr);
 };
 
 class SystemProcessStatusChange : public SystemProcessStatusChangeStub {
