@@ -278,7 +278,6 @@ HWTEST_F(SystemAbilityMgrStubTest, InitSaProfile001, TestSize.Level1)
 {
     sptr<SystemAbilityManager> saMgr = new SystemAbilityManager;
     InitSaMgr(saMgr);
-    saMgr->workHandler_ = make_shared<FFRTHandler>("workHandler1");
     saMgr->InitSaProfile();
     EXPECT_NE(saMgr->workHandler_, nullptr);
 }
