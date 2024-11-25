@@ -93,10 +93,8 @@ void SystemAbilityMgrStubTest::TearDown()
     DTEST_LOG << "TearDown" << std::endl;
 }
 
-void SystemAbilityMgrStubTest::AddSystemAbilityContext(int32_t systemAbilityId, const std::u16string& processName)
+void SystemAbilityMgrStubTest::AddSystemAbilityContext(int32_t systemAbilityId, const std::u16string& processName, sptr<SystemAbilityManager>& saMgr)
 {
-    sptr<SystemAbilityManager> saMgr = new SystemAbilityManager;
-    InitSaMgr(saMgr);
     EXPECT_TRUE(saMgr->abilityStateScheduler_ != nullptr);
     std::unique_lock<std::shared_mutex> processWriteLock(saMgr->abilityStateScheduler_->processMapLock_);
     if (saMgr->abilityStateScheduler_->processContextMap_.count(processName) == 0) {

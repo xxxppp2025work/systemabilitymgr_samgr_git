@@ -600,7 +600,7 @@ HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbility006, TestSize.Level3)
     SystemAbilityManager::AbilityItem abilityItem;
     abilityItem.state = SystemAbilityManager::AbilityState::STARTING;
     saMgr->startingAbilityMap_[SAID] = abilityItem;
-    AddSystemAbilityContext(SAID, u"test");
+    AddSystemAbilityContext(SAID, u"test", saMgr);
     saMgr->abilityStateScheduler_->processContextMap_[u"test"]->state = SystemProcessState::STARTED;
     bool isExist = false;
     sptr<IRemoteObject> res = saMgr->CheckSystemAbility(SAID, isExist);
@@ -619,7 +619,7 @@ HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbility007, TestSize.Level3)
     saMgr->startingAbilityMap_[SAID] = abilityItem;
     u16string proName = u"test";
     saMgr->onDemandAbilityMap_[SAID] = proName;
-    AddSystemAbilityContext(SAID, u"test");
+    AddSystemAbilityContext(SAID, u"test", saMgr);
     saMgr->abilityStateScheduler_->processContextMap_[u"test"]->state = SystemProcessState::STARTED;
     bool isExist = false;
     sptr<IRemoteObject> res = saMgr->CheckSystemAbility(SAID, isExist);
@@ -946,7 +946,7 @@ HWTEST_F(SystemAbilityMgrStubTest, LoadSystemAbilityFromRpc003, TestSize.Level3)
     string srcDeviceId;
     saMgr->saProfileMap_[SAID] = saProfile;
     saMgr->abilityMap_[SAID] = saInfo;
-    AddSystemAbilityContext(SAID, u"listen_test");
+    AddSystemAbilityContext(SAID, u"listen_test", saMgr);
     bool res = saMgr->LoadSystemAbilityFromRpc(srcDeviceId, SAID, callback);
     saMgr->abilityStateScheduler_->processContextMap_.clear();
     saMgr->abilityStateScheduler_->abilityContextMap_.clear();
@@ -976,7 +976,7 @@ HWTEST_F(SystemAbilityMgrStubTest, LoadSystemAbilityFromRpc004, TestSize.Level3)
     saMgr->abilityMap_[SAID] = saInfo;
     saMgr->startingAbilityMap_[SAID] = abilityItem;
     saMgr->startingProcessMap_[procName] = countNum;
-    AddSystemAbilityContext(SAID, procName);
+    AddSystemAbilityContext(SAID, procName, saMgr);
     bool res = saMgr->LoadSystemAbilityFromRpc(srcDeviceId, SAID, callback);
     saMgr->abilityStateScheduler_->processContextMap_.clear();
     saMgr->abilityStateScheduler_->abilityContextMap_.clear();
@@ -1082,7 +1082,7 @@ HWTEST_F(SystemAbilityMgrStubTest, LoadSystemAbility004, TestSize.Level1)
     saMgr->abilityMap_[SAID] = saInfo;
     saMgr->startingAbilityMap_[SAID] = abilityItem;
     abilityItem.callbackMap["local"].push_back(make_pair(callback, SAID));
-    AddSystemAbilityContext(SAID, u"listen_test");
+    AddSystemAbilityContext(SAID, u"listen_test", saMgr);
     int32_t res = saMgr->LoadSystemAbility(SAID, callback);
     saMgr->abilityStateScheduler_->processContextMap_.clear();
     saMgr->abilityStateScheduler_->abilityContextMap_.clear();
@@ -1106,7 +1106,7 @@ HWTEST_F(SystemAbilityMgrStubTest, LoadSystemAbility005, TestSize.Level3)
     saMgr->abilityMap_[SAID] = saInfo;
     saMgr->startingAbilityMap_[SAID] = abilityItem;
     saMgr->abilityCallbackDeath_ = nullptr;
-    AddSystemAbilityContext(SAID, u"listen_test");
+    AddSystemAbilityContext(SAID, u"listen_test", saMgr);
     int32_t res = saMgr->LoadSystemAbility(SAID, callback);
     saMgr->abilityStateScheduler_->processContextMap_.clear();
     saMgr->abilityStateScheduler_->abilityContextMap_.clear();
@@ -1164,7 +1164,7 @@ HWTEST_F(SystemAbilityMgrStubTest, LoadSystemAbility008, TestSize.Level3)
     abilityItem.callbackMap["local"].push_back(make_pair(callbackTwo, SAID));
     saMgr->saProfileMap_[SAID] = saProfile;
     saMgr->startingAbilityMap_[SAID] = abilityItem;
-    AddSystemAbilityContext(SAID, u"listen_test");
+    AddSystemAbilityContext(SAID, u"listen_test", saMgr);
     int32_t res = saMgr->LoadSystemAbility(SAID, callbackTwo);
     saMgr->abilityStateScheduler_->processContextMap_.clear();
     saMgr->abilityStateScheduler_->abilityContextMap_.clear();
