@@ -54,6 +54,8 @@ constexpr const char* PID = "PID";
 constexpr const char* UID = "UID";
 constexpr const char* DURATION = "DURATION";
 constexpr const char* KEY_STAGE = "KEY_STAGE";
+constexpr const char* MEMORY_BEYOND_BASELINE = "MEMORY_BEYOND_BASELINE";
+constexpr const char* PSS_MEM = "PSS_MEM";
 }
 
 void ReportSaCrash(int32_t saId)
@@ -260,6 +262,18 @@ void ReportSAIdle(int32_t said, const std::string& reason)
         REASON, reason);
     if (ret != 0) {
         HILOGE("hisysevent report sa idle failed! ret %{public}d.", ret);
+    }
+}
+
+void ReportMemBeyondBaseline(int32_t pid, uint64_t pssMem)
+{
+    int ret = HiSysEventWrite(HiSysEvent::Domain::SAMGR,
+        MEMORY_BEYOND_BASELINE,
+        HiSysEvent::EventType::STATISTIC,
+        PID, pid,
+        PSS_MEM, pssMem);
+    if (ret != 0) {
+        HILOGE("hisysevent report memory beyond baseline failed ret %{public}d.", ret);
     }
 }
 } // OHOS
