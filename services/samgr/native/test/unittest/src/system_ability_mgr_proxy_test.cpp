@@ -1223,6 +1223,11 @@ HWTEST_F(SystemAbilityMgrProxyTest, GetRunningSaExtensionInfoList001, TestSize.L
     std::vector<ISystemAbilityManager::SaExtensionInfo> infoList;
     int32_t ret = samgrProxy->GetRunningSaExtensionInfoList("backup_test", infoList);
     EXPECT_EQ(ret, 1);
+#ifdef SUPPORT_ACCESS_TOKEN
+    DTEST_LOG << "ret 1" << std::endl;
+#else
+    DTEST_LOG << "ret 0" << std::endl;
+#endif
     EXPECT_EQ(infoList.size(), 0);
 }
 
