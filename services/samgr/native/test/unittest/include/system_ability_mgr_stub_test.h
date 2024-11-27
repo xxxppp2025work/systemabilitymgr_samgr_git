@@ -20,6 +20,7 @@
 #define private public
 #define protected public
 #include "system_process_status_change_stub.h"
+#include "system_ability_manager.h"
 namespace OHOS {
 class SystemAbilityMgrStubTest : public testing::Test {
 public:
@@ -27,7 +28,8 @@ public:
     static void TearDownTestCase();
     void SetUp();
     void TearDown();
-    void AddSystemAbilityContext(int32_t systemAbilityId, const std::u16string& processName);
+    void AddSystemAbilityContext(int32_t systemAbilityId, const std::u16string& processName,
+        sptr<SystemAbilityManager>& saMgr);
 };
 
 class SystemProcessStatusChange : public SystemProcessStatusChangeStub {
