@@ -138,8 +138,13 @@ void SystemAbilityStatusChange::OnAddSystemAbility(int32_t systemAbilityId, cons
                 HILOGE("DeviceParamCollect is nullptr");
                 return;
             }
-            auto task = [this] () {
-                deviceParamCollect_->WatchParameters();
+            auto weak = weak_from_this();
+            auto task = [weak] () {
+                auto strong = weak.lock();
+                if (!strong) {
+                    HILOGE("SystemAbilityStatusChange is null");
+                }
+                strong->deviceParamCollect_->WatchParameters();
             };
             deviceParamCollect_->PostDelayTask(task, 0);
             break;

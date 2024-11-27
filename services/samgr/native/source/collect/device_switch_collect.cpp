@@ -131,8 +131,13 @@ void CesStateListener::OnAddSystemAbility(int32_t systemAbilityId, const std::st
         HILOGE("DeviceSwitchCollect switchEventSubscriber is nullptr");
         return;
     }
-    auto task = [this] () {
-        auto deviceSwitchCollect = deviceSwitchCollect_.promote();
+    auto weak = weak_from_this();
+    auto task = [weak] () {
+        auto strong = weak.lock();
+        if (!strong) {
+            HILOGE("CesStateListener is null");
+        }
+        auto deviceSwitchCollect = strong->deviceSwitchCollect_.promote();
         if (deviceSwitchCollect == nullptr) {
             HILOGE("DeviceSwitchCollect switchEventSubscriber is nullptr");
             return;
