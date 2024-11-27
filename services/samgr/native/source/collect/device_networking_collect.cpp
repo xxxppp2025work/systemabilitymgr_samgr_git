@@ -293,7 +293,13 @@ void WorkHandler::ProcessEvent(uint32_t eventId)
     }
     if (!collect_->AddDeviceChangeListener()) {
         HILOGW("AddDeviceChangeListener retry");
-        auto task = [this] {this->ProcessEvent(INIT_EVENT);};
+        auto workHandler = shared_from_this();
+        auto task = [workHandler] {
+            if (workHandler == nullptr) {
+                return;
+            }
+            workHandler->ProcessEvent(INIT_EVENT);
+        };
         if (handler_ == nullptr) {
             HILOGE("NetworkingCollect ProcessEvent handler is null!");
             return;
@@ -308,7 +314,14 @@ bool WorkHandler::SendEvent(uint32_t eventId)
         HILOGE("NetworkingCollect SendEvent handler is null!");
         return false;
     }
-    auto task = [this, eventId] {this->ProcessEvent(eventId);};
+    auto workHandler = shared_from_this();
+    auto task = [workHandler, eventId] {
+        if (workHandler == nullptr) {
+            HILOGE("WorkHandler_eventId is null!");
+            return;
+        }
+        workHandler->ProcessEvent(eventId);
+    };
     return handler_->PostTask(task);
 }
 
@@ -318,7 +331,14 @@ bool WorkHandler::SendEvent(uint32_t eventId, uint64_t delayTime)
         HILOGE("NetworkingCollect SendEvent handler is null!");
         return false;
     }
-    auto task = [this, eventId] {this->ProcessEvent(eventId);};
+    auto workHandler = shared_from_this();
+    auto task = [workHandler, eventId] {
+        if (workHandler == nullptr) {
+            HILOGE("workHandler_eventId_delayTime is null!");
+            return;
+        }
+        workHandler->ProcessEvent(eventId);
+    };
     return handler_->PostTask(task, delayTime);
 }
 }  // namespace OHOS
