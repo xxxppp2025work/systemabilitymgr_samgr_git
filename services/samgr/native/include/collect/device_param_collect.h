@@ -39,7 +39,8 @@ private:
     std::set<std::string> params_;
 };
 
-class SystemAbilityStatusChange : public SystemAbilityStatusChangeStub {
+class SystemAbilityStatusChange : public SystemAbilityStatusChangeStub,
+    public std::enable_shared_from_this<SystemAbilityStatusChange> {
 public:
     void OnAddSystemAbility(int32_t systemAbilityId, const std::string& deviceId) override;
     void OnRemoveSystemAbility(int32_t systemAbilityId, const std::string& deviceId) override;
