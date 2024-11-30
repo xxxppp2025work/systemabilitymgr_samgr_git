@@ -81,7 +81,7 @@ void DeviceStatusCollectManagerTest::PostTask(
     auto caseDoneNotifyTask = [weak]() {
         auto strong = weak.lock();
         if (!strong) {
-            HILOGW("DeviceStatusCollectManagerTest is null");
+            DTEST_LOG << "DeviceStatusCollectManagerTest is null" << std::endl;
             return;
         }
         std::lock_guard<std::mutex> autoLock(strong->caseDoneLock_);
