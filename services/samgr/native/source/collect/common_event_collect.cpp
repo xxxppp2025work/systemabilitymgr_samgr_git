@@ -530,8 +530,14 @@ void CommonEventCollect::StartReclaimIpcThreadWork(const EventFwk::CommonEventDa
             HILOGE("SendKernalReclaimIpcThread workHandler_ is nullptr");
             return;
         }
-        auto task = [this] {
-            this->SendKernalReclaimIpcThread();
+        auto weak = weak_from_this();
+        auto task = [weak] {
+            auto strong = weak.lock();
+            if (!strong) {
+                HILOGE("CommonEventCollect is null");
+                return;
+            };
+            strong->SendKernalReclaimIpcThread();
         };
         workHandler_->PostTask(task, TRIGGER_THREAD_RECLAIM, TRIGGER_THREAD_RECLAIM_DELAY_TIME);
     }
@@ -624,7 +630,15 @@ bool CommonHandler::SendEvent(uint32_t eventId)
         HILOGE("CommonEventCollect SendEvent handler is null!");
         return false;
     }
-    auto task = [this, eventId] {this->ProcessEvent(eventId, 0);};
+    auto weak = weak_from_this();
+    auto task = [weak, eventId] {
+        auto strong = weak.lock();
+        if (!strong) {
+            HILOGE("CommonHandler is null");
+            return;
+        };
+        strong->ProcessEvent(eventId, 0);
+    };
     return handler_->PostTask(task);
 }
 
@@ -634,7 +648,15 @@ bool CommonHandler::SendEvent(uint32_t eventId, int64_t extraDataId, uint64_t de
         HILOGE("CommonEventCollect SendEvent handler is null!");
         return false;
     }
-    auto task = [this, eventId, extraDataId] {this->ProcessEvent(eventId, extraDataId);};
+    auto weak = weak_from_this();
+    auto task = [weak, eventId, extraDataId] {
+        auto strong = weak.lock();
+        if (!strong) {
+            HILOGE("CommonHandler is null");
+            return;
+        };
+        strong->ProcessEvent(eventId, extraDataId);
+    };
     return handler_->PostTask(task, delayTime);
 }
 

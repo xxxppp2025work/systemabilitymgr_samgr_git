@@ -26,7 +26,8 @@
 
 namespace OHOS {
 class CommonHandler;
-class CommonEventCollect : public ICollectPlugin {
+class CommonEventCollect : public ICollectPlugin,
+public std::enable_shared_from_this<CommonEventCollect> {
 public:
     explicit CommonEventCollect(const sptr<IReport>& report);
     ~CommonEventCollect() = default;
@@ -91,7 +92,7 @@ public:
 private:
     sptr<CommonEventCollect> commonEventCollect_;
 };
-class CommonHandler {
+class CommonHandler : public std::enable_shared_from_this<CommonHandler> {
     public:
         CommonHandler(const sptr<CommonEventCollect>& collect) :commonCollect_(collect)
         {
