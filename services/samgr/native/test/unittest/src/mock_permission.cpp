@@ -14,6 +14,7 @@
  */
 
 #include "sam_mock_permission.h"
+#include "sam_log.h"
 
 #ifdef SUPPORT_ACCESS_TOKEN
 #include "nativetoken_kit.h"
@@ -24,6 +25,7 @@ namespace OHOS {
 void SamMockPermission::MockPermission()
 {
 #ifdef SUPPORT_ACCESS_TOKEN
+    HILOGE("MockPermission if start");
     static const char *PERMS[] = {
         "ohos.permission.DISTRIBUTED_DATASYNC",
         "ohos.permission.ACCESS_EXT_SYSTEM_ABILITY"
@@ -47,6 +49,7 @@ void SamMockPermission::MockPermission()
 void SamMockPermission::MockProcess(const char* processName)
 {
 #ifdef SUPPORT_ACCESS_TOKEN
+    HILOGE("MockProcess if start");
     static const char *PERMS[] = {
         "ohos.permission.DISTRIBUTED_DATASYNC"
     };
