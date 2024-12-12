@@ -1183,7 +1183,12 @@ HWTEST_F(SystemAbilityMgrProxyTest, SendStrategy001, TestSize.Level1)
     int32_t level = 1;
     std::string action = "";
     int32_t res = samgrProxy->SendStrategy(type, saIds, level, action);
+#ifdef SUPPORT_ACCESS_TOKEN
     EXPECT_EQ(res, ERR_PERMISSION_DENIED);
+    DTEST_LOG << "SendStrategy001 ERR_PERMISSION_DENIED" << std::endl;
+#else
+    EXPECT_EQ(res, ERR_INVALID_VALUE);
+    DTEST_LOG << "SendStrategy001 ERR_INVALID_VALUE" << std::endl;
 }
 
 /**
@@ -1222,10 +1227,11 @@ HWTEST_F(SystemAbilityMgrProxyTest, GetRunningSaExtensionInfoList001, TestSize.L
 
     std::vector<ISystemAbilityManager::SaExtensionInfo> infoList;
     int32_t ret = samgrProxy->GetRunningSaExtensionInfoList("backup_test", infoList);
-    EXPECT_EQ(ret, 1);
 #ifdef SUPPORT_ACCESS_TOKEN
+    EXPECT_EQ(ret, 1);
     DTEST_LOG << "ret 1" << std::endl;
 #else
+    EXPECT_EQ(ret, 0);
     DTEST_LOG << "ret 0" << std::endl;
 #endif
     EXPECT_EQ(infoList.size(), 0);
