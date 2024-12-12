@@ -1189,6 +1189,7 @@ HWTEST_F(SystemAbilityMgrProxyTest, SendStrategy001, TestSize.Level1)
 #else
     EXPECT_EQ(res, ERR_INVALID_VALUE);
     DTEST_LOG << "SendStrategy001 ERR_INVALID_VALUE" << std::endl;
+#endif
 }
 
 /**
