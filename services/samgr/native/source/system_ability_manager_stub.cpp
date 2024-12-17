@@ -18,7 +18,9 @@
 #include <unistd.h>
 #include <cinttypes>
 
+#ifdef SUPPORT_ACCESS_TOKEN
 #include "accesstoken_kit.h"
+#endif
 #include "datetime_ex.h"
 #include "errors.h"
 #include "hitrace_meter.h"
@@ -102,7 +104,9 @@ namespace {
     }
 }
 
+#ifdef SUPPORT_ACCESS_TOKEN
 using namespace OHOS::Security;
+#endif
 namespace OHOS {
 namespace {
 constexpr const char *EXT_TRANSACTION_PERMISSION = "ohos.permission.ACCESS_EXT_SYSTEM_ABILITY";
@@ -1083,6 +1087,7 @@ int32_t SystemAbilityManagerStub::GetOnDemandSystemAbilityIdsInner(MessageParcel
 
 bool SystemAbilityManagerStub::CanRequest()
 {
+#ifdef SUPPORT_ACCESS_TOKEN
     auto tid = IPCSkeleton::GetCallingTokenID();
     AccessToken::ATokenTypeEnum tokenType = AccessToken::AccessTokenKit::GetTokenTypeFlag(tid);
     if (tokenType != AccessToken::ATokenTypeEnum::TOKEN_NATIVE) {
@@ -1090,13 +1095,20 @@ bool SystemAbilityManagerStub::CanRequest()
         return false;
     }
     return true;
+#else
+    return true;
+#endif
 }
 
 bool SystemAbilityManagerStub::CheckPermission(const std::string& permission)
 {
+#ifdef SUPPORT_ACCESS_TOKEN
     uint32_t accessToken = IPCSkeleton::GetCallingTokenID();
     int32_t ret = Security::AccessToken::AccessTokenKit::VerifyAccessToken(accessToken, permission);
     return (ret == Security::AccessToken::PermissionState::PERMISSION_GRANTED);
+#else
+    return true;
+#endif
 }
 
 int32_t SystemAbilityManagerStub::GetExtensionSaIdsInner(MessageParcel& data, MessageParcel& reply)

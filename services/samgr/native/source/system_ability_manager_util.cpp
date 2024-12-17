@@ -17,7 +17,9 @@
 #include "system_ability_manager.h"
 #include "system_ability_manager_util.h"
 #include "parameter.h"
+#ifdef SUPPORT_ACCESS_TOKEN
 #include "accesstoken_kit.h"
+#endif
 #include "ipc_skeleton.h"
 #include "string_ex.h"
 #include "tools.h"
@@ -108,6 +110,7 @@ bool SamgrUtil::CheckCallerProcess(const CommonSaProfile& saProfile)
 
 bool SamgrUtil::CheckCallerProcess(const std::string& callProcess)
 {
+#ifdef SUPPORT_ACCESS_TOKEN
     uint32_t accessToken = IPCSkeleton::GetCallingTokenID();
     Security::AccessToken::NativeTokenInfo nativeTokenInfo;
     int32_t tokenInfoResult = Security::AccessToken::AccessTokenKit::GetNativeTokenInfo(accessToken, nativeTokenInfo);
@@ -121,6 +124,9 @@ bool SamgrUtil::CheckCallerProcess(const std::string& callProcess)
         return false;
     }
     return true;
+#else
+    return true;
+#endif
 }
 
 bool SamgrUtil::CheckAllowUpdate(OnDemandPolicyType type, const CommonSaProfile& saProfile)
