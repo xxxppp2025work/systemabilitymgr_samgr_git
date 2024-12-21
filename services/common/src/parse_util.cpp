@@ -78,6 +78,7 @@ constexpr const char* BOOT_START_PHASE = "BootStartPhase";
 constexpr const char* CORE_START_PHASE = "CoreStartPhase";
 constexpr const char* HIGH_LOAD_PRIORITY = "HighPriority";
 constexpr const char* MEDIUM_LOAD_PRIORITY = "MediumPriority";
+constexpr int32_t WINDOW_MANAGER_SERVICE_ID = 4606;
 
 enum {
     BOOT_START = 1,
@@ -157,9 +158,7 @@ void ParseUtil::OpenSo(SaProfile& saProfile)
             handle = dlopen(saProfile.libPath.c_str(), RTLD_NOW);
         }
         int64_t duration = GetTickCount() - begin;
-        ReportSaLoadDuration(saProfile.saId, SA_LOAD_OPENSO, duration);
-        KHILOGI("SA:%{public}d OpenSo %{public}" PRId64 "ms",
-            saProfile.saId, duration);
+        KHILOGI("SA:%{public}d OpenSo %{public}" PRId64 "ms", saProfile.saId, duration);
         if (handle == nullptr) {
             std::vector<string> libPathVec;
             string fileName = "";
@@ -167,10 +166,14 @@ void ParseUtil::OpenSo(SaProfile& saProfile)
             if (libPathVec.size() > 0) {
                 fileName = libPathVec[libPathVec.size() - 1];
             }
-            ReportAddSystemAbilityFailed(saProfile.saId, getpid(), getuid(), fileName);
             HILOGE("SA:%{public}d dlopen %{public}s failed with errno:%{public}s!",
                 saProfile.saId, fileName.c_str(), dlerror());
-            return;
+            if (saProfile.saId == WINDOW_MANAGER_SERVICE_ID) {
+                return;
+            }
+            ReportAddSystemAbilityFailed(saProfile.saId, getpid(), getuid(), fileName);
+        } else if (duration != 0){
+            ReportSaLoadDuration(saProfile.saId, SA_LOAD_OPENSO, duration);
         }
         saProfile.handle = handle;
     } else {
