@@ -255,8 +255,10 @@ int32_t SystemAbilityManagerDumper::FfrtDumpProc(std::shared_ptr<SystemAbilitySt
         HILOGE("Dump failed, not allowed");
         return ERR_PERMISSION_DENIED;
     }
+    HILOGD("FfrtDump begin");
     std::string result;
     GetFfrtDumpInfoProc(abilityStateScheduler, args, result);
+    HILOGI("FfrtDump end");
     return SaveDumpResultToFd(fd, result);
 }
 
@@ -340,6 +342,7 @@ void SystemAbilityManagerDumper::DumpFfrtInfoByProcName(int32_t pid, const std::
         result.append("process " + std::to_string(pid) + " not found!\n");
         return;
     }
+    HILOGI("DumpFfrt targPid:%{public}d targProcName:%{public}s", pid, Str16ToStr8(processName).c_str());
     std::string resultForProcess;
     if (!obj->FfrtDumperProc(resultForProcess)) {
         HILOGE("safwk FfrtDumperProc execute failed");
