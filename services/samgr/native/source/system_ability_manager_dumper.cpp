@@ -15,7 +15,9 @@
 
 #include "system_ability_manager_dumper.h"
 
+#ifdef SUPPORT_ACCESS_TOKEN
 #include "accesstoken_kit.h"
+#endif
 #include "ffrt_inner.h"
 #include "file_ex.h"
 #include "ipc_skeleton.h"
@@ -500,6 +502,8 @@ bool SystemAbilityManagerDumper::Dump(std::shared_ptr<SystemAbilityStateSchedule
 
 bool SystemAbilityManagerDumper::CanDump()
 {
+#ifdef SUPPORT_ACCESS_TOKEN
+    HILOGE("canDump true");
     uint32_t accessToken = IPCSkeleton::GetCallingTokenID();
     Security::AccessToken::NativeTokenInfo nativeTokenInfo;
     int32_t result = Security::AccessToken::AccessTokenKit::GetNativeTokenInfo(accessToken, nativeTokenInfo);
@@ -507,6 +511,10 @@ bool SystemAbilityManagerDumper::CanDump()
         return true;
     }
     return false;
+#else
+    HILOGE("canDump false");
+    return true;
+#endif
 }
 
 void SystemAbilityManagerDumper::ShowHelp(std::string& result)

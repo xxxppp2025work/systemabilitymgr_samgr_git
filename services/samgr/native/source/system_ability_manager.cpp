@@ -20,7 +20,9 @@
 #include <unistd.h>
 
 #include "ability_death_recipient.h"
+#ifdef SUPPORT_ACCESS_TOKEN
 #include "accesstoken_kit.h"
+#endif
 #include "datetime_ex.h"
 #include "directory_ex.h"
 #include "errors.h"
@@ -2006,6 +2008,8 @@ int32_t SystemAbilityManager::GetOnDemandSystemAbilityIds(std::vector<int32_t>& 
 int32_t SystemAbilityManager::SendStrategy(int32_t type, std::vector<int32_t>& systemAbilityIds,
     int32_t level, std::string& action)
 {
+#ifdef support_access_token
+    HILOGE("SendStrategy if start");
     HILOGD("SendStrategy begin");
     uint32_t accessToken = IPCSkeleton::GetCallingTokenID();
     Security::AccessToken::NativeTokenInfo nativeTokenInfo;
@@ -2014,6 +2018,7 @@ int32_t SystemAbilityManager::SendStrategy(int32_t type, std::vector<int32_t>& s
         HILOGW("SendStrategy reject used by %{public}s", nativeTokenInfo.processName.c_str());
         return ERR_PERMISSION_DENIED;
     }
+#endif
 
     for (auto saId : systemAbilityIds) {
         CommonSaProfile saProfile;
