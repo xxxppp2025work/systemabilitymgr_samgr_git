@@ -94,7 +94,6 @@ ohos_executable("samgr") {
   }
   if (is_standard_system) {
     external_deps = [
-      "access_token:libaccesstoken_sdk",
       "c_utils:utils",
       "ffrt:libffrt",
       "hilog:libhilog",
@@ -110,6 +109,11 @@ ohos_executable("samgr") {
     if (build_selinux) {
       external_deps += [ "selinux_adapter:libservice_checker" ]
       defines += [ "WITH_SELINUX" ]
+    }
+
+    if (samgr_support_access_token) {
+      external_deps += [ "access_token:libaccesstoken_sdk" ]
+      defines += [ "SUPPORT_ACCESS_TOKEN" ]
     }
 
     if (hicollie_able) {
