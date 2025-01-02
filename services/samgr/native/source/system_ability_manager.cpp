@@ -317,7 +317,7 @@ void SystemAbilityManager::InitSaProfile()
             onDemandSaIdsSet_.insert(saInfo.saId);
         }
     }
-    HILOGI("InitProfile spend %{public}" PRId64 "ms", GetTickCount() - begin);
+    KHILOGI("InitProfile spend %{public}" PRId64 "ms", GetTickCount() - begin);
 }
 
 void SystemAbilityManager::OndemandLoadForPerf()
@@ -1447,8 +1447,9 @@ int32_t SystemAbilityManager::StartDynamicSystemProcess(const std::u16string& na
     auto callingUid = IPCSkeleton::GetCallingUid();
     if (result != 0) {
         ReportProcessStartFail(Str16ToStr8(name), callingPid, callingUid, "err:" + ToString(result));
+    } else {
+        ReportProcessStartDuration(Str16ToStr8(name), callingPid, callingUid, duration);
     }
-    ReportProcessStartDuration(Str16ToStr8(name), callingPid, callingUid, duration);
     KHILOGI("Start dynamic proc:%{public}s,%{public}d,%{public}d_%{public}" PRId64 "ms",
         Str16ToStr8(name).c_str(), systemAbilityId, result, duration);
     return result;
