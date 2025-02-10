@@ -41,6 +41,7 @@ constexpr uint32_t UNSUB_DELAY_TIME = 10 * 1000;
 constexpr int64_t MAX_EXTRA_DATA_ID = 1000000000;
 constexpr int32_t COMMON_EVENT_SERVICE_ID = 3299;
 constexpr int32_t TRIGGER_THREAD_RECLAIM_DELAY_TIME = 130 * 1000;
+constexpr int32_t MAX_CES_SECONDS = 10;
 constexpr const char* SCREEN_TRIGGER_THREAD_RECLAIM = "SCREEN_TRIGGER_THREAD_RECLAIM";
 constexpr const char* CLEAR_TRIGGER_THREAD_RECLAIM = "CLEAR_TRIGGER_THREAD_RECLAIM";
 constexpr const char* UID = "uid";
@@ -357,14 +358,16 @@ int64_t CommonEventCollect::SaveOnDemandReasonExtraData(const EventFwk::CommonEv
     wantMap[UID] = std::to_string(uid);
     wantMap[NET_TYPE] = std::to_string(netType);
     wantMap[BUNDLE_NAME] = want.GetBundle();
-    std::lock_guard<std::mutex> autoLock(extraDataLock_);
-    wantMap[COMMON_EVENT_ACTION_NAME] = want.GetAction();
-    OnDemandReasonExtraData extraData(data.GetCode(), data.GetData(), wantMap);
+    {
+        std::lock_guard<std::mutex> autoLock(extraDataLock_);
+        wantMap[COMMON_EVENT_ACTION_NAME] = want.GetAction();
+        OnDemandReasonExtraData extraData(data.GetCode(), data.GetData(), wantMap);
 
-    int64_t extraDataId = GenerateExtraDataIdLocked();
-    extraDatas_[extraDataId] = extraData;
-    HILOGD("CommonEventCollect save extraData %{public}d,n:%{public}zu",
-        static_cast<int32_t>(extraDataId), extraDatas_.size());
+        int64_t extraDataId = GenerateExtraDataIdLocked();
+        extraDatas_[extraDataId] = extraData;    
+        HILOGD("CommonEventCollect save extraData %{public}d,n:%{public}zu",
+            static_cast<int32_t>(extraDataId), extraDatas_.size());
+    }
     if (workHandler_ == nullptr) {
         HILOGI("CommonEventCollect workHandler is nullptr");
         return -1;
@@ -679,7 +682,7 @@ CommonEventSubscriber::CommonEventSubscriber(const EventFwk::CommonEventSubscrib
 
 void CommonEventSubscriber::OnReceiveEvent(const EventFwk::CommonEventData& data)
 {
-    SamgrXCollie samgrXCollie("samgr--OnReceiveEvent");
+    SamgrXCollie samgrXCollie("samgr--OnReceiveEvent", MAX_CES_SECONDS);
     std::string action = data.GetWant().GetAction();
     int32_t code = data.GetCode();
     auto collect = collect_.promote();
