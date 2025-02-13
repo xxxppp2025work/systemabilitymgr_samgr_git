@@ -363,7 +363,7 @@ int64_t CommonEventCollect::SaveOnDemandReasonExtraData(const EventFwk::CommonEv
     OnDemandReasonExtraData extraData(data.GetCode(), data.GetData(), wantMap);
 
     int64_t extraDataId = GenerateExtraDataIdLocked();
-    extraDatas_[extraDataId] = extraData;    
+    extraDatas_[extraDataId] = extraData;
     HILOGD("CommonEventCollect save extraData %{public}d,n:%{public}zu",
         static_cast<int32_t>(extraDataId), extraDatas_.size());
     if (workHandler_ == nullptr) {
