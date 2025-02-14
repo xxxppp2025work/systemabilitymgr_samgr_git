@@ -11,14 +11,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#![allow(missing_docs)]
-#![allow(clippy::missing_safety_doc)]
 //! Safe Rust interface to OHOS samgr
 // Export types of this crate
 
-#[macro_use]
-#[allow(unused)]
-mod hilog;
+#![allow(missing_docs)]
+#![allow(clippy::missing_safety_doc)]
 
 pub mod definition;
 mod dump_flag;
@@ -26,8 +23,5 @@ pub mod manage;
 pub use dump_flag::DumpFlagPriority;
 mod wrapper;
 
-pub const LOG_LABEL: hilog_rust::HiLogLabel = hilog_rust::HiLogLabel {
-    log_type: hilog_rust::LogType::LogCore,
-    domain: 0xD001800,
-    tag: "SAMGR_RUST",
-};
+#[cfg(test)]
+mod test;

@@ -35,7 +35,7 @@ namespace SamgrRust {
 
 static constexpr size_t MAX_RUST_STR_LEN = 1024;
 
-static void* g_selfSoHandle = nullptr;
+static void *g_selfSoHandle = nullptr;
 
 extern "C" __attribute__((constructor)) void InitSamgrRust()
 {
@@ -48,7 +48,7 @@ extern "C" __attribute__((constructor)) void InitSamgrRust()
         return;
     }
 
-    char path[PATH_MAX] = {'\0'};
+    char path[PATH_MAX] = { '\0' };
     if (realpath(info.dli_fname, path) == nullptr) {
         return;
     }
@@ -58,25 +58,29 @@ extern "C" __attribute__((constructor)) void InitSamgrRust()
     if (vectorSize == 0) {
         return;
     }
-    auto& fileName = strVector[vectorSize - 1];
+    auto &fileName = strVector[vectorSize - 1];
     g_selfSoHandle = dlopen(fileName.c_str(), RTLD_LAZY);
     if (g_selfSoHandle == nullptr) {
         return;
     }
 }
 
+std::string u16string_to_string(const std::u16string &u16str)
+{
+    std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t> convert;
+    return convert.to_bytes(u16str);
+}
+
 rust::Vec<rust::String> ListSystemAbilities()
 {
     auto sysm = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
     auto res = rust::Vec<rust::String>();
-
     if (sysm == nullptr) {
         return res;
     }
-
     auto list = sysm->ListSystemAbilities();
     for (auto s : list) {
-        res.push_back(s.data());
+        res.push_back(u16string_to_string(s));
     }
     return res;
 }
@@ -85,15 +89,12 @@ rust::Vec<rust::String> ListSystemAbilitiesWithDumpFlag(unsigned int dumpFlags)
 {
     auto sysm = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
     auto res = rust::Vec<rust::String>();
-
     if (sysm == nullptr) {
         return res;
     }
-
     auto list = sysm->ListSystemAbilities(dumpFlags);
     for (auto s : list) {
-        char16_t *c = s.data();
-        res.push_back(c);
+        res.push_back(u16string_to_string(s));
     }
     return res;
 }
@@ -104,7 +105,6 @@ std::unique_ptr<SptrIRemoteObject> LoadSystemAbility(int32_t systemAbilityId, in
     if (sysm == nullptr) {
         return nullptr;
     }
-
     auto ability = sysm->LoadSystemAbility(systemAbilityId, timeout);
     if (ability == nullptr) {
         return nullptr;
@@ -112,23 +112,14 @@ std::unique_ptr<SptrIRemoteObject> LoadSystemAbility(int32_t systemAbilityId, in
     return std::make_unique<SptrIRemoteObject>(std::move(ability));
 }
 
-int32_t LoadSystemAbilityWithCallback(int32_t systemAbilityId, rust::Fn<void()> on_success, rust::Fn<void()> on_fail)
+int32_t LoadSystemAbilityWithCallback(int32_t systemAbilityId, rust::Box<LoadSystemAbilityCallback> callback)
 {
     auto sysm = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
     if (sysm == nullptr) {
         return -1;
     }
-    auto callback = sptr<LoadCallbackWrapper>::MakeSptr(on_success, on_fail);
-    return sysm->LoadSystemAbility(systemAbilityId, callback);
-}
-
-std::unique_ptr<SptrIRemoteObject> GetContextManager()
-{
-    sptr<IRemoteObject> saMgr = IPCSkeleton::GetContextObject();
-    if (saMgr == nullptr) {
-        return nullptr;
-    }
-    return std::make_unique<SptrIRemoteObject>(std::move(saMgr));
+    auto cb = sptr<LoadCallbackWrapper>::MakeSptr(std::move(callback));
+    return sysm->LoadSystemAbility(systemAbilityId, cb);
 }
 
 std::unique_ptr<SptrIRemoteObject> GetSystemAbility(int32_t systemAbilityId)
@@ -194,18 +185,29 @@ std::unique_ptr<SptrIRemoteObject> CheckSystemAbilityWithDeviceId(int32_t system
     return std::make_unique<SptrIRemoteObject>(std::move(ability));
 }
 
-std::unique_ptr<UnSubscribeSystemAbilityHandler> SubscribeSystemAbility(int32_t systemAbilityId,
-    rust::Fn<void(int32_t systemAbilityId, const rust::str deviceId)> onAdd,
-    rust::Fn<void(int32_t systemAbilityId, const rust::str deviceId)> onRemove)
+std::unique_ptr<UnSubscribeSystemAbilityHandler> SubscribeSystemAbility(
+    int32_t systemAbilityId, rust::box<SubscribeSystemAbilityCallback> callback)
 {
     auto sysm = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
     if (sysm == nullptr) {
         return nullptr;
     }
-
-    sptr<ISystemAbilityStatusChange> listener = new SystemAbilityStatusChangeWrapper(onAdd, onRemove);
+    sptr<ISystemAbilityStatusChange> listener = new SystemAbilityStatusChangeWrapper(std::move(callback));
     sysm->SubscribeSystemAbility(systemAbilityId, listener);
     return std::make_unique<UnSubscribeSystemAbilityHandler>(systemAbilityId, listener);
+}
+
+std::unique_ptr<UnSubscribeSystemProcessHandler> SubscribeSystemProcess(
+    rust::Box<SubscribeSystemProcessCallback> callback)
+{
+    auto sysm = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    if (sysm == nullptr) {
+        return nullptr;
+    }
+    sptr<ISystemProcessStatusChange> listener =
+        sptr<ISystemProcessStatusChange>::MakeSptr(nullptr, std::move(callback));
+    sysm->SubscribeSystemProcess(listener);
+    return std::make_unique<UnSubscribeSystemProcessHandler>(listener);
 }
 
 int32_t AddOnDemandSystemAbilityInfo(int32_t systemAbilityId, const rust::str localAbilityManagerName)
@@ -270,14 +272,14 @@ SystemProcessInfo GetSystemProcessInfo(int32_t systemAbilityId)
     OHOS::SystemProcessInfo info;
     if (sysm == nullptr) {
         return SystemProcessInfo{
-            .processName = info.processName.data(),
+            .process_name = info.processName.data(),
             .pid = info.pid,
             .uid = info.uid,
         };
     }
     sysm->GetSystemProcessInfo(systemAbilityId, info);
     return SystemProcessInfo{
-        .processName = info.processName.data(),
+        .process_name = info.processName.data(),
         .pid = info.pid,
         .uid = info.uid,
     };
@@ -296,7 +298,7 @@ rust::Vec<SystemProcessInfo> GetRunningSystemProcess()
     sysm->GetRunningSystemProcess(infos);
     for (auto info : infos) {
         res.push_back(SystemProcessInfo{
-            .processName = info.processName,
+            .process_name = info.processName,
             .pid = info.pid,
             .uid = info.uid,
         });
@@ -320,19 +322,6 @@ int32_t GetCommonEventExtraDataIdlist(int32_t saId, rust::Vec<int64_t> &extraDat
         extraDataIdList.push_back(id);
     }
     return ret;
-}
-
-std::unique_ptr<UnSubscribeSystemProcessHandler> SubscribeSystemProcess(
-    rust::Fn<void(const OHOS::SamgrRust::SystemProcessInfo &systemProcessInfo)> onStart_,
-    rust::Fn<void(const OHOS::SamgrRust::SystemProcessInfo &systemProcessInfo)> onStop_)
-{
-    auto sysm = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
-    if (sysm == nullptr) {
-        return nullptr;
-    }
-    sptr<ISystemProcessStatusChange> listener = new SystemProcessStatusChangeWrapper(nullptr, onStart_, onStop_);
-    sysm->SubscribeSystemProcess(listener);
-    return std::make_unique<UnSubscribeSystemProcessHandler>(listener);
 }
 
 int32_t GetOnDemandReasonExtraData(int64_t extraDataId, MessageParcel &parcel)
@@ -379,19 +368,18 @@ int RemoteServiceStub ::OnRemoteDump(
     return 0;
 }
 
-LoadCallbackWrapper::LoadCallbackWrapper(rust::Fn<void()> on_success, rust::Fn<void()> on_fail)
-    : on_success_(on_success), on_fail_(on_fail)
+LoadCallbackWrapper::LoadCallbackWrapper(rust::Box<LoadSystemAbilityCallback> inner) : inner_(std::move(inner))
 {
 }
 
 void LoadCallbackWrapper::OnLoadSystemAbilitySuccess(int32_t systemAbilityId, const sptr<IRemoteObject> &remoteObject)
 {
-    on_success_();
+    inner_->on_success(systemAbilityId, std::make_unique<SptrIRemoteObject>(remoteObject));
 }
 
 void LoadCallbackWrapper::OnLoadSystemAbilityFail(int32_t systemAbilityId)
 {
-    on_fail_();
+    inner_->on_fail(systemAbilityId);
 }
 
 } // namespace SamgrRust

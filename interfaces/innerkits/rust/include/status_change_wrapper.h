@@ -26,32 +26,30 @@
 namespace OHOS {
 namespace SamgrRust {
 struct SystemProcessInfo;
+struct SubscribeSystemAbilityCallback;
+struct SubscribeSystemProcessCallback;
+
 class SystemAbilityStatusChangeWrapper : public SystemAbilityStatusChangeStub {
 public:
-    SystemAbilityStatusChangeWrapper(const rust::Fn<void(int32_t systemAbilityId, const rust::str deviceId)> onAdd,
-        const rust::Fn<void(int32_t systemAbilityId, const rust::str deviceId)> onRemove);
+    SystemAbilityStatusChangeWrapper(rust::Box<SubscribeSystemAbilityCallback> inner);
     ~SystemAbilityStatusChangeWrapper() = default;
     void OnAddSystemAbility(int32_t systemAbilityId, const std::string &deviceId) override;
     void OnRemoveSystemAbility(int32_t systemAbilityId, const std::string &deviceId) override;
-    
+
 private:
-    rust::Fn<void(int32_t systemAbilityId, const rust::str deviceId)> onAdd_;
-    rust::Fn<void(int32_t systemAbilityId, const rust::str deviceId)> onRemove_;
+    rust::Box<SubscribeSystemAbilityCallback> inner_;
 };
 
 class SystemProcessStatusChangeWrapper : public IRemoteProxy<ISystemProcessStatusChange> {
 public:
-    SystemProcessStatusChangeWrapper(const sptr<IRemoteObject> &impl,
-        const rust::Fn<void(const OHOS::SamgrRust::SystemProcessInfo &systemProcessInfo)> onStart,
-        const rust::Fn<void(const OHOS::SamgrRust::SystemProcessInfo &systemProcessInfo)> onStop);
+    SystemProcessStatusChangeWrapper(const sptr<IRemoteObject> &impl, rust::box<SubscribeSystemProcessCallback> inner);
     ~SystemProcessStatusChangeWrapper() = default;
 
     void OnSystemProcessStarted(OHOS::SystemProcessInfo &systemProcessInfo) override;
     void OnSystemProcessStopped(OHOS::SystemProcessInfo &systemProcessInfo) override;
 
 private:
-    rust::Fn<void(const OHOS::SamgrRust::SystemProcessInfo &systemProcessInfo)> onStart_;
-    rust::Fn<void(const OHOS::SamgrRust::SystemProcessInfo &systemProcessInfo)> onStop_;
+    rust::Box<SubscribeSystemProcessCallback> inner_;
 };
 
 class UnSubscribeSystemAbilityHandler {
