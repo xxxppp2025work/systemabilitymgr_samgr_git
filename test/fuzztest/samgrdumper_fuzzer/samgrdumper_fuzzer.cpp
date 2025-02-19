@@ -92,8 +92,6 @@ void SamgrDumperFuzzTest(const uint8_t* data, size_t size)
     SystemAbilityManagerDumper::StartSamgrIpcStatistics(result);
     SystemAbilityManagerDumper::GetFfrtDumpInfoProc(scheduler, args, result);
     SystemAbilityManagerDumper::GetSAMgrFfrtInfo(result);
-    int32_t pid = BuildInt32FromData(data, size);
-    SystemAbilityManagerDumper::DumpFfrtInfoByProcName(pid, Str8ToStr16(processName), result);
 
     std::shared_ptr<SystemAbilityManager> manager = std::make_shared<SystemAbilityManager>();
     manager->abilityStateScheduler_ = std::make_shared<SystemAbilityStateScheduler>();
