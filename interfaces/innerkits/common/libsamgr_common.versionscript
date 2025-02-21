@@ -27,6 +27,7 @@
     *ReportProcessStartDuration*;
     *ReportProcessStopDuration*;
     *ReportSAIdle*;
+    *ReportMemBeyondBaseline*;
   local:
     *;
 };
