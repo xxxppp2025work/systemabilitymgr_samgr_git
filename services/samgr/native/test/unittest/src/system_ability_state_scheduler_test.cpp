@@ -198,6 +198,7 @@ HWTEST_F(SystemAbilityStateSchedulerTest, GetSystemAbilityContext004, TestSize.L
 HWTEST_F(SystemAbilityStateSchedulerTest, GetSystemAbilityContext005, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = new SystemAbilityManager;
+    EXPECT_NE(saMgr, nullptr);
     for (int i = 0; i < 100; i++) {
         saMgr->abilityStateScheduler_ = std::make_shared<SystemAbilityStateScheduler>();
         std::shared_ptr<SystemAbilityContext> systemAbilityContext = std::make_shared<SystemAbilityContext>();
