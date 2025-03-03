@@ -21,6 +21,7 @@
 #include "system_ability_manager_util.h"
 #include "common_event_manager.h"
 #include "common_event_support.h"
+#include "ipc_skeleton.h"
 #include "matching_skills.h"
 #include "parse_util.h"
 #include "want.h"
@@ -39,10 +40,14 @@ constexpr uint32_t REMOVE_EXTRA_DATA_DELAY_TIME = 300000;
 constexpr uint32_t UNSUB_DELAY_TIME = 10 * 1000;
 constexpr int64_t MAX_EXTRA_DATA_ID = 1000000000;
 constexpr int32_t COMMON_EVENT_SERVICE_ID = 3299;
+constexpr int32_t TRIGGER_THREAD_RECLAIM_DELAY_TIME = 130;
+constexpr int32_t TRIGGER_THREAD_RECLAIM_DURATION_TIME = 2;
 constexpr const char* UID = "uid";
 constexpr const char* NET_TYPE = "NetType";
 constexpr const char* BUNDLE_NAME = "bundleName";
 constexpr const char* COMMON_EVENT_ACTION_NAME = "common_event_action_name";
+constexpr const char* COMMON_RECENT_EVENT = "RECENT_EVENT";
+constexpr const char* COMMON_RECENT_CLEAR_ALL = "RECENT_CLEAR_ALL";
 }
 
 CommonEventCollect::CommonEventCollect(const sptr<IReport>& report)
