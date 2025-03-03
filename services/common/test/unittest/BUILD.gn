@@ -16,7 +16,7 @@ import("//build/test.gni")
 module_output_path = "samgr/samgr"
 
 ohos_unittest("ParseUtilTest") {
-  module_out_path = module_output_path
+  module_out_path = "samgr/samgr"
   resource_config_file =
       "//foundation/systemabilitymgr/samgr/test/resource/ohos_test.xml"
 
