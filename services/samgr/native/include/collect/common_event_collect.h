@@ -80,6 +80,8 @@ private:
     std::map<std::string, std::set<std::string>> extraDataKey_;
     std::mutex saExtraDataIdLock_;
     std::map<int32_t, std::list<int64_t>> saExtraDataIdMap_;
+    std::atomic<bool> isTriggerTaskStart_ {false};
+    std::atomic<bool> isCancel_{false};
 };
 
 class CommonEventListener : public SystemAbilityStatusChangeStub {
