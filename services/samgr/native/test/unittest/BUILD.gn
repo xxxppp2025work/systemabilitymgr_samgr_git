@@ -50,7 +50,7 @@ ohos_unittest("SystemAbilityMgrTest") {
     cfi_no_nvcall = true
     blocklist = "../../../../../cfi_blocklist.txt"
   }
-  module_out_path = module_output_path
+  module_out_path = "samgr/samgr"
 
   sources = [
     "${samgr_dir}/utils/native/source/tools.cpp",
@@ -151,7 +151,7 @@ ohos_unittest("SystemAbilityMgrTest") {
 }
 
 ohos_unittest("SystemAbilityMgrCollectTest") {
-  module_out_path = module_output_path
+  module_out_path = "samgr/samgr"
 
   sources = [
     "${samgr_dir}/utils/native/source/tools.cpp",
@@ -277,7 +277,7 @@ ohos_unittest("SystemAbilityMgrCollectTest") {
 }
 
 ohos_unittest("SystemAbilityMgrDeviceNetworkingTest") {
-  module_out_path = module_output_path
+  module_out_path = "samgr/samgr"
 
   sources = [
     "${samgr_dir}/utils/native/source/tools.cpp",
@@ -370,7 +370,7 @@ ohos_unittest("SystemAbilityMgrDeviceNetworkingTest") {
 }
 
 ohos_unittest("SystemAbilityMgrStubTest") {
-  module_out_path = module_output_path
+  module_out_path = "samgr/samgr"
 
   sources = [
     "${samgr_dir}/utils/native/source/tools.cpp",
@@ -461,7 +461,7 @@ ohos_unittest("SystemAbilityMgrStubTest") {
 }
 
 ohos_unittest("SystemAbilityMgrProxyTest") {
-  module_out_path = module_output_path
+  module_out_path = "samgr/samgr"
 
   sources = [
     "${samgr_services_dir}/source/system_ability_load_callback_proxy.cpp",
@@ -516,7 +516,7 @@ ohos_unittest("SystemAbilityMgrProxyTest") {
 }
 
 ohos_unittest("LocalAbilityManagerProxyTest") {
-  module_out_path = module_output_path
+  module_out_path = "samgr/samgr"
 
   sources = [
     "${samgr_services_dir}/test/unittest/src/itest_transaction_service.cpp",
@@ -548,7 +548,7 @@ ohos_unittest("LocalAbilityManagerProxyTest") {
 }
 
 ohos_unittest("SystemAbilityStateSchedulerTest") {
-  module_out_path = module_output_path
+  module_out_path = "samgr/samgr"
 
   sources = [
     "${samgr_dir}/utils/native/source/tools.cpp",
@@ -629,7 +629,7 @@ ohos_unittest("SystemAbilityStateSchedulerTest") {
 }
 
 ohos_unittest("SystemAbilityMgrDumperTest") {
-  module_out_path = module_output_path
+  module_out_path = "samgr/samgr"
 
   sources = [
     "${samgr_dir}/utils/native/source/tools.cpp",
@@ -777,7 +777,7 @@ ohos_executable("ondemand") {
 ohos_executable("TestTool") {
   testonly = true
 
-  #module_out_path = module_output_path
+  #module_out_path = "samgr/samgr"
   sources = [
     "${samgr_dir}/utils/native/source/tools.cpp",
     "${samgr_services_dir}/source/ability_death_recipient.cpp",
@@ -904,7 +904,7 @@ ohos_static_library("samgr_proxy_tdd") {
 }
 
 ohos_rust_unittest("rust_samgr_test_client") {
-  module_out_path = module_output_path
+  module_out_path = "samgr/samgr"
 
   resource_config_file =
       "//foundation/systemabilitymgr/samgr/test/resource/ohos_test.xml"
