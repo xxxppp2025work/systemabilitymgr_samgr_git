@@ -58,11 +58,13 @@ public:
     int GetSaExtraDataIdList(int32_t saId, std::vector<int64_t>& extraDataIdList,
         const std::string& eventName = "") override;
     void RemoveWhiteCommonEvent() override;
+    void StartReclaimIpcThreadWork(const EventFwk::CommonEventData& data);
 private:
     int64_t GenerateExtraDataIdLocked();
     bool AddCommonEventName(const std::string& eventName);
     void AddSkillsEvent(EventFwk::MatchingSkills& skill);
     void CleanFailedEventLocked(const std::string& eventName);
+    void SendKernalReclaimIpcThread();
     std::mutex commomEventLock_;
     std::mutex commonEventSubscriberLock_;
     sptr<IRemoteObject::DeathRecipient> commonEventDeath_;
@@ -80,6 +82,8 @@ private:
     std::map<std::string, std::set<std::string>> extraDataKey_;
     std::mutex saExtraDataIdLock_;
     std::map<int32_t, std::list<int64_t>> saExtraDataIdMap_;
+    std::atomic<bool> isTriggerTaskStart_ {false};
+    std::atomic<bool> isCancel_{false};
 };
 
 class CommonEventListener : public SystemAbilityStatusChangeStub {
