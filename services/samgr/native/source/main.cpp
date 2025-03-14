@@ -21,12 +21,14 @@
 #include "sam_log.h"
 #include "system_ability_manager.h"
 #include "samgr_xcollie.h"
+#include "xcollie/watchdog.h"
 
 using namespace OHOS;
 
 int main(int argc, char *argv[])
 {
     KHILOGI("%{public}s called, enter System Ability Manager ", __func__);
+    HiviewDFX::Watchdog::GetInstance().InitFfrtWatchdog();
     Samgr::MemoryGuard cacheGuard;
     OHOS::sptr<OHOS::SystemAbilityManager> manager = OHOS::SystemAbilityManager::GetInstance();
     manager->Init();
