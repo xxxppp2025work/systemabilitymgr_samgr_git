@@ -23,6 +23,7 @@ config("sam_test_config") {
   visibility = [ ":*" ]
   include_dirs = [
     "${samgr_services_dir}/test/unittest/include",
+    "//foundation/systemabilitymgr/samgr/interfaces/innerkits/dynamic_cache/include",
     "//foundation/systemabilitymgr/samgr/services/dfx/include",
     "//foundation/systemabilitymgr/samgr/utils/native/include",
     "//foundation/systemabilitymgr/samgr/services/lsamgr/include",
@@ -510,6 +511,7 @@ ohos_unittest("SystemAbilityMgrProxyTest") {
     "${samgr_services_dir}/test/unittest/src/system_ability_mgr_proxy_test.cpp",
     "//foundation/systemabilitymgr/samgr/frameworks/native/source/system_ability_manager_proxy.cpp",
     "//foundation/systemabilitymgr/samgr/frameworks/native/source/system_process_status_change_stub.cpp",
+    "//foundation/systemabilitymgr/samgr/interfaces/innerkits/dynamic_cache/src/dynamic_cache.cpp",
     "//foundation/systemabilitymgr/samgr/services/dfx/source/hisysevent_adapter.cpp",
     "//foundation/systemabilitymgr/samgr/services/lsamgr/src/local_ability_manager_proxy.cpp",
     "//foundation/systemabilitymgr/samgr/services/lsamgr/src/local_abilitys.cpp",
@@ -527,7 +529,6 @@ ohos_unittest("SystemAbilityMgrProxyTest") {
 
   deps = [
     ":samgr_proxy_tdd",
-    "//foundation/systemabilitymgr/samgr/interfaces/innerkits/dynamic_cache:dynamic_cache",
   ]
 
   external_deps = [
@@ -1009,6 +1010,7 @@ ohos_static_library("samgr_proxy_tdd") {
     "//foundation/systemabilitymgr/samgr/frameworks/native/source/system_ability_on_demand_event.cpp",
     "//foundation/systemabilitymgr/samgr/frameworks/native/source/system_ability_status_change_stub.cpp",
     "//foundation/systemabilitymgr/samgr/frameworks/native/source/system_process_status_change_stub.cpp",
+    "//foundation/systemabilitymgr/samgr/interfaces/innerkits/dynamic_cache/src/dynamic_cache.cpp",
     "//foundation/systemabilitymgr/samgr/services/lsamgr/src/local_ability_manager_proxy.cpp",
     "//foundation/systemabilitymgr/samgr/services/lsamgr/src/local_abilitys.cpp",
     "//foundation/systemabilitymgr/samgr/services/samgr/native/source/service_registry.cpp",
@@ -1020,7 +1022,6 @@ ohos_static_library("samgr_proxy_tdd") {
 
   public_configs = [ ":samgr_proxy_config" ]
 
-  deps = [ "//foundation/systemabilitymgr/samgr/interfaces/innerkits/dynamic_cache:dynamic_cache" ]
   external_deps = [ "json:nlohmann_json_static" ]
   if (is_standard_system) {
     external_deps += [

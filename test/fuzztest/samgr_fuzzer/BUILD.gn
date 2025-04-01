@@ -26,6 +26,7 @@ config("sam_fuzz_test_config") {
     "${samgr_dir}/services/lsamgr/include",
     "${samgr_dir}/services/samgr/native/test/unittest/include",
     "${samgr_dir}/test/fuzztest/samgr_fuzzer/include",
+    "//foundation/systemabilitymgr/samgr/interfaces/innerkits/dynamic_cache/include",
   ]
 }
 
@@ -164,10 +165,10 @@ foreach(item, samgr_fuzztests) {
       "${samgr_services_dir}/source/system_ability_manager_util.cpp",
       "${samgr_services_dir}/test/unittest/src/mock_accesstoken_kit.cpp",
       "${samgr_services_dir}/test/unittest/src/mock_permission.cpp",
+      "//foundation/systemabilitymgr/samgr/interfaces/innerkits/dynamic_cache/src/dynamic_cache.cpp",
       "src/fuzztest_utils.cpp",
       item.source,
     ]
-    deps = [ "//foundation/systemabilitymgr/samgr/interfaces/innerkits/dynamic_cache:dynamic_cache" ]
 
     external_deps = [
       "access_token:libaccesstoken_sdk",

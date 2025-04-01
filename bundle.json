@@ -54,7 +54,6 @@
                 "base_group": [],
                 "fwk_group": [
                     "//foundation/systemabilitymgr/samgr/interfaces/innerkits/common:samgr_common",
-                    "//foundation/systemabilitymgr/samgr/interfaces/innerkits/dynamic_cache:dynamic_cache",
                     "//foundation/systemabilitymgr/samgr/interfaces/innerkits/samgr_proxy:samgr_proxy"
                 ],
                 "service_group": [
@@ -98,15 +97,6 @@
                         "header_files": []
                     },
                     "name": "//foundation/systemabilitymgr/samgr/interfaces/innerkits/rust:samgr_rust"
-                },
-                {
-                    "header": {
-                        "header_base": "//foundation/systemabilitymgr/samgr/interfaces/innerkits/dynamic_cache/include",
-                        "header_files": [
-                            "dynamic_cache.h"
-                        ]
-                    },
-                    "name": "//foundation/systemabilitymgr/samgr/interfaces/innerkits/dynamic_cache:dynamic_cache"
                 }
             ],
             "test": [
