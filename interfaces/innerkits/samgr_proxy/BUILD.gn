@@ -20,8 +20,10 @@ config("samgr_proxy_config") {
 }
 
 config("lsamgr_proxy_config") {
-  include_dirs =
-      [ "//foundation/systemabilitymgr/samgr/services/lsamgr/include" ]
+  include_dirs = [
+    "//foundation/systemabilitymgr/samgr/interfaces/innerkits/dynamic_cache/src/dynamic_cache.cpp",
+    "//foundation/systemabilitymgr/samgr/services/lsamgr/include",
+  ]
 }
 
 config("samgr_proxy_private_config") {
