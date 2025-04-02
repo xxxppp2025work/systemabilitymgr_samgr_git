@@ -36,6 +36,7 @@ config("samgr_proxy_config") {
 
 config("samgr_proxy_private_config") {
   include_dirs = [
+    "//foundation/systemabilitymgr/samgr/interfaces/innerkits/dynamic_cache:dynamic_cache",
     "//foundation/systemabilitymgr/samgr/interfaces/innerkits/samgr_proxy/include",
     "//foundation/systemabilitymgr/samgr/interfaces/innerkits/lsamgr",
     "//foundation/systemabilitymgr/samgr/services/lsamgr/include",
