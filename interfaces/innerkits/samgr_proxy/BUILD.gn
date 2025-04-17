@@ -20,8 +20,10 @@ config("samgr_proxy_config") {
 }
 
 config("lsamgr_proxy_config") {
-  include_dirs =
-      [ "//foundation/systemabilitymgr/samgr/services/lsamgr/include" ]
+  include_dirs = [
+    "//foundation/systemabilitymgr/samgr/interfaces/innerkits/dynamic_cache/src/dynamic_cache.cpp",
+    "//foundation/systemabilitymgr/samgr/services/lsamgr/include",
+  ]
 }
 
 config("samgr_proxy_private_config") {
@@ -54,6 +56,7 @@ ohos_shared_library("samgr_proxy") {
     "//foundation/systemabilitymgr/samgr/frameworks/native/source/system_ability_on_demand_event.cpp",
     "//foundation/systemabilitymgr/samgr/frameworks/native/source/system_ability_status_change_stub.cpp",
     "//foundation/systemabilitymgr/samgr/frameworks/native/source/system_process_status_change_stub.cpp",
+    "//foundation/systemabilitymgr/samgr/interfaces/innerkits/dynamic_cache/src/dynamic_cache.cpp",
     "//foundation/systemabilitymgr/samgr/services/lsamgr/src/local_ability_manager_proxy.cpp",
     "//foundation/systemabilitymgr/samgr/services/lsamgr/src/local_abilitys.cpp",
     "//foundation/systemabilitymgr/samgr/services/samgr/native/source/service_registry.cpp",
@@ -62,8 +65,6 @@ ohos_shared_library("samgr_proxy") {
     ":samgr_proxy_private_config",
     "//foundation/systemabilitymgr/samgr/test/resource:coverage_flags",
   ]
-
-  deps = [ "//foundation/systemabilitymgr/samgr/interfaces/innerkits/dynamic_cache:dynamic_cache" ]
 
   public_configs = [
     ":lsamgr_proxy_config",

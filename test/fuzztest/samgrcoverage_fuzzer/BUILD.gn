@@ -25,6 +25,7 @@ config("sam_fuzz_test_config") {
     "${samgr_dir}/services/dfx/include",
     "${samgr_dir}/services/lsamgr/include",
     "${samgr_dir}/services/samgr/native/test/unittest/include",
+    "//foundation/systemabilitymgr/samgr/interfaces/innerkits/dynamic_cache/include",
   ]
 }
 
@@ -68,9 +69,9 @@ ohos_fuzztest("SamgrCoverageFuzzTest") {
     "${samgr_services_dir}/test/unittest/src/itest_transaction_service.cpp",
     "${samgr_services_dir}/test/unittest/src/mock_permission.cpp",
     "${samgr_services_dir}/test/unittest/src/sa_status_change_mock.cpp",
+    "//foundation/systemabilitymgr/samgr/interfaces/innerkits/dynamic_cache/src/dynamic_cache.cpp",
     "samgrcoverage_fuzzer.cpp",
   ]
-  deps = [ "//foundation/systemabilitymgr/samgr/interfaces/innerkits/dynamic_cache:dynamic_cache" ]
 
   external_deps = [
     "access_token:libaccesstoken_sdk",
