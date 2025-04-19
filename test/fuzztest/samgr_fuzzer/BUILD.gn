@@ -167,7 +167,7 @@ foreach(item, samgr_fuzztests) {
       "src/fuzztest_utils.cpp",
       item.source,
     ]
-    deps = []
+    deps = [ "//foundation/systemabilitymgr/samgr/interfaces/innerkits/dynamic_cache:dynamic_cache" ]
 
     external_deps = [
       "access_token:libaccesstoken_sdk",
@@ -181,7 +181,9 @@ foreach(item, samgr_fuzztests) {
       "init:libbegetutil",
       "ipc:ipc_core",
       "ipc:libdbinder",
+      "json:nlohmann_json_static",
       "safwk:system_ability_fwk",
+      "samgr:dynamic_cache",
       "samgr:samgr_common",
       "samgr:samgr_proxy",
     ]

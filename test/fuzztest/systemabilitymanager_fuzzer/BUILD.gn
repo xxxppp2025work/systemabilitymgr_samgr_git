@@ -69,7 +69,7 @@ ohos_fuzztest("SystemAbilityManagerFuzzTest") {
     "//foundation/systemabilitymgr/samgr/services/samgr/native/test/unittest/src/mock_permission.cpp",
     "systemabilitymanager_fuzzer.cpp",
   ]
-  deps = []
+  deps = [ "//foundation/systemabilitymgr/samgr/interfaces/innerkits/dynamic_cache:dynamic_cache" ]
 
   external_deps = [
     "access_token:libaccesstoken_sdk",
@@ -83,7 +83,9 @@ ohos_fuzztest("SystemAbilityManagerFuzzTest") {
     "init:libbegetutil",
     "ipc:ipc_core",
     "ipc:libdbinder",
+    "json:nlohmann_json_static",
     "safwk:system_ability_fwk",
+    "samgr:dynamic_cache",
     "samgr:samgr_common",
     "samgr:samgr_proxy",
   ]
