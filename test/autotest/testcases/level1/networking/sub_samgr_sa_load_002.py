@@ -24,30 +24,6 @@ from hypium.action.host import host
 
 from aw import NetWorking
 
-sa_listen_cfg_path = get_resource_path(
-    "resource/level/networking/sub_samgr_sa_load_002/listen_test.cfg",
-    isdir=None)
-
-sa_listen_json_path = get_resource_path(
-    "resource/level/networking/sub_samgr_sa_load_002/listen_test.json",
-    isdir=None)
-
-sa_lib_test_path = get_resource_path(
-    "resource/SO_RESOURCE/liblisten_test.z.so",
-    isdir=None)
-
-sa_lib_ability_c_path = get_resource_path(
-    "resource/SO_RESOURCE/libtest_audio_ability.z.so",
-    isdir=None)
-
-sa_ondemand_path = get_resource_path(
-    "resource/SO_RESOURCE/ondemand",
-    isdir=None)
-
-sa_proxy_path = get_resource_path(
-    "resource/SO_RESOURCE/libtest_sa_proxy_cache.z.so",
-    isdir=None)
-
 
 class Sub_Samgr_SA_Load_002(TestCase):
 
@@ -60,56 +36,11 @@ class Sub_Samgr_SA_Load_002(TestCase):
         self.sn1 = self.device2.device_sn
 
     def setup(self):
-        driver1 = self.driver1
-        driver1 = self.driver1
-        # host.shell()用来在pc端执行shell命令，亦可直接执行bat脚本(bat脚本中是push所需要的测试文件)
-        host.shell("hdc -t {} shell kill -9 `pidof listen_test`".format(self.sn1))
-        host.shell("hdc -t {} target mount".format(self.sn1))
-        driver.Storage.push_file(local_path=sa_lib_test_path, device_path="/systemlib/lib/")
-        host.shell("hdc -t {} shell chmod 644 /system/lib/lib/liblisten_test.z.so".format(self.sn1))
-
-        driver.Storage.push_file(local_path=sa_proxy_path, device_path="/systemlib/lib/")
-        host.shell("hdc -t {} shell chmod 644 /system/lib/lib/libtest_sa_proxy_cache.z.so".format(self.sn1))
-
-        driver.Storage.push_file(local_path=sa_lib_ability_c_path, device_path="/systemlib/lib/")
-        host.shell("hdc -t {} shell chmod 644 /system/lib/lib/libtest_audio_ability.z.so".format(self.sn1)
-
-        driver.Storage.push_file(local_path=sa_listen_cfg_path, device_path="/system/etc/init/")
-        host.shell("hdc -t {} shell chmod 644 /system/etc/init/listen_test.cfg".format(self.sn1))
-
-        driver.Storage.push_file(local_path=sa_listen_json_path, device_path="/system/profile/")
-        host.shell("hdc -t {} shell chmod 644 /system/profile/listen_test.json".format(self.sn1))
-
-        driver.Storage.push_file(local_path=sa_ondemand_path, device_path="/systemlib/bin/")
-        host.shell("hdc -t {} shell chmod 755 /system/bin/ondemand".format(self.sn1))
-
-        host.shell("hdc -t {} shell kill -9 `pidof listen_test`".format(self.sn2))
-        host.shell("hdc -t {} target mount".format(self.sn2))
-        driver.Storage.push_file(local_path=sa_lib_test_path, device_path="/systemlib/lib/")
-        host.shell("hdc -t {} shell chmod 644 /system/lib/lib/liblisten_test.z.so".format(self.sn2))
-
-        driver.Storage.push_file(local_path=sa_proxy_path, device_path="/systemlib/lib/")
-        host.shell("hdc -t {} shell chmod 644 /system/lib/lib/libtest_sa_proxy_cache.z.so".format(self.sn2))
-
-        driver.Storage.push_file(local_path=sa_lib_ability_c_path, device_path="/systemlib/lib/")
-        host.shell("hdc -t {} shell chmod 644 /system/lib/lib/libtest_audio_ability.z.so".format(self.sn2)
-
-        driver.Storage.push_file(local_path=sa_listen_cfg_path, device_path="/system/etc/init/")
-        host.shell("hdc -t {} shell chmod 644 /system/etc/init/listen_test.cfg".format(self.sn2))
-
-        driver.Storage.push_file(local_path=sa_listen_json_path, device_path="/system/profile/")
-        host.shell("hdc -t {} shell chmod 644 /system/profile/listen_test.json".format(self.sn2))
-
-        driver.Storage.push_file(local_path=sa_ondemand_path, device_path="/systemlib/bin/")
-        host.shell("hdc -t {} shell chmod 755 /system/bin/ondemand".format(self.sn2))
-        
-        # # 设备A登录华为账号
-        NetWorking.login_account(driver1)
-        # # 设备b登录华为账号
-        NetWorking.login_account(driver2)
-        time.sleep(3)
-        #判断组网成功
-        NetWorking.determine_newwork(driver1)
+        self.log.info("lifecycle_state_019 start")
+        need_source = {"cfg": True, "fwk": False, "listen_test": True, "audio_ability": False, "ondemand": True,
+                       "proxy": True, "para": True}
+        self.source_path = get_source_path(need_source=need_source, casename="level1/lifecycle/networking/sub_samgr_sa_load_002")
+        push_source(source_path=self.source_path, driver=self.driver, sn=self.sn)
 
     def process(self):
         driver1 = self.driver1
