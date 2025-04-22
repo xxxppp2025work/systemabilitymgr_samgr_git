@@ -26,35 +26,6 @@ from hypium.action.os_hypium.device_logger import DeviceLogger, AsyncCommand
 from devicetest.utils.file.file_util import get_resource_path
 
 
-sa_lib_test_path = get_resource_path(
-    "resource/SO_RESOURCE/liblisten_test.z.so",
-    isdir=None)
-
-sa_lib_ability_c_path = get_resource_path(
-    "resource/SO_RESOURCE/libtest_audio_ability.z.so",
-    isdir=None)
-
-sa_proxy_path = get_resource_path(
-    "resource/SO_RESOURCE/libtest_sa_proxy_cache.z.so",
-    isdir=None)
-
-sa_listen_cfg_path = get_resource_path(
-    "resource/level/lifecycle_state_022/listen_test.cfg",
-    isdir=None)
-
-sa_listen_json_path = get_resource_path(
-    "resource/level/lifecycle_state_022/listen_test.json",
-    isdir=None)
-
-sa_ondemand_path = get_resource_path(
-    "resource/SO_RESOURCE/ondemand",
-    isdir=None)
-
-sa_tool_path = get_resource_path(
-    "resource/SO_RESOURCE/TestTool",
-    isdir=None)
-
-
 class LifeCycle_State_022(TestCase):
 
     def __init__(self, controllers):
@@ -65,32 +36,13 @@ class LifeCycle_State_022(TestCase):
         ]
         self.driver = UiExplore(self.driver1)
         self.sn = self.driver1.device_sn
-    
+
     def setup(self):
-        driver = self.driver
-        host.shell("hdc -t {} shell kill -9 `pidof listen_test`".format(self.sn))
-        # host.shell("hdc -t {} target mount".format(self.sn))
-        # driver.Storage.push_file(local_path=sa_lib_test_path, device_path="/systemlib/lib/")
-        # host.shell("hdc -t {} shell chmod 644 /system/lib/lib/liblisten_test.z.so".format(self.sn))
-
-        # driver.Storage.push_file(local_path=sa_proxy_path, device_path="/systemlib/lib/")
-        # host.shell("hdc -t {} shell chmod 644 /system/lib/lib/libtest_sa_proxy_cache.z.so".format(self.sn))
-
-        # driver.Storage.push_file(local_path=sa_lib_ability_c_path, device_path="/systemlib/lib/")
-        # host.shell("hdc -t {} shell chmod 644 /system/lib/lib/libtest_audio_ability.z.so".format(self.sn))
-
-        # driver.Storage.push_file(local_path=sa_listen_cfg_path, device_path="/system/etc/init/")
-        # host.shell("hdc -t {} shell chmod 644 /system/etc/init/listen_test.cfg".format(self.sn))
-
-        # driver.Storage.push_file(local_path=sa_listen_json_path, device_path="/system/profile/")
-        # host.shell("hdc -t {} shell chmod 644 /system/profile/listen_test.json".format(self.sn))
-
-        # driver.Storage.push_file(local_path=sa_ondemand_path, device_path="/systemlib/bin/")
-        # host.shell("hdc -t {} shell chmod 755 /system/bin/ondemand".format(self.sn))
-
-        # driver.Storage.push_file(local_path=sa_tool_path, device_path="/systemlib/bin/")
-        # host.shell("hdc -t {} shell chmod 755 /system/bin/TestTool".format(self.sn))
-        # driver.System.reboot()
+        self.log.info("lifecycle_state_019 start")
+        need_source = {"cfg": True, "fwk": False, "listen_test": True, "audio_ability": False, "ondemand": True,
+                       "proxy": True, "para": True}
+        self.source_path = get_source_path(need_source=need_source, casename="level1/lifecycle/lifecycle_state_022")
+        push_source(source_path=self.source_path, driver=self.driver, sn=self.sn)
 
     def test_step(self):
         driver = self.driver

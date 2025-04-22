@@ -13,8 +13,8 @@
     "driver": {
         "type": "DeviceTest",
         "py_file": [
-            "testcases/level1/lifecycle/sub_samgr_sa_load_002.py"
+            "testcases/level1/lifecycle/networking/sub_samgr_sa_load_002.py"
         ]
     },
     "kits":[]
-  }
+}
