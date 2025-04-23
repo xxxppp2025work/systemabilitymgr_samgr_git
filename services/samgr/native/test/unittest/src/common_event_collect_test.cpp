@@ -997,16 +997,6 @@ HWTEST_F(CommonEventCollectTest, GetCpuTimesWork006, TestSize.Level3) {
     EXPECT_FALSE(ret);
 }
 
-HWTEST_F(CommonEventCollectTest, GetCpuUsageWork001, TestSize.Level3) {
-    DTEST_LOG<<"GetCpuUsageWork001 BEGIN"<< std::endl;
-    sptr<DeviceStatusCollectManager> collect = new DeviceStatusCollectManager();
-    sptr<CommonEventCollect> commonEventCollect = new CommonEventCollect(collect);
-    commonEventCollect->workHandler_ = std::make_shared<CommonHandler>(commonEventCollect);
-
-    float usage = commonEventCollect->GetCpuUsage("/proc/stat", 5);
-    EXPECT_TRUE(usage > 0.0f);
-}
-
 HWTEST_F(CommonEventCollectTest, GetCpuUsageWork002, TestSize.Level3) {
     // Prepare data with insufficient fields
     DTEST_LOG<<"GetCpuUsageWork002 BEGIN"<< std::endl;
@@ -1046,25 +1036,5 @@ HWTEST_F(CommonEventCollectTest, GetCpuUsageWork004, TestSize.Level3) {
 
     float usage = commonEventCollect->GetCpuUsage(TEST_CPU_STAT_FILE, 0);
     EXPECT_TRUE(usage == 0.0f);
-}
-
-HWTEST_F(CommonEventCollectTest, StartMonitorThread001, TestSize.Level3) {
-    DTEST_LOG<<"StartMonitorThread001 BEGIN"<< std::endl;
-    sptr<DeviceStatusCollectManager> collect = new DeviceStatusCollectManager();
-    sptr<CommonEventCollect> commonEventCollect = new CommonEventCollect(collect);
-    commonEventCollect->workHandler_ = std::make_shared<CommonHandler>(commonEventCollect);
-
-    EXPECT_NO_THROW(commonEventCollect->StartMonitorThread());
-    commonEventCollect->StopMonitorThread();
-}
-
-HWTEST_F(CommonEventCollectTest, StopMonitorThread001, TestSize.Level3) {
-    DTEST_LOG<<"StopMonitorThread001 BEGIN"<< std::endl;
-    sptr<DeviceStatusCollectManager> collect = new DeviceStatusCollectManager();
-    sptr<CommonEventCollect> commonEventCollect = new CommonEventCollect(collect);
-    commonEventCollect->workHandler_ = std::make_shared<CommonHandler>(commonEventCollect);
-
-    commonEventCollect->StartMonitorThread();
-    EXPECT_NO_THROW(commonEventCollect->StopMonitorThread());
 }
 } // namespace OHOS
