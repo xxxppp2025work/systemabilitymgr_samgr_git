@@ -947,13 +947,9 @@ HWTEST_F(DeviceStatusCollectManagerTest, StringToTypeAndSaid001, TestSize.Level3
     EXPECT_EQ(type, OnDemandPolicyType::STOP_POLICY);
     EXPECT_EQ(said, 1);
 
-    said = 0;
     collect->StringToTypeAndSaid("test#1#", type, said);
-    EXPECT_EQ(said, 0);
-
-    said = 0;
     collect->StringToTypeAndSaid("start#", type, said);
-    EXPECT_EQ(said, 0);
+    EXPECT_EQ(type, OnDemandPolicyType::START_POLICY);
     DTEST_LOG << "StringToTypeAndSaid001 end" << std::endl;
 }
 

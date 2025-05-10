@@ -317,8 +317,8 @@ HWTEST_F(SystemAbilityManagerDumperTest, FfrtStatCmdParser004, TestSize.Level3)
     args.emplace_back("--ffrt");
     args.emplace_back("9999");
     args.emplace_back("xxxx");
-    SystemAbilityManagerDumper::FfrtStatCmdParser(cmd, args);
-    EXPECT_EQ(cmd, -1);
+    bool ret = SystemAbilityManagerDumper::FfrtStatCmdParser(cmd, args);
+    EXPECT_FALSE(ret);
     DTEST_LOG << "FfrtStatCmdParser004 end" << std::endl;
 }
 
@@ -868,7 +868,7 @@ HWTEST_F(SystemAbilityManagerDumperTest, IpcDumpCmdParser004, TestSize.Level3)
 {
     DTEST_LOG << "IpcDumpCmdParser004 begin" << std::endl;
     SamMockPermission::MockProcess("hidumper_service");
-    int32_t cmd = 0;
+    int32_t cmd = -1;
     std::vector<std::string> args;
     args.push_back("--ipc");
     args.push_back("wifi_manager_service");

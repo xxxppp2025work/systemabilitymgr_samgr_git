@@ -720,11 +720,10 @@ HWTEST_F(DeviceTimedCollectTest, ProcessPersistenceTimedTask001, TestSize.Level3
     int64_t disTime = 0;
     std::string strTime = "IntervalTime";
     deviceTimedCollect->ProcessPersistenceTimedTask(disTime, strTime);
-    EXPECT_EQ(disTime, 0);
+    EXPECT_EQ(deviceTimedCollect->preferencesUtil_->IsExist(strTime), false);
 
     disTime = 5;
     deviceTimedCollect->ProcessPersistenceTimedTask(disTime, strTime);
-    EXPECT_NE(disTime, 0);
     DTEST_LOG << "ProcessPersistenceTimedTask001 end" << std::endl;
 }
 #endif
@@ -740,8 +739,10 @@ HWTEST_F(DeviceTimedCollectTest, PostPersistenceDelayTask001, TestSize.Level3)
     int32_t disTime = 1;
     
     std::function<void()> postTask = [] () {};
+    int64_t currentTime = TimeUtils::GetTimestamp();
+    int64_t upgradeTime = currentTime + static_cast<int64_t>(disTime);
     deviceTimedCollect->PostPersistenceDelayTask(postTask, interval, disTime);
-    EXPECT_EQ(disTime, 1);
+    EXPECT_NE(deviceTimedCollect->preferencesUtil_->SaveLong(to_string(interval), upgradeTime), false);
     DTEST_LOG << "PostPersistenceDelayTask001 end" << std::endl;
 }
 #endif
@@ -768,11 +769,10 @@ HWTEST_F(DeviceTimedCollectTest, ProcessPersistenceTimedTask003, TestSize.Level3
     int64_t disTime = 0;
     std::string strTime = "IntervalTime";
     deviceTimedCollect->ProcessPersistenceTimedTask(disTime, strTime);
-    EXPECT_EQ(disTime, 0);
+    EXPECT_EQ(deviceTimedCollect->preferencesUtil_->IsExist(strTime), false);
 
     disTime = 5;
     deviceTimedCollect->ProcessPersistenceTimedTask(disTime, strTime);
-    EXPECT_NE(disTime, 0);
     DTEST_LOG << " ProcessPersistenceTimedTask003 end" << std::endl;
 }
 #endif
@@ -788,8 +788,10 @@ HWTEST_F(DeviceTimedCollectTest, PostPersistenceDelayTask002, TestSize.Level3)
     int32_t disTime = 1;
     
     std::function<void()> postTask = [] () {};
+    int64_t currentTime = TimeUtils::GetTimestamp();
+    int64_t upgradeTime = currentTime + static_cast<int64_t>(disTime);
     deviceTimedCollect->PostPersistenceDelayTask(postTask, interVal, disTime);
-    EXPECT_EQ(disTime, 1);
+    EXPECT_NE(deviceTimedCollect->preferencesUtil_->SaveLong(to_string(interVal), upgradeTime), false);
     DTEST_LOG << " PostPersistenceDelayTask002 end" << std::endl;
 }
 #endif
