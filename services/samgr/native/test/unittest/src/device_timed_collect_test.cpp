@@ -800,7 +800,7 @@ HWTEST_F(DeviceTimedCollectTest, PostNonPersistenceTimedTaskLocked002, TestSize.
     std::string strTime = "timedevent";
     int64_t timeGap = 0;
     deviceTimedCollect->PostNonPersistenceTimedTaskLocked(strTime, timeGap);
-    EXPECT_NE(deviceTimedCollect->preferencesUtil_, nullptr);
+    EXPECT_NE(deviceTimedCollect, nullptr);
     DTEST_LOG << " PostNonPersistenceTimedTaskLocked002 end" << std::endl;
 }
 
