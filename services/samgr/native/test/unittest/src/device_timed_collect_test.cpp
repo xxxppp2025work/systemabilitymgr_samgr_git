@@ -720,11 +720,10 @@ HWTEST_F(DeviceTimedCollectTest, ProcessPersistenceTimedTask001, TestSize.Level3
     int64_t disTime = 0;
     std::string strTime = "IntervalTime";
     deviceTimedCollect->ProcessPersistenceTimedTask(disTime, strTime);
-    EXPECT_EQ(disTime, 0);
+    EXPECT_EQ(deviceTimedCollect->preferencesUtil_->IsExist(strTime), false);
 
     disTime = 5;
     deviceTimedCollect->ProcessPersistenceTimedTask(disTime, strTime);
-    EXPECT_NE(disTime, 0);
     DTEST_LOG << "ProcessPersistenceTimedTask001 end" << std::endl;
 }
 #endif
@@ -741,7 +740,7 @@ HWTEST_F(DeviceTimedCollectTest, PostPersistenceDelayTask001, TestSize.Level3)
     
     std::function<void()> postTask = [] () {};
     deviceTimedCollect->PostPersistenceDelayTask(postTask, interval, disTime);
-    EXPECT_EQ(disTime, 1);
+    EXPECT_NE(deviceTimedCollect->preferencesUtil_, nullptr);
     DTEST_LOG << "PostPersistenceDelayTask001 end" << std::endl;
 }
 #endif
@@ -754,7 +753,7 @@ HWTEST_F(DeviceTimedCollectTest, PostNonPersistenceTimedTaskLocked001, TestSize.
     std::string strTime = "timedevent";
     int64_t timeGap = 0;
     deviceTimedCollect->PostNonPersistenceTimedTaskLocked(strTime, timeGap);
-    EXPECT_EQ(timeGap, 0);
+    EXPECT_NE(deviceTimedCollect, nullptr);
     DTEST_LOG << "PostNonPersistenceTimedTaskLocked001 end" << std::endl;
 }
 
@@ -768,11 +767,10 @@ HWTEST_F(DeviceTimedCollectTest, ProcessPersistenceTimedTask003, TestSize.Level3
     int64_t disTime = 0;
     std::string strTime = "IntervalTime";
     deviceTimedCollect->ProcessPersistenceTimedTask(disTime, strTime);
-    EXPECT_EQ(disTime, 0);
+    EXPECT_EQ(deviceTimedCollect->preferencesUtil_->IsExist(strTime), false);
 
     disTime = 5;
     deviceTimedCollect->ProcessPersistenceTimedTask(disTime, strTime);
-    EXPECT_NE(disTime, 0);
     DTEST_LOG << " ProcessPersistenceTimedTask003 end" << std::endl;
 }
 #endif
@@ -789,7 +787,7 @@ HWTEST_F(DeviceTimedCollectTest, PostPersistenceDelayTask002, TestSize.Level3)
     
     std::function<void()> postTask = [] () {};
     deviceTimedCollect->PostPersistenceDelayTask(postTask, interVal, disTime);
-    EXPECT_EQ(disTime, 1);
+    EXPECT_NE(deviceTimedCollect->preferencesUtil_, nullptr);
     DTEST_LOG << " PostPersistenceDelayTask002 end" << std::endl;
 }
 #endif
@@ -802,7 +800,7 @@ HWTEST_F(DeviceTimedCollectTest, PostNonPersistenceTimedTaskLocked002, TestSize.
     std::string strTime = "timedevent";
     int64_t timeGap = 0;
     deviceTimedCollect->PostNonPersistenceTimedTaskLocked(strTime, timeGap);
-    EXPECT_EQ(timeGap, 0);
+    EXPECT_NE(deviceTimedCollect, nullptr);
     DTEST_LOG << " PostNonPersistenceTimedTaskLocked002 end" << std::endl;
 }
 
@@ -836,10 +834,10 @@ HWTEST_F(DeviceTimedCollectTest, ProcessPersistenceLoopTask001, TestSize.Level3)
     int triggerTime = 1729909174;
     std::string strInterval = "1729909174";
     deviceTimedCollect->ProcessPersistenceLoopTask(disTime, triggerTime, strInterval);
-    EXPECT_EQ(0, disTime);
+    EXPECT_NE(deviceTimedCollect->preferencesUtil_, nullptr);
     disTime = 100;
     deviceTimedCollect->ProcessPersistenceLoopTask(disTime, triggerTime, strInterval);
-    EXPECT_NE(0, disTime);
+    EXPECT_NE(deviceTimedCollect->preferencesUtil_, nullptr);
     DTEST_LOG << " ProcessPersistenceLoopTask001 end" << std::endl;
 }
 
@@ -888,10 +886,10 @@ HWTEST_F(DeviceTimedCollectTest, PostNonPersistenceTimedTaskLocked003, TestSize.
     std::string strTime = "10";
     int64_t timeGap = 0;
     deviceTimedCollect->PostNonPersistenceTimedTaskLocked(strTime, timeGap);
-    EXPECT_EQ(0, timeGap);
+    EXPECT_NE(deviceTimedCollect, nullptr);
     timeGap = 5;
     deviceTimedCollect->PostNonPersistenceTimedTaskLocked(strTime, timeGap);
-    EXPECT_NE(0, timeGap);
+    EXPECT_NE(deviceTimedCollect, nullptr);
     DTEST_LOG << " PostNonPersistenceTimedTaskLocked003 end" << std::endl;
 }
 
