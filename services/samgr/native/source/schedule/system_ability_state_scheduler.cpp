@@ -445,7 +445,15 @@ int32_t SystemAbilityStateScheduler::SendProcessStateEvent(const ProcessInfo& pr
         return ERR_INVALID_VALUE;
     }
     std::lock_guard<std::mutex> autoLock(processContext->processLock);
-    return stateEventHandler_->HandleProcessEventLocked(processContext, processInfo, event);
+    int32_t ret = stateEventHandler_->HandleProcessEventLocked(processContext, processInfo, event);
+    if (ret == ERR_OK) {
+        if (event == ProcessStateEvent::PROCESS_STARTED_EVENT) {
+            AddRunningProcessLocked(processContext);
+        } else {
+            RemoveRunningProcessLocked(processContext);
+        }
+    }
+    return ret;
 }
 
 int32_t SystemAbilityStateScheduler::SendDelayUnloadEventLocked(uint32_t systemAbilityId, int32_t delayTime)
@@ -1444,6 +1452,39 @@ bool SystemAbilityStateScheduler::GetLruIdleSystemAbilityInfo(int32_t systemAbil
     pid = abilityContext->ownProcessContext->pid;
     lastStopTime = abilityContext->ownProcessContext->lastStopTime;
     return true;
+}
+
+void SystemAbilityStateScheduler::RemoveRunningProcessLocked(
+    const std::shared_ptr<SystemProcessContext>& processContext)
+{
+    std::lock_guard<std::mutex> autoLock(runningProcessListLock_);
+    auto it = std::find_if(runningProcessList_.begin(), runningProcessList_.end(),
+        [&](const SystemProcessInfo& systemProcessInfo) {
+            return systemProcessInfo.processName == Str16ToStr8(processContext->processName);
+        });
+    if (it != runningProcessList_.end()) {
+        runningProcessList_.erase(it);
+        HILOGI("runningProcessList_ remove process:%{public}s", Str16ToStr8(processContext->processName).c_str());
+    }
+}
+
+void SystemAbilityStateScheduler::AddRunningProcessLocked(
+    const std::shared_ptr<SystemProcessContext>& processContext)
+{
+    std::lock_guard<std::mutex> autoLock(runningProcessListLock_);
+    auto it = std::find_if(runningProcessList_.begin(), runningProcessList_.end(),
+        [&](const SystemProcessInfo& systemProcessInfo) {
+            return systemProcessInfo.processName == Str16ToStr8(processContext->processName);
+        });
+    if (it == runningProcessList_.end()) {
+        SystemProcessInfo systemProcessInfo = {Str16ToStr8(processContext->processName), processContext->pid,
+            processContext->uid};
+        runningProcessList_.emplace_back(std::move(systemProcessInfo));
+    } else {
+        it->pid = processContext->pid;
+        it->uid = processContext->uid;
+    }
+    HILOGI("runningProcessList_ add process:%{public}s", Str16ToStr8(processContext->processName).c_str());
 }
 
 void SystemAbilityStateScheduler::UnloadEventHandler::ProcessEvent(uint32_t eventId)
