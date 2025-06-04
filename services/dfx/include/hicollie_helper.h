@@ -15,9 +15,9 @@
 
 #ifndef SERVICES_DFX_INCLUDE_HICOLLIE_HELLER_H
 #define SERVICES_DFX_INCLUDE_HICOLLIE_HELLER_H
-#include "event_handler.h"
 #include <string>
 namespace OHOS {
+class AppExecFwk::EventHandler;
 class HicollieHelper {
 public:
     static int AddThread(const std::string& name, std::shared_ptr<AppExecFwk::EventHandler> handler,

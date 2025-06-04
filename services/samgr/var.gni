@@ -24,6 +24,10 @@ declare_args() {
     bluetooth_part_enable = true
   }
   if (defined(global_parts_info) &&
+      !defined(global_parts_info.notification_eventhandler)) {
+    hicollie_able = false
+  }
+  if (defined(global_parts_info) &&
       !defined(global_parts_info.hiviewdfx_hicollie)) {
     hicollie_able = false
   }
