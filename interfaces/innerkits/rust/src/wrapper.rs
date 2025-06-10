@@ -13,16 +13,86 @@
 
 use std::pin::Pin;
 
+use cxx::UniquePtr;
 pub(crate) use ffi::*;
 use ipc::cxx_share::RemoteStubWrapper;
-use ipc::remote::RemoteStub;
+use ipc::remote::{RemoteObj, RemoteStub};
+
+pub struct LoadSystemAbilityCallback {
+    on_success: Box<dyn Fn(i32, Option<RemoteObj>)>,
+    on_fail: Box<dyn Fn(i32)>,
+}
+
+pub struct SubscribeSystemAbilityCallback {
+    on_add: Box<dyn Fn(i32, String)>,
+    on_remove: Box<dyn Fn(i32, String)>,
+}
+
+pub struct SubscribeSystemProcessCallback {
+    on_start: Box<dyn Fn(&SystemProcessInfo)>,
+    on_stop: Box<dyn Fn(&SystemProcessInfo)>,
+}
+
+impl LoadSystemAbilityCallback {
+    pub(crate) fn new(
+        on_success: Box<dyn Fn(i32, Option<RemoteObj>)>,
+        on_fail: Box<dyn Fn(i32)>,
+    ) -> Self {
+        Self {
+            on_success,
+            on_fail,
+        }
+    }
+
+    fn on_success(&self, said: i32, remote: UniquePtr<SptrIRemoteObject>) {
+        (self.on_success)(said, RemoteObj::from_sptr(remote))
+    }
+
+    fn on_fail(&self, said: i32) {
+        (self.on_fail)(said)
+    }
+}
+
+impl SubscribeSystemAbilityCallback {
+    pub(crate) fn new(
+        on_add: Box<dyn Fn(i32, String)>,
+        on_remove: Box<dyn Fn(i32, String)>,
+    ) -> Self {
+        Self { on_add, on_remove }
+    }
+
+    fn on_add(&self, said: i32, name: String) {
+        (self.on_add)(said, name)
+    }
+
+    fn on_remove(&self, said: i32, name: String) {
+        (self.on_remove)(said, name)
+    }
+}
+
+impl SubscribeSystemProcessCallback {
+    pub(crate) fn new(
+        on_start: Box<dyn Fn(&SystemProcessInfo)>,
+        on_stop: Box<dyn Fn(&SystemProcessInfo)>,
+    ) -> Self {
+        Self { on_start, on_stop }
+    }
+
+    fn on_start(&self, info: &SystemProcessInfo) {
+        (self.on_start)(info)
+    }
+
+    fn on_stop(&self, info: &SystemProcessInfo) {
+        (self.on_stop)(info)
+    }
+}
 
 #[cxx::bridge(namespace = "OHOS::SamgrRust")]
 mod ffi {
 
     #[derive(Debug)]
     struct SystemProcessInfo {
-        processName: String,
+        process_name: String,
         pid: i32,
         uid: i32,
     }
@@ -36,6 +106,22 @@ mod ffi {
 
     extern "Rust" {
         type AbilityStub;
+        type LoadSystemAbilityCallback;
+        type SubscribeSystemAbilityCallback;
+        type SubscribeSystemProcessCallback;
+
+        fn on_success(
+            self: &LoadSystemAbilityCallback,
+            said: i32,
+            remote: UniquePtr<SptrIRemoteObject>,
+        );
+        fn on_fail(self: &LoadSystemAbilityCallback, said: i32);
+
+        fn on_add(self: &SubscribeSystemAbilityCallback, said: i32, name: String);
+        fn on_remove(self: &SubscribeSystemAbilityCallback, said: i32, name: String);
+
+        fn on_start(self: &SubscribeSystemProcessCallback, info: &SystemProcessInfo);
+        fn on_stop(self: &SubscribeSystemProcessCallback, info: &SystemProcessInfo);
 
         fn on_remote_request(
             self: &mut AbilityStub,
@@ -62,11 +148,12 @@ mod ffi {
         pub type UnSubscribeSystemProcessHandler;
         fn LoadSystemAbility(said: i32, timeout: i32) -> UniquePtr<SptrIRemoteObject>;
 
-        fn LoadSystemAbilityWithCallback(said: i32, on_success: fn(), on_fail: fn()) -> i32;
+        fn LoadSystemAbilityWithCallback(
+            said: i32,
+            callback: Box<LoadSystemAbilityCallback>,
+        ) -> i32;
 
         fn GetSystemAbility(said: i32) -> UniquePtr<SptrIRemoteObject>;
-
-        fn GetContextManager() -> UniquePtr<SptrIRemoteObject>;
 
         fn CheckSystemAbility(said: i32) -> UniquePtr<SptrIRemoteObject>;
 
@@ -87,8 +174,7 @@ mod ffi {
 
         fn SubscribeSystemAbility(
             said: i32,
-            on_add: fn(i32, &str),
-            on_remove: fn(i32, &str),
+            callback: Box<SubscribeSystemAbilityCallback>,
         ) -> UniquePtr<UnSubscribeSystemAbilityHandler>;
 
         fn UnSubscribe(self: Pin<&mut UnSubscribeSystemAbilityHandler>);
@@ -120,8 +206,7 @@ mod ffi {
         ) -> i32;
 
         fn SubscribeSystemProcess(
-            on_start: fn(&SystemProcessInfo),
-            on_stop: fn(&SystemProcessInfo),
+            callback: Box<SubscribeSystemProcessCallback>,
         ) -> UniquePtr<UnSubscribeSystemProcessHandler>;
 
         fn UnSubscribe(self: Pin<&mut UnSubscribeSystemProcessHandler>);

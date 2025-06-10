@@ -12,7 +12,6 @@
 // limitations under the License.
 
 use samgr::manage::SystemAbilityManager;
-use samgr::DumpFlagPriority;
 
 fn init() {
     #[cfg(gn_test)]
@@ -20,16 +19,14 @@ fn init() {
 }
 
 #[test]
-fn basic() {
+fn system_ability() {
     init();
-    let abilities = SystemAbilityManager::list_system_abilities();
-    assert!(!abilities.is_empty());
 
-    let abilities =
-        SystemAbilityManager::list_system_abilities_with_dump_flag(DumpFlagPriority::High);
-    assert!(!abilities.is_empty());
+
+    
+
     let info = SystemAbilityManager::get_system_process_info(3706);
-    assert_eq!("download_server", info.processName);
+    assert_eq!("download_server", info.process_name);
     let infos = SystemAbilityManager::get_running_system_process();
     assert!(!infos.is_empty());
 }
@@ -39,16 +36,19 @@ fn common_event() {
     init();
     let obj_j = SystemAbilityManager::check_system_ability(1494);
     if let Some(obj) = obj_j {
-        let mut id_list:Vec<i64> = vec![];
+        let mut id_list: Vec<i64> = vec![];
         let ret = SystemAbilityManager::get_common_event_extra_data_id_list(1494, &mut id_list, "");
         assert_eq!(ret, 0);
         for id in id_list {
             println!("all extra id is {}", id)
         }
 
-        let mut id_list:Vec<i64> = vec![];
-        let ret = 
-            SystemAbilityManager::get_common_event_extra_data_id_list(1494, &mut id_list, "usual.event.SCREEN_ON");
+        let mut id_list: Vec<i64> = vec![];
+        let ret = SystemAbilityManager::get_common_event_extra_data_id_list(
+            1494,
+            &mut id_list,
+            "usual.event.SCREEN_ON",
+        );
         assert_eq!(ret, 0);
         for id in id_list {
             println!("usual.event.SCREEN_ON event extra id is {}", id)

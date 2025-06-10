@@ -22,50 +22,44 @@
 #include "wrapper.rs.h"
 namespace OHOS {
 namespace SamgrRust {
-SystemAbilityStatusChangeWrapper::SystemAbilityStatusChangeWrapper(
-    const rust::Fn<void(int32_t systemAbilityId, const rust::str deviceId)> onAdd,
-    const rust::Fn<void(int32_t systemAbilityId, const rust::str deviceId)> onRemove)
+SystemAbilityStatusChangeWrapper::SystemAbilityStatusChangeWrapper(rust::Box<SubscribeSystemAbilityCallback> inner)
+    : inner_(std::move(inner))
 {
-    this->onAdd_ = onAdd;
-    this->onRemove_ = onRemove;
 }
 
 void SystemAbilityStatusChangeWrapper::OnAddSystemAbility(int32_t systemAbilityId, const std::string &deviceId)
 {
-    onAdd_(systemAbilityId, deviceId);
+    inner_->on_add(systemAbilityId, rust::string(deviceId));
 }
 
 void SystemAbilityStatusChangeWrapper::OnRemoveSystemAbility(int32_t systemAbilityId, const std::string &deviceId)
 {
-    onRemove_(systemAbilityId, deviceId);
+    inner_->on_remove(systemAbilityId, rust::string(deviceId));
 }
 
-SystemProcessStatusChangeWrapper::SystemProcessStatusChangeWrapper(const sptr<IRemoteObject> &impl,
-    const rust::Fn<void(const OHOS::SamgrRust::SystemProcessInfo &systemProcessInfo)> onStart,
-    const rust::Fn<void(const OHOS::SamgrRust::SystemProcessInfo &systemProcessInfo)> onStop)
-    : IRemoteProxy<ISystemProcessStatusChange>(impl)
+SystemProcessStatusChangeWrapper::SystemProcessStatusChangeWrapper(
+    const sptr<IRemoteObject> &impl, rust::box<SubscribeSystemProcessCallback> inner)
+    : IRemoteProxy<ISystemProcessStatusChange>(impl), inner_(std::move(inner))
 {
-    this->onStart_ = onStart;
-    this->onStop_ = onStop;
 }
 
 void SystemProcessStatusChangeWrapper::OnSystemProcessStarted(OHOS::SystemProcessInfo &systemProcessInfo)
 {
     auto info = OHOS::SamgrRust::SystemProcessInfo{
-        .processName = systemProcessInfo.processName,
+        .process_name = systemProcessInfo.processName,
         .pid = systemProcessInfo.pid,
         .uid = systemProcessInfo.uid,
     };
-    onStart_(info);
+    inner_->on_start(info);
 }
 void SystemProcessStatusChangeWrapper::OnSystemProcessStopped(OHOS::SystemProcessInfo &systemProcessInfo)
 {
     auto info = OHOS::SamgrRust::SystemProcessInfo{
-        .processName = systemProcessInfo.processName,
+        .process_name = systemProcessInfo.processName,
         .pid = systemProcessInfo.pid,
         .uid = systemProcessInfo.uid,
     };
-    onStop_(info);
+    inner_->on_stop(info);
 }
 
 UnSubscribeSystemAbilityHandler::UnSubscribeSystemAbilityHandler(
