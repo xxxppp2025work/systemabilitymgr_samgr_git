@@ -1886,12 +1886,6 @@ HWTEST_F(SystemAbilityStateSchedulerTest, SetFfrt001, TestSize.Level3)
     DTEST_LOG<<"SetFfrt001 END"<<std::endl;
 }
 
-/**
- * @tc.name: GetSystemAbilityIdleTime001
- * @tc.desc: test GetSystemAbilityIdleTime
- * @tc.type: FUNC
- * @tc.require: I7VEPG
- */
 HWTEST_F(SystemAbilityStateSchedulerTest, GetSystemAbilityIdleTime001, TestSize.Level3)
 {
     DTEST_LOG<<"GetSystemAbilityIdleTime001 BEGIN"<<std::endl;
@@ -1904,12 +1898,6 @@ HWTEST_F(SystemAbilityStateSchedulerTest, GetSystemAbilityIdleTime001, TestSize.
     DTEST_LOG<<"GetSystemAbilityIdleTime001 END"<<std::endl;
 }
 
-/**
- * @tc.name: GetSystemAbilityIdleTime002
- * @tc.desc: test GetSystemAbilityIdleTime
- * @tc.type: FUNC
- * @tc.require: I7VEPG
- */
 HWTEST_F(SystemAbilityStateSchedulerTest, GetSystemAbilityIdleTime002, TestSize.Level3)
 {
     DTEST_LOG<<"GetSystemAbilityIdleTime002 BEGIN"<<std::endl;
@@ -1922,12 +1910,6 @@ HWTEST_F(SystemAbilityStateSchedulerTest, GetSystemAbilityIdleTime002, TestSize.
     DTEST_LOG<<"GetSystemAbilityIdleTime002 END"<<std::endl;
 }
 
-/**
- * @tc.name: GetLruIdleSystemAbilityInfo001
- * @tc.desc: test GetLruIdleSystemAbilityInfo
- * @tc.type: FUNC
- * @tc.require: I7VEPG
- */
 HWTEST_F(SystemAbilityStateSchedulerTest, GetLruIdleSystemAbilityInfo001, TestSize.Level3)
 {
     DTEST_LOG<<"GetLruIdleSystemAbilityInfo001 BEGIN"<<std::endl;
@@ -1943,12 +1925,6 @@ HWTEST_F(SystemAbilityStateSchedulerTest, GetLruIdleSystemAbilityInfo001, TestSi
     DTEST_LOG<<"GetLruIdleSystemAbilityInfo001 END"<<std::endl;
 }
 
-/**
- * @tc.name: GetLruIdleSystemAbilityInfo002
- * @tc.desc: test GetLruIdleSystemAbilityInfo
- * @tc.type: FUNC
- * @tc.require: I7VEPG
- */
 HWTEST_F(SystemAbilityStateSchedulerTest, GetLruIdleSystemAbilityInfo002, TestSize.Level3)
 {
     DTEST_LOG<<"GetLruIdleSystemAbilityInfo002 BEGIN"<<std::endl;
@@ -1964,12 +1940,6 @@ HWTEST_F(SystemAbilityStateSchedulerTest, GetLruIdleSystemAbilityInfo002, TestSi
     DTEST_LOG<<"GetLruIdleSystemAbilityInfo002 END"<<std::endl;
 }
 
-/**
- * @tc.name: UnloadProcess001
- * @tc.desc: test UnloadProcess, invalid SA
- * @tc.type: FUNC
- * @tc.require: I6FDNZ
- */
 HWTEST_F(SystemAbilityStateSchedulerTest, UnloadProcess001, TestSize.Level3)
 {
     DTEST_LOG<<"UnloadProcess001 BEGIN"<<std::endl;
@@ -1977,9 +1947,10 @@ HWTEST_F(SystemAbilityStateSchedulerTest, UnloadProcess001, TestSize.Level3)
         std::make_shared<SystemAbilityStateScheduler>();
     std::list<SaProfile> saProfiles;
     systemAbilityStateScheduler->Init(saProfiles);
-    systemAbilityStateScheduler->processContextMap_.clear();
+    systemAbilityStateScheduler->processContextMap_[u"satest"] =
+        std::make_shared<systemProcessContext>();
     std::vector<std::u16string> processList;
-    processList.push_back(u"test");
+    processList.push_back(u"satest");
     int32_t ret = systemAbilityStateScheduler->UnloadProcess(processList);
     EXPECT_NE(ret, TRANSIT_PROC_STATE_FAIL);
     DTEST_LOG<<"UnloadProcess001 END"<<std::endl;
