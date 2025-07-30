@@ -927,6 +927,7 @@ HWTEST_F(DeviceTimedCollectTest, PostNonPersistenceLoopTaskLocked001, TestSize.L
     EXPECT_TRUE(deviceTimedCollect->nonPersitenceLoopTasks_.empty());
     DTEST_LOG << " PostNonPersistenceLoopTaskLocked001 end" << std::endl;
 }
+#endif
 
 #ifdef PREFERENCES_ENABLE
 HWTEST_F(DeviceTimedCollectTest, PostPersistenceDelayTaskd001, TestSize.Level3)
