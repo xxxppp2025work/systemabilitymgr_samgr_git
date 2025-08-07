@@ -28,6 +28,7 @@
 #define private public
 #include "sa_status_change_mock.h"
 #include "system_ability_manager.h"
+#include "system_ability_manager_util.h"
 
 using namespace std;
 using namespace testing;
@@ -51,18 +52,13 @@ bool MockIsLaunchAllowedByUid(const int32_t callingUid, const int32_t systemAbil
     return g_permissionRet;
 }
 
-void SetpenglaiPerm(bool permission)
+void SetPenglaiPerm(bool permission)
 {
     SamgrUtil::penglaiFunc_ = (void*)MockIsLaunchAllowedByUid;
     g_permissionRet = permission;
 }
 
-void UnSetpenglaiPerm()
-{
-    SamgrUtil::penglaiFunc_ = g_originHandle;
-}
-
-void UnSetpenglaiPerm()
+void UnSetPenglaiPerm()
 {
     SamgrUtil::penglaiFunc_ = g_originHandle;
 }
@@ -591,10 +587,10 @@ HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbilityImmeInner004, TestSize.Leve
     data.WriteInt32(SAID);
     saMgr->SetPengLai(true);
     // set permission denied
-    SetpenglaiPerm(false);
+    SetPenglaiPerm(false);
     int32_t result = saMgr->CheckSystemAbilityImmeInner(data, reply);
     EXPECT_EQ(result, ERR_PERMISSION_DENIED);
-    UnSetpenglaiPerm();
+    UnSetPenglaiPerm();
     saMgr->SetPengLai(false);
 }
 #endif
@@ -614,10 +610,10 @@ HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbilityImmeInner005, TestSize.Leve
     data.WriteInt32(SAID);
     saMgr->SetPengLai(true);
     // set permission true
-    SetpenglaiPerm(true);
+    SetPenglaiPerm(true);
     int32_t result = saMgr->CheckSystemAbilityImmeInner(data, reply);
     EXPECT_NE(result, ERR_PERMISSION_DENIED);
-    UnSetpenglaiPerm();
+    UnSetPenglaiPerm();
     saMgr->SetPengLai(false);
 }
 #endif
@@ -652,10 +648,10 @@ HWTEST_F(SystemAbilityMgrStubTest, GetSystemAbilityInner002, TestSize.Level3)
     data.WriteInt32(SAID);
     saMgr->SetPengLai(true);
     // set permission denied
-    SetpenglaiPerm(false);
+    SetPenglaiPerm(false);
     int32_t result = saMgr->GetSystemAbilityInner(data, reply);
     EXPECT_EQ(result, ERR_PERMISSION_DENIED);
-    UnSetpenglaiPerm();
+    UnSetPenglaiPerm();
     saMgr->SetPengLai(false);
 }
 #endif
@@ -675,10 +671,10 @@ HWTEST_F(SystemAbilityMgrStubTest, GetSystemAbilityInner003, TestSize.Level3)
     data.WriteInt32(SAID);
     saMgr->SetPengLai(true);
     // set permission true
-    SetpenglaiPerm(true);
+    SetPenglaiPerm(true);
     int32_t result = saMgr->GetSystemAbilityInner(data, reply);
     EXPECT_NE(result, ERR_PERMISSION_DENIED);
-    UnSetpenglaiPerm();
+    UnSetPenglaiPerm();
     saMgr->SetPengLai(false);
 }
 #endif
@@ -713,10 +709,10 @@ HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbilityInner002, TestSize.Level3)
     data.WriteInt32(SAID);
     saMgr->SetPengLai(true);
     // set permission denied
-    SetpenglaiPerm(false);
+    SetPenglaiPerm(false);
     int32_t result = saMgr->CheckSystemAbilityInner(data, reply);
     EXPECT_EQ(result, ERR_PERMISSION_DENIED);
-    UnSetpenglaiPerm();
+    UnSetPenglaiPerm();
     saMgr->SetPengLai(false);
 }
 #endif
@@ -736,10 +732,10 @@ HWTEST_F(SystemAbilityMgrStubTest, CheckSystemAbilityInner003, TestSize.Level3)
     data.WriteInt32(SAID);
     saMgr->SetPengLai(true);
     // set permission true
-    SetpenglaiPerm(true);
+    SetPenglaiPerm(true);
     int32_t result = saMgr->CheckSystemAbilityInner(data, reply);
     EXPECT_NE(result, ERR_PERMISSION_DENIED);
-    UnSetpenglaiPerm();
+    UnSetPenglaiPerm();
     saMgr->SetPengLai(false);
 }
 #endif
