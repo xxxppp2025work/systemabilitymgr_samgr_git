@@ -443,7 +443,7 @@ HWTEST_F(SamgrUtilTest, TestGetFilesByPriority002, TestSize.Level3)
     delete mockCfgFiles;
 }
 
-#iddef SUPPORT_PENGLAI_MODE
+#ifdef SUPPORT_PENGLAI_MODE
 /**
  * @tc.name: InitPenglaiFunc001
  * @tc.desc: test InitPenglaiFunc
@@ -463,8 +463,9 @@ HWTEST_F(SamgrUtilTest, InitPenglaiFunc001, TestSize.Level3)
  */
 HWTEST_F(SamgrUtilTest, CheckPenglaiPermission001, TestSize.Level3)
 {
-    system::penglaiFunc_ = PENG_LAI;
-    bool ret = SamgrUtil::CheckPenglaiPermission(1);
+    SamgrUtil::penglaiFunc_ = nullptr;
+    bool ret = SamgrUtil::CheckPengLaiPermission(1);
     EXPECT_TRUE(ret);
 }
+#endif
 }
