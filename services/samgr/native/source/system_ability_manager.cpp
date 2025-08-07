@@ -84,7 +84,7 @@ constexpr int64_t CHECK_LOADED_DELAY_TIME = 4 * 1000; // ms
 #endif
 constexpr int32_t SOFTBUS_SERVER_SA_ID = 4700;
 constexpr int32_t FIRST_DUMP_INDEX = 0;
-constexpr int32_t TWO_MINUTES_SECONDS = 120 * 1000; // ms
+constexpr int64_t TWO_MINUTES_SECONDS = 120 * 1000; // ms
 }
 
 samgr::mutex SystemAbilityManager::instanceLock;
@@ -1748,18 +1748,19 @@ int32_t SystemAbilityManager::GetLruIdleSystemAbilityProc(std::vector<IdleProces
 {
     std::vector<int32_t> saIds = collectManager_->GetLowMemPrepareList();
     std::map<std::u16string, IdleProcessInfo> procInfos;
+    std::set<std::u16string> activeProcess;
     for (const auto& saId : saIds) {
         IdleProcessInfo info;
         int64_t lastStopTime = -1;
         if (!abilityStateScheduler_->GetLruIdleSystemAbilityInfo(saId, info.processName, lastStopTime, info.pid)) {
             continue;
         }
-        info.lastIdleTime = ailityStateScheduler_->GetSystemAbilityInfo(saId);
-        if(info.lastIdleTime < 0) {
+        info.lastIdleTime = abilityStateScheduler_->GetSystemAbilityIdleTime(saId);
+        if (info.lastIdleTime < 0) {
             activeProcess.insert(info.processName);
             continue;
         }
-        if (lastStop != -1 && (GetTickCount() - lastStopTime < TWO_MINUTES_SECONDS)) {
+        if (lastStopTime != -1 && (GetTickCount() - lastStopTime < TWO_MINUTES_SECONDS)) {
             continue;
         }
         auto procInfo = procInfos.find(info.processName);
