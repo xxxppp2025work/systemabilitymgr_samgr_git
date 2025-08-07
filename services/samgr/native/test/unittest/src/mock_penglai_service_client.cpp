@@ -19,8 +19,6 @@
 namespace OHOS {
 namespace Penglai {
 
-bool permissionRet = true;
-PenglaiServiceClient::PenglaiServiceClient()
 {
 }
 
