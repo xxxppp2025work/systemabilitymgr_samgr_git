@@ -1422,7 +1422,7 @@ int32_t SystemAbilityStateScheduler::CheckStopEnableOnce(const OnDemandEvent& ev
     return result;
 }
 
-int64_t SystemAbilityStateScheduler::GetsystemAbilityIdleTime(int32_t systemAbilityId, IdleProcessInfo& idleProcessInfo)
+int64_t SystemAbilityStateScheduler::GetSystemAbilityIdleTime(int32_t systemAbilityId)
 {
     std::shared_ptr<SystemAbilityContext> abilityContext;
     if (!GetSystemAbilityContext(systemAbilityId, abilityContext)) {
@@ -1442,7 +1442,7 @@ bool SystemAbilityStateScheduler::GetLruIdleSystemAbilityInfo(int32_t systemAbil
     std::lock_guard<samgr::mutex> autoLock(abilityContext->ownProcessContext->processLock);
     processName = abilityContext->ownProcessContext->processName;
     pid = abilityContext->ownProcessContext->pid;
-    lastStopTime - abilityContext->ownProcessContext->lastStopTime;
+    lastStopTime = abilityContext->ownProcessContext->lastStopTime;
     return true;
 }
 
