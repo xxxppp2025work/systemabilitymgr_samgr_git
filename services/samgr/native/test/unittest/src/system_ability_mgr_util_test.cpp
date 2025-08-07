@@ -37,11 +37,12 @@ namespace system {
 const std::u16string PROCESS_NAME = u"test_process_name";
 constexpr const char* PENG_LAI = "penglai";
 
-struct CfgFiles {
+struct CfgFiles
+{
     const char* paths[MAX_CFG_POLICY_DIRS_CNT];
 };
 
-CfgFiles* g_mockCfgFiles = nullptr;
+CfgFiles* mockCfgFiles = nullptr;
 std::vector<std::string> mockDirFiles;
 
 void InitSaMgr(sptr<SystemAbilityManager>& saMgr)
@@ -63,7 +64,7 @@ void GetDirFiles(const char* path, std::vector<std::string>& files)
 
 CfgFiles* GetCfgFiles(const char* path)
 {
-    return g_mockCfgFiles;
+    return mockCfgFiles;
 }
 
 void SamgrUtilTest::SetUpTestCase()
@@ -81,7 +82,7 @@ void SamgrUtilTest::SetUp()
     SamMockPermission::MockPermission();
     system::mockValue = "";
     mockDirFiles.clear();
-    g_mockCfgFiles = nullptr;
+    mockCfgFiles = nullptr;
     DTEST_LOG << "SetUp" << std::endl;
 }
 
@@ -433,12 +434,38 @@ HWTEST_F(SamgrUtilTest, TestGetFilesByPriority001, TestSize.Level3)
 HWTEST_F(SamgrUtilTest, TestGetFilesByPriority002, TestSize.Level3)
 {
     system::mockValue = "";
-    g_mockCfgFiles = new CfgFiles();
+    mockCfgFiles = new CfgFiles();
     
     std::vector<std::string> result;
     SamgrUtil::GetFilesByPriority("test_path", result);
     
     ASSERT_TRUE(result.empty());
-    delete g_mockCfgFiles;
+    delete mockCfgFiles;
 }
+
+#ifdef SUPPORT_PENGLAI_MODE
+/**
+ * @tc.name: InitPenglaiFunc001
+ * @tc.desc: test InitPenglaiFunc
+ * @tc.type: FUNC
+ */
+HWTEST_F(SamgrUtilTest, InitPenglaiFunc001, TestSize.Level3)
+{
+    system::mockValue = PENG_LAI;
+    void* func = SamgrUtil::InitPenglaiFunc();
+    EXPECT_TRUE(func != nullptr);
+}
+
+/**
+ * @tc.name: CheckPenglaiPermission001
+ * @tc.desc: test CheckPenglaiPermission
+ * @tc.type: FUNC
+ */
+HWTEST_F(SamgrUtilTest, CheckPenglaiPermission001, TestSize.Level3)
+{
+    SamgrUtil::penglaiFunc_ = nullptr;
+    bool ret = SamgrUtil::CheckPengLaiPermission(1);
+    EXPECT_TRUE(ret);
+}
+#endif
 }
