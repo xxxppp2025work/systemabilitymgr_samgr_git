@@ -72,7 +72,7 @@ public:
     void UpdateLimitDelayUnloadTimeTask(int32_t systemAbilityId);
     int64_t GetSystemAbilityIdleTime(int32_t systemAbilityId);
     bool GetSystemAbilityIdleTime(int32_t systemAbilityId);
-    bool GetLruIdleSystemAbilityInfo(int32_t systemAbilityId , std::u16string& processName, int64_t& lastStopTime,
+    bool GetLruIdleSystemAbilityInfo(int32_t systemAbilityId, std::u16string& processName, int64_t& lastStopTime,
         int32_t& pid);
 private:
     void InitStateContext(const std::list<SaProfile>& saProfiles);
