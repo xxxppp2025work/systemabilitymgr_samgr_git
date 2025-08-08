@@ -456,11 +456,11 @@ HWTEST_F(SamgrUtilTest, InitPenglaiFunc001, TestSize.Level3)
 }
 
 /**
- * @tc.name: CheckPenglaiPermission001
- * @tc.desc: test CheckPenglaiPermission
+ * @tc.name: CheckPengLaiPermission001
+ * @tc.desc: test CheckPengLaiPermission
  * @tc.type: FUNC
  */
-HWTEST_F(SamgrUtilTest, CheckPenglaiPermission001, TestSize.Level3)
+HWTEST_F(SamgrUtilTest, CheckPengLaiPermission001, TestSize.Level3)
 {
     SamgrUtil::penglaiFunc_ = nullptr;
     bool ret = SamgrUtil::CheckPengLaiPermission(1);
