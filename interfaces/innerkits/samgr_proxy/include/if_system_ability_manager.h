@@ -240,7 +240,7 @@ public:
     }
 
     /**
-     * GetSystemProcessInfo, Get idle process info by said.
+     * GetSystemProcessInfo, Get process info by said.
      * only support for memmgrservice
      *
      * @param processList, Issue a parameter and return it as a result.
