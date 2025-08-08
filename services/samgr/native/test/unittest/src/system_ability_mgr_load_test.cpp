@@ -400,6 +400,7 @@ HWTEST_F(SystemAbilityMgrLoadTest, LoadRemoteSystemAbility001, TestSize.Level2)
     DTEST_LOG << "LoadRemoteSystemAbility001 begin" << std::endl;
     sptr<ISystemAbilityManager> saMgr = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
     EXPECT_TRUE(saMgr != nullptr);
+    EXPECT_TRUE(saMgr != nullptr);
     int32_t systemAbilityId = TEST_EXCEPTION_LOW_SA_ID;
     std::string deviceId = "";
     int32_t result = saMgr->LoadSystemAbility(systemAbilityId, deviceId, nullptr);
