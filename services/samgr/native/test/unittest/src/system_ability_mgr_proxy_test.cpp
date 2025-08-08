@@ -1312,7 +1312,6 @@ HWTEST_F(SystemAbilityMgrProxyTest, UnloadProcess001, TestSize.Level1)
     EXPECT_EQ(res, ERR_OK);
 }
 
-
 /**
  * @tc.name: GetLruIdleSystemAbilityProc001
  * @tc.desc: GetLruIdleSystemAbilityProc
