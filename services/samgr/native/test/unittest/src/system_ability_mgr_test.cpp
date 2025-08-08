@@ -1631,7 +1631,7 @@ HWTEST_F(SystemAbilityMgrTest, GetDeviceName001, TestSize.Level3)
 HWTEST_F(SystemAbilityMgrTest, OnAbilityCallbackDied001, TestSize.Level3)
 {
     sptr<SystemAbilityManager> saMgr = new SystemAbilityManager;
-    saMgr->startingAbilityMap_.clear();
+    InitSaMgr(saMgr);
     saMgr->OnAbilityCallbackDied(nullptr);
     EXPECT_TRUE(saMgr->startingAbilityMap_.empty());
 }
