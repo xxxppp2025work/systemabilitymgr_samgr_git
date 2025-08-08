@@ -35,6 +35,8 @@
                 "c_utils",
                 "common_event_service",
                 "device_manager",
+                "dsoftbus",
+                "eventhandler",
                 "ffrt",
                 "hicollie",
                 "hilog",
