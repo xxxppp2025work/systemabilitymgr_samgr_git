@@ -36,13 +36,18 @@ void FFRTHandler::CleanFfrt()
     std::unique_lock<samgr::shared_mutex> lock(mutex_);
     for (auto iter = taskMap_.begin(); iter != taskMap_.end(); ++iter) {
         HILOGI("CleanFfrt taskMap_ %{public}s", iter->first.c_str());
-        if (queue_ != nullptr && iter->second != nullptr) {
-            auto ret = queue_->cancel(iter->second);
-            if (ret != 0) {
-                HILOGE("cancel task failed, error code %{public}d", ret);
+        if (queue_ != nullptr) {
+            for (auto& handler : iter->second) {
+                if (handler == nullptr) {
+                    continue;
+                }
+                auto ret = queue_->cancel(handler);
+                if (ret != 0) {
+                    HILOGE("cancel task failed, error code %{public}d", ret);
+                }
+                handler = nullptr;
             }
         }
-        iter->second = nullptr;
     }
     taskMap_.clear();
     if (queue_ != nullptr) {
@@ -104,7 +109,8 @@ bool FFRTHandler::PostTask(std::function<void()> func, const std::string& name, 
         HILOGE("FFRTHandler post task failed");
         return false;
     }
-    taskMap_[name] = std::move(handler);
+    auto& handlerList = taskMap_[name];
+    handlerList.push_back(std::move(handler));
     return true;
 }
 
@@ -116,10 +122,13 @@ void FFRTHandler::RemoveTask(const std::string& name)
         HILOGW("rm task %{public}s NF", name.c_str());
         return;
     }
-    if (item->second != nullptr) {
-        auto ret = queue_->cancel(item->second);
-        if (ret != 0) {
-            HILOGE("cancel task failed, error code %{public}d", ret);
+    for (auto& handler : item->second) {
+        if (handler != nullptr) {
+            auto ret = queue_->cancel(handler);
+            if (ret != 0) {
+                HILOGE("cancel task failed, error code %{public}d", ret);
+            }
+            handler = nullptr;
         }
     }
     taskMap_.erase(name);
